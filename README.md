@@ -9,7 +9,7 @@ At the end of the week you have one page that answers four questions:
 3. What did you expect, written down before you looked?
 4. Ship, fix, or stop?
 
-This repository is the kit. The protocol is described step by step, with a worked case, in the field guide *Measure Before You Train: a one-week field guide to evaluating an AI agent on your own data* (coming soon on [fedeaidev.com](https://www.fedeaidev.com)).
+This repository is the kit. The protocol is described step by step, with a worked case, in the field guide *Measure Before You Train: a one-week field guide to evaluating an AI agent on your own data* (free PDF at [fedeaidev.com/measure-before-you-train](https://www.fedeaidev.com/measure-before-you-train)).
 
 **Status: protocol v0.9.** It has been run end to end on one real case (a personal email agent, [arXiv:2610.32955](https://arxiv.org/abs/2610.32955)). It becomes 1.0 after people other than the author have run it on their own agents. If you do, open an issue and say where you got stuck.
 
@@ -132,7 +132,7 @@ The statistics and several tools are generalised from [foyer-measure](https://gi
 
 ## Read more
 
-- Field guide: the protocol with a worked case, coming soon on [fedeaidev.com](https://www.fedeaidev.com).
+- Field guide: the protocol with a worked case, free PDF at [fedeaidev.com/measure-before-you-train](https://www.fedeaidev.com/measure-before-you-train).
 - Newsletter, every two weeks: [measurebeforeyoutrain.substack.com](https://measurebeforeyoutrain.substack.com)
 - The papers behind it: *Measure Before You Train* ([arXiv:2610.32955](https://arxiv.org/abs/2610.32955)), *Train After You Measure* ([arXiv:2611.21393](https://arxiv.org/abs/2611.21393)), *Legal Is Not Good* ([arXiv:2611.28713](https://arxiv.org/abs/2611.28713)).
 - Want it run on your agent? The audit is free: one agent, one sample, one page of result. [fedeaidev.com](https://www.fedeaidev.com)
