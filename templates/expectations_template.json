@@ -1,0 +1,15 @@
+{
+  "task": "One sentence: what the agent decides, on what input.",
+  "written_on": "YYYY-MM-DD",
+  "system": "agent",
+  "max_missed_costly": 0,
+  "max_false_alarms": null,
+  "expectations": [
+    {"id": "E1", "metric": "accuracy", "op": ">=", "value": 0.0,
+     "why": "Why you believe this, in one sentence."},
+    {"id": "E2", "metric": "diff_vs_baseline", "op": ">=", "value": 0.0,
+     "why": "How far above the dumb competitor you expect to be, and why."},
+    {"id": "E3", "metric": "missed_costly", "op": "<=", "value": 0,
+     "why": "How many costly misses you can live with in this sample."}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "task": "Route a support ticket to one of five queues, and escalate the ones that cannot wait.",
+  "written_on": "2026-12-01",
+  "system": "keyword",
+  "max_missed_costly": 2,
+  "expectations": [
+    {"id": "E1", "metric": "accuracy", "op": ">=", "value": 0.80,
+     "why": "The rules were written by reading tickets, so most of them should land in the right queue."},
+    {"id": "E2", "metric": "diff_vs_baseline", "op": ">=", "value": 0.20,
+     "why": "About half the tickets are how-to questions; rules should be well above always answering how_to."},
+    {"id": "E3", "metric": "missed_costly", "op": "<=", "value": 2,
+     "why": "An escalation that does not happen is the mistake that costs. Two in the sample is the most we accept."}
+  ]
+}

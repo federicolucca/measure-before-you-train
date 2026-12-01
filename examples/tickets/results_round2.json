@@ -1,0 +1,178 @@
+{
+  "kit_version": "0.9.0",
+  "measured_at_utc": "2026-12-01T09:04:04Z",
+  "sample": {
+    "cases": 150,
+    "groups": 145,
+    "weighted": false,
+    "fingerprint": "ab14fb4cafc43b05",
+    "classes": {
+      "how_to": 0.56,
+      "bug": 0.2267,
+      "billing": 0.1667,
+      "outage": 0.0333,
+      "other": 0.0133
+    }
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 0,
+    "unit": "group"
+  },
+  "baseline": {
+    "always_answers": "how_to",
+    "accuracy": 0.56,
+    "ci95": [
+      0.4768,
+      0.6443
+    ]
+  },
+  "systems": {
+    "keyword": {
+      "accuracy": 0.6267,
+      "ci95": [
+        0.5503,
+        0.7
+      ],
+      "diff_vs_baseline": 0.0667,
+      "diff_ci95": [
+        -0.026,
+        0.1554
+      ],
+      "beats_baseline": false,
+      "costly": {
+        "cases_that_matter": 19,
+        "missed": 14,
+        "missed_rate": 0.7368,
+        "ci95": [
+          0.5294,
+          0.9287
+        ],
+        "missed_ids": [
+          "T0113",
+          "T0744",
+          "T0040",
+          "T0555",
+          "T0822",
+          "T0303",
+          "T0475",
+          "T0085",
+          "T0349",
+          "T0426",
+          "T0131",
+          "T0226",
+          "T0924",
+          "T1115"
+        ],
+        "definition": "the system did not act",
+        "false_alarms": 3,
+        "cases_that_do_not_matter": 131
+      },
+      "per_class": {
+        "how_to": {
+          "cases": 84,
+          "correct": 67
+        },
+        "bug": {
+          "cases": 34,
+          "correct": 12
+        },
+        "billing": {
+          "cases": 25,
+          "correct": 11
+        },
+        "outage": {
+          "cases": 5,
+          "correct": 4
+        },
+        "other": {
+          "cases": 2,
+          "correct": 0
+        }
+      }
+    },
+    "keyword_v2": {
+      "accuracy": 0.9267,
+      "ci95": [
+        0.8844,
+        0.9662
+      ],
+      "diff_vs_baseline": 0.3667,
+      "diff_ci95": [
+        0.2653,
+        0.4698
+      ],
+      "beats_baseline": true,
+      "costly": {
+        "cases_that_matter": 19,
+        "missed": 1,
+        "missed_rate": 0.0526,
+        "ci95": [
+          0.0,
+          0.1766
+        ],
+        "missed_ids": [
+          "T0040"
+        ],
+        "definition": "the system did not act",
+        "false_alarms": 0,
+        "cases_that_do_not_matter": 131
+      },
+      "per_class": {
+        "how_to": {
+          "cases": 84,
+          "correct": 73
+        },
+        "bug": {
+          "cases": 34,
+          "correct": 34
+        },
+        "billing": {
+          "cases": 25,
+          "correct": 25
+        },
+        "outage": {
+          "cases": 5,
+          "correct": 5
+        },
+        "other": {
+          "cases": 2,
+          "correct": 2
+        }
+      }
+    }
+  },
+  "judged_system": "keyword_v2",
+  "preregistration": {
+    "locked": true,
+    "locked_at_utc": "2026-12-01T09:01:37Z",
+    "note": "unchanged since the lock"
+  },
+  "expectations": [
+    {
+      "id": "E1",
+      "expected": "accuracy >= 0.8",
+      "observed": 0.9267,
+      "verdict": "confirmed",
+      "why": "Same bar as round 1: the rules now match whole words and know the fifth queue."
+    },
+    {
+      "id": "E2",
+      "expected": "diff_vs_baseline >= 0.2",
+      "observed": 0.3667,
+      "verdict": "confirmed",
+      "why": "Same bar as round 1."
+    },
+    {
+      "id": "E3",
+      "expected": "missed_costly <= 2",
+      "observed": 1,
+      "verdict": "confirmed",
+      "why": "Same limit as round 1. A limit that moves after a bad result is not a limit."
+    }
+  ],
+  "decision": {
+    "outcome": "SHIP, AND RE-MEASURE ON CHANGE",
+    "reason": "'keyword_v2' beats the dumb competitor and missed 1 of 19 cases that matter; the limit written in advance was 2."
+  }
+}

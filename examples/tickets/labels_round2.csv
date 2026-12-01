@@ -1,0 +1,151 @@
+id,thread,text,pred.keyword,acted.keyword,pred.keyword_v2,acted.keyword_v2,weight,label,matters
+T0568,th0423,Any news on this? Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T1099,th0800,Sorry to insist. The amount on my card does not match the price on your site.,how_to,0,billing,0,1,billing,0
+T0701,th0520,Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T1086,th0794,Please send the receipt to our accounting address.,how_to,0,billing,0,1,billing,0
+T1169,th0851,The report page is broken on my tablet.,bug,0,bug,0,1,bug,0
+T0991,th0721,Sorry to insist. The export button gives an error every time.,bug,0,bug,0,1,bug,0
+T0583,th0433,Can I switch from monthly to yearly?,how_to,0,billing,0,1,billing,0
+T0567,th0423,Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0639,th0472,"Sorry to insist. The payment did not go through, can you check?",billing,0,billing,0,1,billing,0
+T1084,th0792,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0736,th0544,Sorry to insist. Urgent offer: grow your traffic with our service.,how_to,1,other,0,1,other,0
+T0250,th0186,Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0245,th0183,Any news on this? When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T1019,th0739,Any news on this? The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0643,th0475,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0595,th0442,How do I download a copy of my last invoice?,outage,1,billing,0,1,how_to,0
+T0791,th0584,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0769,th0568,Please send the receipt to our accounting address.,how_to,0,billing,0,1,billing,0
+T1004,th0730,"The payment did not go through, can you check?",billing,0,billing,0,1,billing,0
+T0246,th0184,How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T0122,th0093,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0562,th0420,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0388,th0285,Following up on my message: Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0183,th0140,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0113,th0086,I saved the form and everything I typed was lost.,how_to,0,bug,1,1,bug,1
+T0673,th0500,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T1027,th0746,Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T1131,th0821,Sorry to insist. The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0878,th0643,The report page is broken on my tablet.,bug,0,bug,0,1,bug,0
+T0796,th0588,The report page is broken on my tablet.,bug,0,bug,0,1,bug,0
+T0046,th0033,The report page is broken on my tablet.,bug,0,bug,0,1,bug,0
+T0744,th0548,Following up on my message: I saved the form and everything I typed was lost.,how_to,0,bug,1,1,bug,1
+T0496,th0370,Sorry to insist. Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T1239,th0900,Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T0821,th0603,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0938,th0686,The amount on my card does not match the price on your site.,how_to,0,billing,0,1,billing,0
+T0774,th0570,Following up on my message: The service is down for our whole office.,outage,1,outage,1,1,outage,1
+T0817,th0599,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0204,th0153,Sorry to insist. The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0784,th0578,The service is down for our whole office.,outage,1,outage,1,1,outage,1
+T0016,th0011,Sorry to insist. Reminders arrive one hour late since Monday.,how_to,0,bug,0,1,bug,0
+T1053,th0766,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0660,th0489,The amount on my card does not match the price on your site.,how_to,0,billing,0,1,billing,0
+T0071,th0053,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0067,th0050,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0040,th0030,"Two withdrawals from my card for one subscription, please fix this.",how_to,0,billing,0,1,billing,1
+T1224,th0891,Following up on my message: Please send the receipt to our accounting address.,how_to,0,billing,0,1,billing,0
+T1116,th0811,My invoice for this month shows the wrong company name.,billing,0,billing,0,1,billing,0
+T0316,th0230,The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0753,th0554,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0034,th0026,The service is down for our whole office.,outage,1,outage,1,1,outage,1
+T0988,th0719,How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T0582,th0432,What is the right way to report a bug in the mobile app?,bug,0,how_to,0,1,how_to,0
+T0416,th0308,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0555,th0414,I was charged twice for the same month.,billing,0,billing,1,1,billing,1
+T0740,th0546,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T1067,th0777,How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T0259,th0192,Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T0650,th0481,Still waiting. Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T0307,th0222,Still waiting. How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0802,th0591,Still waiting. Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0378,th0279,Any news on this? Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0623,th0460,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0005,th0002,Still waiting. The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0830,th0609,Any news on this? How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0106,th0080,Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T0573,th0427,What is the right way to report a bug in the mobile app?,bug,0,how_to,0,1,how_to,0
+T0822,th0604,I was charged twice for the same month.,billing,0,billing,1,1,billing,1
+T0360,th0265,Reminders arrive one hour late since Monday.,how_to,0,bug,0,1,bug,0
+T0511,th0382,Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0690,th0514,Sorry to insist. How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T1065,th0775,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0103,th0077,The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0896,th0658,I would like to know how to set up reminders.,how_to,0,how_to,0,1,how_to,0
+T0329,th0240,Still waiting. I would like to know how to set up reminders.,how_to,0,how_to,0,1,how_to,0
+T0400,th0294,Any news on this? Do you have open positions for developers?,how_to,0,other,0,1,other,0
+T0962,th0700,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0303,th0219,Still waiting. I saved the form and everything I typed was lost.,how_to,0,bug,1,1,bug,1
+T0644,th0476,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0372,th0275,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T1175,th0856,Reminders arrive one hour late since Monday.,how_to,0,bug,0,1,bug,0
+T0082,th0059,What is the right way to report a bug in the mobile app?,bug,0,how_to,0,1,how_to,0
+T0704,th0521,Still waiting. What is the right way to report a bug in the mobile app?,bug,0,how_to,0,1,how_to,0
+T0971,th0708,How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T0139,th0105,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0502,th0375,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T1137,th0827,What is the right way to report a bug in the mobile app?,bug,0,how_to,0,1,how_to,0
+T1073,th0782,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0374,th0277,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T0486,th0364,I would like to know how to set up reminders.,how_to,0,how_to,0,1,how_to,0
+T0077,th0056,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0018,th0013,Can I switch from monthly to yearly?,how_to,0,billing,0,1,billing,0
+T1074,th0783,I need a refund for the plan I cancelled last week.,billing,0,billing,0,1,billing,0
+T0859,th0628,Sorry to insist. Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0001,th0001,Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0281,th0205,How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T0277,th0202,How can I move my data to a new workspace?,how_to,0,how_to,0,1,how_to,0
+T0058,th0043,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0589,th0438,I would like to know how to set up reminders.,how_to,0,how_to,0,1,how_to,0
+T0475,th0356,After the update my notes from last week are gone.,how_to,0,bug,1,1,bug,1
+T0897,th0659,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T0497,th0371,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0525,th0390,Still waiting. Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0085,th0062,I saved the form and everything I typed was lost.,how_to,0,bug,1,1,bug,1
+T0707,th0522,Still waiting. Reminders arrive one hour late since Monday.,how_to,0,bug,0,1,bug,0
+T1215,th0886,Can I switch from monthly to yearly?,how_to,0,billing,0,1,billing,0
+T0262,th0194,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0989,th0720,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0849,th0622,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T0349,th0256,I was charged twice for the same month.,billing,0,billing,1,1,billing,1
+T0430,th0320,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0108,th0082,How do I download a copy of my last invoice?,outage,1,billing,0,1,how_to,0
+T0396,th0291,When I press save nothing happens.,how_to,0,bug,0,1,bug,0
+T0426,th0317,I saved the form and everything I typed was lost.,how_to,0,bug,1,1,bug,1
+T1189,th0865,Is there a way to add a second user to my account?,how_to,0,how_to,0,1,how_to,0
+T0515,th0384,Still waiting. I need a refund for the plan I cancelled last week.,billing,0,billing,0,1,billing,0
+T1145,th0832,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T0151,th0116,Urgent: nobody can log in since this morning.,how_to,1,outage,1,1,outage,1
+T0172,th0133,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0321,th0234,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0895,th0657,The search does not find contacts that I can see in the list.,how_to,0,bug,0,1,bug,0
+T0131,th0099,Any news on this? I saved the form and everything I typed was lost.,how_to,0,bug,1,1,bug,1
+T0012,th0009,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T0068,th0051,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T1232,th0896,Any news on this? Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T1008,th0733,Following up on my message: The amount on my card does not match the price on your site.,how_to,0,billing,0,1,billing,0
+T0607,th0450,How do I export my contacts to a spreadsheet?,how_to,0,how_to,0,1,how_to,0
+T0226,th0171,I was charged twice for the same month.,billing,0,billing,1,1,billing,1
+T0856,th0626,Please send the receipt to our accounting address.,how_to,0,billing,0,1,billing,0
+T0700,th0519,The search does not find contacts that I can see in the list.,how_to,0,bug,0,1,bug,0
+T0248,th0185,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0563,th0421,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0640,th0472,"Any news on this? The payment did not go through, can you check?",billing,0,billing,0,1,billing,0
+T0251,th0186,Any news on this? Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0924,th0676,Following up on my message: After the update my notes from last week are gone.,how_to,0,bug,1,1,bug,1
+T0974,th0710,I would like to know how to set up reminders.,how_to,0,how_to,0,1,how_to,0
+T0169,th0130,Is there an outage? Nothing loads.,outage,1,outage,1,1,outage,1
+T1115,th0810,I was charged twice for the same month.,billing,0,billing,1,1,billing,1
+T0806,th0593,Still waiting. Can you explain how the weekly report is calculated?,how_to,0,how_to,0,1,how_to,0
+T0483,th0361,Any news on this? Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T0150,th0115,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0495,th0370,Where can I change the language of the app?,how_to,0,how_to,0,1,how_to,0
+T0527,th0392,Can I switch from monthly to yearly?,how_to,0,billing,0,1,billing,0
+T0280,th0204,Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T1127,th0819,Following up on my message: Please send the receipt to our accounting address.,how_to,0,billing,0,1,billing,0
+T1105,th0803,Sorry to insist. Can I change the time zone for the whole team?,how_to,0,how_to,0,1,how_to,0
+T1018,th0739,The app crashes when I open the calendar.,bug,0,bug,0,1,bug,0
+T0741,th0547,What is the right way to report a bug in the mobile app?,bug,0,how_to,0,1,how_to,0
+T0389,th0286,Where do I find the payment settings?,billing,0,billing,0,1,how_to,0
+T0021,th0015,I would like to know how to set up reminders.,how_to,0,how_to,0,1,how_to,0

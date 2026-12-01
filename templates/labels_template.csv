@@ -1,0 +1,3 @@
+id,thread,text,pred.agent,acted.agent,weight,label,matters
+case-001,thread-001,"What the agent saw, exactly as it saw it",class_a,0,1,,
+case-002,thread-001,"A follow-up in the same thread",class_b,1,1,,

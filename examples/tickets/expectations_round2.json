@@ -1,0 +1,14 @@
+{
+  "task": "Route a support ticket to one of five queues, and escalate the ones that cannot wait.",
+  "written_on": "2026-12-01",
+  "system": "keyword_v2",
+  "max_missed_costly": 2,
+  "expectations": [
+    {"id": "E1", "metric": "accuracy", "op": ">=", "value": 0.80,
+     "why": "Same bar as round 1: the rules now match whole words and know the fifth queue."},
+    {"id": "E2", "metric": "diff_vs_baseline", "op": ">=", "value": 0.20,
+     "why": "Same bar as round 1."},
+    {"id": "E3", "metric": "missed_costly", "op": "<=", "value": 2,
+     "why": "Same limit as round 1. A limit that moves after a bad result is not a limit."}
+  ]
+}
