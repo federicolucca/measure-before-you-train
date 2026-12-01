@@ -9,7 +9,8 @@ from pathlib import Path
 from . import __version__
 from .core import (SheetError, draw_sample, load_expectations, load_sheet, lock_expectations,
                    measure, read_csv, write_csv)
-from .stats import cohen_kappa, margin_at
+from .stats import margin_at
+from . import tools
 
 
 def pct(x) -> str:
@@ -175,17 +176,113 @@ def cmd_compare(args) -> int:
     return 0 if same else 2
 
 
-def cmd_kappa(args) -> int:
-    _, a = read_csv(args.first)
-    _, b = read_csv(args.second)
-    by_id = {r["id"]: (r.get(args.column) or "").strip() for r in b}
-    pairs = [((r.get(args.column) or "").strip(), by_id[r["id"]]) for r in a if r["id"] in by_id]
-    pairs = [(x, y) for x, y in pairs if x and y]
-    if not pairs:
-        raise SheetError("no cases labelled by both annotators")
-    k = cohen_kappa([x for x, _ in pairs], [y for _, y in pairs])
-    agree = sum(1 for x, y in pairs if x == y)
-    print(f"{len(pairs)} cases labelled by both. Same label on {agree} ({100 * agree / len(pairs):.1f}%). Cohen's kappa: {k:.2f}")
+def cmd_agree(args) -> int:
+    files = [args.first, args.second, *args.more]
+    raters = {}
+    for path in files:
+        _, rows = read_csv(path)
+        name = Path(path).stem
+        if name in raters:
+            name = str(path)
+        raters[name] = {r["id"]: (r.get(args.column) or "").strip() for r in rows}
+    result = tools.agree(raters, seed=args.seed)
+    print(f"{result['cases_labelled_by_all']} cases labelled by all {len(raters)} annotators (column '{args.column}').")
+    for p in result["pairs"]:
+        print(f"  {p['a']} vs {p['b']}: same label on {p['same_label']} ({100 * p['same_label_rate']:.1f}%). "
+              f"Cohen's kappa: {p['kappa']:.2f} [{p['ci95'][0]:.2f}, {p['ci95'][1]:.2f}]")
+    if "fleiss_kappa" in result:
+        f = result["fleiss_ci95"]
+        print(f"  All together, Fleiss' kappa: {result['fleiss_kappa']:.2f} [{f[0]:.2f}, {f[1]:.2f}]")
+    print(f"  Cases with at least one disagreement: {len(result['disagreements'])}")
+    if args.disagreements and result["disagreements"]:
+        write_csv(args.disagreements, ["id", *raters], result["disagreements"])
+        print(f"  Written to {args.disagreements}: read them together and fix the rules, not the labels one by one.")
+    return 0
+
+
+def cmd_dumb(args) -> int:
+    fields, rows = read_csv(args.sheet)
+    added = tools.add_dumb(fields, rows, key=args.key, seed=args.seed)
+    write_csv(args.out, fields, rows)
+    print(f"Added to {args.out}: " + ", ".join(f"pred.{n}" for n in added))
+    if not args.key:
+        print("Tip: --key <column> adds a competitor that repeats the last right answer for the same sender, customer or source.")
+    print(f"Now run: python -m mbyt measure {args.out}")
+    return 0
+
+
+def cmd_baseline(args) -> int:
+    from . import learn
+    fields, rows = read_csv(args.sheet)
+    info = learn.add_baseline(fields, rows, text_col=args.text, name=args.name, seed=args.seed)
+    write_csv(args.out, fields, rows)
+    print(f"Added to {args.out}: " + ", ".join(info["columns"]))
+    print(f"Each answer comes from a model trained on the other {info['folds'] - 1} folds; groups are never split.")
+    print(f"Now run: python -m mbyt measure {args.out}")
+    return 0
+
+
+def cmd_curve(args) -> int:
+    from . import learn
+    fields, rows = read_csv(args.sheet)
+    result = learn.curve(fields, rows, text_col=args.text, sizes=args.sizes or None, repeats=args.repeats, seed=args.seed)
+    print(f"TF-IDF + logistic regression, {result['repeats']} random splits by group, "
+          f"{100 * result['test_share']:.0f}% of the groups held out each time.")
+    print(f"{'labels':>7} {'accuracy':>9} {'lowest':>8} {'highest':>8} {'floor':>7}")
+    for p in result["points"]:
+        print(f"{p['labels']:>7} {pct(p['accuracy']):>9} {pct(p['lowest']):>8} {pct(p['highest']):>8} {pct(p['floor']):>7}")
+    print("Floor: always the most common label of the training cases. When the curve stops rising, more labels of the same kind buy little.")
+    if args.out:
+        Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
+def cmd_threshold(args) -> int:
+    fields, rows = read_csv(args.sheet)
+    r = tools.threshold(fields, rows, args.system, cost_miss=args.cost_miss, cost_alarm=args.cost_alarm,
+                        k=args.folds, seed=args.seed)
+    print(f"System '{r['system']}', {r['cases']} cases, {r['cases_that_matter']} that matter. Cost: {r['cost_rule']}.")
+    print(f"{'':<28} {'missed':>7} {'false alarms':>13} {'cost':>7}")
+    for label, key in (("acts at score >= 0.5", "at_0.5"), ("threshold chosen for the cost", "cost_chosen")):
+        v = r[key]
+        print(f"{label:<28} {v['missed']:>7} {v['false_alarms']:>13} {v['cost']:>7g}")
+    print(f"Thresholds chosen in the {r['folds']} folds: {', '.join(str(t) for t in r['thresholds_per_fold'])}. "
+          f"On all cases: {r['threshold_on_all_cases']}.")
+    print("Each case is judged by a threshold chosen without it. If the folds disagree a lot, you have too few cases that matter.")
+    if args.out:
+        col = f"acted.{args.system}_t"
+        for row, acted in zip(rows, r["acted"]):
+            row[col] = acted
+            row[f"pred.{args.system}_t"] = row.get(f"pred.{args.system}", "")
+        for extra in (f"pred.{args.system}_t", col):
+            if extra not in fields:
+                fields.append(extra)
+        write_csv(args.out, fields, rows)
+        print(f"Written {args.out} with system '{args.system}_t' (same answers, cost-chosen actions).")
+    return 0
+
+
+def cmd_calibration(args) -> int:
+    fields, rows = read_csv(args.sheet)
+    r = tools.calibration(fields, rows, args.system, bins=args.bins)
+    print(f"System '{r['system']}', {r['cases']} cases. Accuracy {pct(r['accuracy']).strip()}, mean confidence {pct(r['mean_confidence']).strip()}.")
+    print(f"{'confidence':<14} {'cases':>6} {'says':>7} {'is right':>9}")
+    for b in r["bins"]:
+        print(f"{b['from']:.1f} to {b['to']:.1f}     {b['cases']:>6} {pct(b['mean_confidence']):>7} {pct(b['accuracy']):>9}")
+    print(f"Expected calibration error: {100 * r['ece']:.1f} points.")
+    print(f"Mean confidence when right: {pct(r['mean_confidence_when_right']).strip()}; when wrong: {pct(r['mean_confidence_when_wrong']).strip()}.")
+    print("If the two are close, the confidence cannot be used to decide when to hand a case to a person.")
+    return 0
+
+
+def cmd_stability(args) -> int:
+    fields, rows = read_csv(args.sheet)
+    r = tools.stability(fields, rows, args.system)
+    print(f"System '{r['system']}', {r['cases_asked_twice']} cases asked twice. Same answer on {r['same_answer']} "
+          f"({pct(r['same_answer_rate']).strip()}) {ci(r['ci95'])}.")
+    print(f"Accuracy of the first answers {pct(r['accuracy_first']).strip()}, of the second {pct(r['accuracy_second']).strip()}.")
+    print(f"Changed: {', '.join(r['changed_ids'][:20]) or 'none'}" + (" ..." if len(r["changed_ids"]) > 20 else ""))
+    print("A difference between two versions smaller than the share of answers that change by themselves is not a difference.")
     return 0
 
 
@@ -225,11 +322,60 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("new")
     p.set_defaults(fn=cmd_compare)
 
-    p = sub.add_parser("kappa", help="agreement between two annotators")
-    p.add_argument("first")
-    p.add_argument("second")
-    p.add_argument("--column", default="label")
-    p.set_defaults(fn=cmd_kappa)
+    for alias in ("agree", "kappa"):
+        p = sub.add_parser(alias, help="agreement between two or more annotators")
+        p.add_argument("first")
+        p.add_argument("second")
+        p.add_argument("more", nargs="*")
+        p.add_argument("--column", default="label")
+        p.add_argument("--disagreements", help="write the cases with a disagreement to this CSV")
+        p.add_argument("--seed", type=int, default=0)
+        p.set_defaults(fn=cmd_agree)
+
+    p = sub.add_parser("dumb", help="add competitors that do not read the input")
+    p.add_argument("sheet")
+    p.add_argument("--key", help="column for the memory competitor (sender, customer, source)")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--out", required=True)
+    p.set_defaults(fn=cmd_dumb)
+
+    p = sub.add_parser("baseline", help="add a TF-IDF + logistic regression competitor (needs scikit-learn)")
+    p.add_argument("sheet")
+    p.add_argument("--text", default="text", help="column with what the agent saw")
+    p.add_argument("--name", default="tfidf_lr")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--out", required=True)
+    p.set_defaults(fn=cmd_baseline)
+
+    p = sub.add_parser("curve", help="how many labels are enough (needs scikit-learn)")
+    p.add_argument("sheet")
+    p.add_argument("--text", default="text")
+    p.add_argument("--sizes", nargs="*", type=int)
+    p.add_argument("--repeats", type=int, default=10)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--out", help="write the points as JSON")
+    p.set_defaults(fn=cmd_curve)
+
+    p = sub.add_parser("threshold", help="choose when to act for a written cost")
+    p.add_argument("sheet")
+    p.add_argument("--system", required=True)
+    p.add_argument("--cost-miss", type=float, default=10.0, help="price of a missed case that matters")
+    p.add_argument("--cost-alarm", type=float, default=1.0, help="price of acting on a case that did not matter")
+    p.add_argument("--folds", type=int, default=5)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--out", help="write the sheet with the cost-chosen actions as a new system")
+    p.set_defaults(fn=cmd_threshold)
+
+    p = sub.add_parser("calibration", help="does the confidence say anything")
+    p.add_argument("sheet")
+    p.add_argument("--system", required=True)
+    p.add_argument("--bins", type=int, default=10)
+    p.set_defaults(fn=cmd_calibration)
+
+    p = sub.add_parser("stability", help="same question twice, same answer")
+    p.add_argument("sheet")
+    p.add_argument("--system", required=True)
+    p.set_defaults(fn=cmd_stability)
 
     args = parser.parse_args(argv)
     try:

@@ -133,3 +133,93 @@ class Example(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from mbyt import tools  # noqa: E402
+from mbyt.core import read_csv  # noqa: E402
+
+
+class Tools(unittest.TestCase):
+    def setUp(self):
+        self.fields, self.rows = read_csv(EXAMPLE / "labels_tools.csv")
+
+    def test_dumb_competitors(self):
+        added = tools.add_dumb(self.fields, self.rows, key="source", seed=0)
+        self.assertEqual(added, ["dumb_majority", "dumb_random", "dumb_memory"])
+        self.assertEqual({r["pred.dumb_majority"] for r in self.rows}, {"how_to"})
+        # the memory competitor only ever repeats a label seen earlier for the same key
+        seen = {}
+        for r in self.rows:
+            self.assertEqual(r["pred.dumb_memory"], seen.get(r["source"], "how_to"))
+            seen[r["source"]] = r["label"]
+
+    def test_threshold_is_judged_out_of_fold(self):
+        r = tools.threshold(self.fields, self.rows, "model")
+        self.assertEqual(r["at_0.5"], {"missed": 11, "false_alarms": 28, "cost": 138.0})
+        self.assertEqual(r["cost_chosen"], {"missed": 0, "false_alarms": 66, "cost": 66.0})
+        self.assertLessEqual(r["cost_chosen"]["cost"], r["at_0.5"]["cost"])
+
+    def test_threshold_tie_goes_to_caution(self):
+        scores, matters = [0.2, 0.4, 0.6, 0.8], [0, 0, 1, 1]
+        self.assertEqual(tools.best_threshold(scores, matters, [0, 1, 2, 3], 10, 1), 0.6)
+
+    def test_folds_never_split_a_group(self):
+        groups = ["a", "a", "b", "b", "c", "d", "e", "e", "f", "g"]
+        for train, test in tools.group_folds(groups, 3, seed=1):
+            self.assertFalse({groups[i] for i in train} & {groups[i] for i in test})
+
+    def test_calibration(self):
+        r = tools.calibration(self.fields, self.rows, "model")
+        self.assertEqual(r["accuracy"], 0.86)
+        self.assertEqual(r["ece"], 0.0589)
+        self.assertGreater(r["mean_confidence_when_right"], r["mean_confidence_when_wrong"])
+
+    def test_calibration_of_a_perfectly_calibrated_system(self):
+        rows = [{"id": str(i), "label": "a", "pred.s": "a" if i < 8 else "b", "conf.s": "0.8"} for i in range(10)]
+        self.assertEqual(tools.calibration(["id", "label", "pred.s", "conf.s"], rows, "s")["ece"], 0.0)
+
+    def test_stability(self):
+        r = tools.stability(self.fields, self.rows, "model")
+        self.assertEqual((r["cases_asked_twice"], r["same_answer"]), (150, 145))
+        self.assertEqual(len(r["changed_ids"]), 5)
+
+    def test_agreement(self):
+        _, a = read_csv(EXAMPLE / "labels_round2.csv")
+        _, b = read_csv(EXAMPLE / "second_annotator.csv")
+        r = tools.agree({"first": {x["id"]: x["label"] for x in a}, "second": {x["id"]: x["label"] for x in b}})
+        self.assertEqual((r["cases_labelled_by_all"], r["pairs"][0]["same_label"]), (60, 58))
+        self.assertEqual(len(r["disagreements"]), 2)
+
+    def test_fleiss_matches_perfect_and_three_raters(self):
+        self.assertEqual(tools.fleiss_kappa([["a", "b", "a"], ["a", "b", "a"], ["a", "b", "a"]]), 1.0)
+        raters = {"r1": {"1": "a", "2": "b", "3": "a", "4": "b"}, "r2": {"1": "a", "2": "b", "3": "b", "4": "b"},
+                  "r3": {"1": "a", "2": "a", "3": "a", "4": "b"}}
+        out = tools.agree(raters, n_boot=200)
+        self.assertEqual(len(out["pairs"]), 3)
+        self.assertIn("fleiss_kappa", out)
+
+
+try:
+    import sklearn  # noqa: F401
+    HAVE_SKLEARN = True
+except ImportError:
+    HAVE_SKLEARN = False
+
+
+@unittest.skipUnless(HAVE_SKLEARN, "scikit-learn not installed")
+class Learn(unittest.TestCase):
+    def setUp(self):
+        self.fields, self.rows = read_csv(EXAMPLE / "labels_tools.csv")
+
+    def test_baseline_columns_can_be_measured(self):
+        from mbyt import learn
+        info = learn.add_baseline(self.fields, self.rows)
+        self.assertIn("pred.tfidf_lr", info["columns"])
+        self.assertTrue(all(r["pred.tfidf_lr"] for r in self.rows))
+        self.assertTrue(all(0.0 <= float(r["conf.tfidf_lr"]) <= 1.0 for r in self.rows))
+
+    def test_curve_rises_on_the_example(self):
+        from mbyt import learn
+        points = learn.curve(self.fields, self.rows, sizes=[10, 100], repeats=5)["points"]
+        self.assertEqual([p["labels"] for p in points], [10, 100])
+        self.assertGreater(points[1]["accuracy"], points[0]["accuracy"])

@@ -172,9 +172,37 @@ def main() -> None:
                "weight", "label", "matters"]
     write_csv(HERE / "labels_round2.csv", fields2, round2)
 
+    # Sheet for the other tools: the round-2 cases plus a made-up "model" that also returns a
+    # confidence, a score for acting, and a second answer to the same question. It has its own
+    # random stream, so the two sheets above never change.
+    extra = random.Random(SEED + 1)
+    classes = [name for name, _ in SHARES]
+    tools_rows = []
+    for r in round2:
+        row = {k: r[k] for k in ("id", "thread", "text", "weight", "label", "matters")}
+        row["source"] = "form" if extra.random() < 0.6 else "email"
+        right = extra.random() < 0.85
+        answer = row["label"] if right else extra.choice([c for c in classes if c != row["label"]])
+        row["pred.model"] = answer
+        row["conf.model"] = f"{min(0.99, max(0.5, extra.gauss(0.92 if right else 0.86, 0.05))):.2f}"
+        score = extra.uniform(0.30, 0.97) if row["matters"] else extra.uniform(0.02, 0.62)
+        row["score.model"] = f"{score:.2f}"
+        row["acted.model"] = int(score >= 0.5)
+        row["repeat.model"] = answer if extra.random() < 0.93 else extra.choice(classes)
+        tools_rows.append(row)
+    fields3 = ["id", "thread", "source", "text", "weight", "label", "matters",
+               "pred.model", "conf.model", "score.model", "acted.model", "repeat.model"]
+    write_csv(HERE / "labels_tools.csv", fields3, tools_rows)
+
+    # A second annotator who disagrees now and then, to try the agreement tool.
+    second = [{"id": r["id"], "label": r["label"] if extra.random() < 0.9 else extra.choice(classes)}
+              for r in round2[:60]]
+    write_csv(HERE / "second_annotator.csv", ["id", "label"], second)
+
     print(f"production_log.csv: {len(log)} tickets in {N_THREADS} threads")
     print(f"labels.csv: {len(picked)} cases")
     print(f"labels_round2.csv: {len(round2)} cases")
+    print(f"labels_tools.csv: {len(tools_rows)} cases; second_annotator.csv: {len(second)} cases")
 
 
 if __name__ == "__main__":

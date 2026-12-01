@@ -1,6 +1,6 @@
 # Measure Before You Train
 
-A one-week protocol, and the small kit that runs it, to evaluate an AI agent on your own data.
+A one-week protocol, and a toolbox that runs it, to evaluate an AI agent on your own data. It starts from the competitor nobody bothers to run: the one that does not read the input.
 
 At the end of the week you have one page that answers four questions:
 
@@ -20,12 +20,12 @@ It does not cover, as it is, multi-step agents with tools or free-text output.
 
 ## Use it in one page
 
-Python 3.10 or later. No dependencies.
+Python 3.10 or later. The core has no dependencies. Two tools (`baseline`, `curve`) need scikit-learn.
 
 ```bash
 git clone https://github.com/federicolucca/measure-before-you-train
 cd measure-before-you-train
-python -m unittest discover tests        # 15 tests, a second or so
+python -m unittest discover tests        # 26 tests, a second or so
 ```
 
 | Day | Step | What you do | File you end up with |
@@ -39,7 +39,32 @@ python -m unittest discover tests        # 15 tests, a second or so
 | 5 | 7. Decide | Read the decision, fill in the limits | `result_page.md` |
 | 6-7 | 8. Re-measure on change | New predictions on the same sheet, then `python -m mbyt compare old.json new.json` | a second `results.json` |
 
-Other commands: `python -m mbyt margin` (how precise a sample of n cases can be), `python -m mbyt kappa a.csv b.csv` (agreement between two annotators).
+## The toolbox
+
+Every tool reads the same label sheet and is run as `python -m mbyt <tool>`.
+
+| Tool | Question it answers | Needs |
+|---|---|---|
+| `margin` | How precise can a sample of n cases be? | nothing |
+| `sample` | Which cases do I label? Random, or with a floor per answer and weights | a production log |
+| `lock` | What did I expect, and when did I write it? | an expectations file |
+| `dumb` | What do competitors that never read the input score? Most common label, random label, and "the last right answer for the same sender" | labels |
+| `baseline` | What does the cheapest serious competitor score? TF-IDF + logistic regression, every answer given out of fold | labels, `text`, scikit-learn |
+| `measure` | Does the agent beat the floor, how many costly cases did it miss, ship or not? | labels, `pred.*` |
+| `threshold` | When should it act? A threshold chosen for a written cost and judged on cases it did not see | `matters`, `score.*` |
+| `calibration` | Does the confidence say anything about being right? | `conf.*` |
+| `stability` | Same question twice, same answer? | `repeat.*` |
+| `agree` | Do two or three annotators give the same labels, and where do they differ? | one file per annotator |
+| `curve` | How many labels are enough? | labels, `text`, scikit-learn |
+| `compare` | Did the change help, on the same cases? | two result files |
+
+Competitors are added to the sheet as ordinary columns, so `measure` treats them like any other system:
+
+```bash
+python -m mbyt dumb labels.csv --key sender -o with_dumb.csv
+python -m mbyt baseline with_dumb.csv -o with_baselines.csv     # needs scikit-learn
+python -m mbyt measure with_baselines.csv --expect expectations.json
+```
 
 ## The label sheet
 
@@ -54,6 +79,10 @@ One CSV, one row per case.
 | `matters` | recommended | 1 if a mistake on this case costs something you can name, else 0 |
 | `acted.<system>` | optional | 1 if the system acted on the case (escalated, drafted, flagged). Without it, a costly miss is a wrong answer on a case that matters |
 | `weight` | optional | Written by `sample --stratify`; undoes the oversampling of rare classes |
+| `score.<system>` | optional | A number from 0 to 1: how strongly the system wants to act. Used by `threshold` |
+| `conf.<system>` | optional | A number from 0 to 1: how sure the system says it is of its answer. Used by `calibration` |
+| `repeat.<system>` | optional | The answer to the same case asked a second time. Used by `stability` |
+| `text` | optional | What the agent saw. Used by `baseline` and `curve` |
 | anything else | optional | Kept, ignored |
 
 ## The decision
@@ -75,6 +104,16 @@ python -m mbyt measure examples/tickets/labels.csv --expect examples/tickets/exp
 python -m mbyt measure examples/tickets/labels_round2.csv --expect examples/tickets/expectations_round2.json
 ```
 
+`labels_tools.csv` adds a made-up "model" with a confidence, a score and a second answer, to try the other tools:
+
+```bash
+python -m mbyt threshold examples/tickets/labels_tools.csv --system model
+python -m mbyt calibration examples/tickets/labels_tools.csv --system model
+python -m mbyt stability examples/tickets/labels_tools.csv --system model
+python -m mbyt agree examples/tickets/labels_round2.csv examples/tickets/second_annotator.csv
+python -m mbyt curve examples/tickets/labels_tools.csv --sizes 10 25 50 100
+```
+
 Round 1 ends in STOP: the keyword rules score 56.6% against 54.1% for always answering `how_to`, and the interval of the difference includes zero. Round 2 judges a corrected set of rules on 150 fresh cases and ends in SHIP. Because the tickets come from a small set of templates, round 2 is easier than fresh production data would be.
 
 ## What the numbers are
@@ -82,7 +121,14 @@ Round 1 ends in STOP: the keyword rules score 56.6% against 54.1% for always ans
 - Accuracy, the difference from the dumb competitor and the rate of costly misses come with 95% intervals from a bootstrap that resamples whole groups (2,000 resamples, fixed seed, so the same sheet gives the same result).
 - The dumb competitor always answers the most common class in your labelled sample.
 - `margin` uses the Wilson score interval.
+- `threshold` chooses the threshold on four fifths of the groups and judges it on the fifth left out, in turn; a tie goes to the more cautious threshold.
+- `baseline` never splits a group between training and test, and every answer comes from a model that did not see that case.
+- `agree` reports Cohen's kappa for each pair and Fleiss' kappa for three or more annotators, with bootstrap intervals.
 - Nothing is sent anywhere. The kit reads CSV and JSON files on your machine.
+
+## Where the tools come from
+
+The statistics and several tools are generalised from [foyer-measure](https://github.com/federicolucca/foyer-measure), the harness behind the first paper, where they were tied to one inbox. The idea of lining an agent up against competitors that cost nothing also runs through [hexfolk](https://github.com/federicolucca/hexfolk), where language models play against a random player and a greedy one.
 
 ## Read more
 
