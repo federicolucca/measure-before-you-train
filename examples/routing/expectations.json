@@ -1,0 +1,15 @@
+{
+  "task": "Route a support ticket to one of five queues (billing, technical, account, shipping, other), and escalate the urgent billing tickets.",
+  "written_on": "2026-12-03",
+  "system": "agent",
+  "max_missed_costly": 3,
+  "max_false_alarms": null,
+  "expectations": [
+    {"id": "E1", "metric": "accuracy", "op": ">=", "value": 0.85,
+     "why": "The queues have clear names and most tickets are about one topic; a good router should land about nine in ten."},
+    {"id": "E2", "metric": "diff_vs_baseline", "op": ">=", "value": 0.30,
+     "why": "Almost half the tickets are billing, so always answering billing scores about 47%. We expect to be at least 30 points above it."},
+    {"id": "E3", "metric": "missed_costly", "op": "<=", "value": 3,
+     "why": "An urgent billing ticket that is not escalated costs money and trust. Three in the sample is the most we accept."}
+  ]
+}

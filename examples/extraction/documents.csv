@@ -1,0 +1,657 @@
+doc,layout,text
+D001,A,"Delta Print S.r.l.
+VAT IT07654321098
+
+Invoice No: INV-2026-1740
+Date: 2026-02-07
+Your order: PO-2026-9650 of 2026-02-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 757.17
+VAT 22% 166.58
+Total 923.75
+Payment due 2026-03-07"
+D002,A,"Cobalt Logistics GmbH
+VAT DE298765432
+
+Invoice No: INV-2026-9815
+Date: 2026-01-12
+Your order: PO-2026-7095 of 2026-01-08
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 6,498.02
+VAT 22% 1,429.56
+Total 7,927.58
+Payment due 2026-02-12"
+D003,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-5862 dated 05/09/2026
+
+Invoice number INV-2026-0140
+Invoice date 13/09/2026
+
+Net amount 7,258.00
+VAT 1,596.76
+Amount due 8,854.76
+
+Cobalt Logistics GmbH
+VAT ID DE298765432"
+D004,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-4073 dated 01/02/2026
+
+Invoice number INV-2026-9531
+Invoice date 01/02/2026
+
+Net amount 372.84
+VAT 82.02
+Amount due 454.86
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D005,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-4768 dated 01/02/2026
+
+Invoice number INV-2026-4066
+Invoice date 02/02/2026
+
+Net amount 3,168.15
+VAT 696.99
+Amount due 3,865.14
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D006,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-9339 dated 14/04/2026
+
+Invoice number INV-2026-3058
+Invoice date 27/04/2026
+
+Net amount 323.69
+VAT 71.21
+Amount due 394.90
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D007,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-8790 dated 16/06/2026
+
+Invoice number INV-2026-0958
+Invoice date 22/06/2026
+
+Net amount 305.77
+VAT 67.27
+Amount due 373.04
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D008,C,"[logo]
+Alder & Finch Ltd
+USt-IdNr. GB123456789
+Bestellung PO-2026-4976 vom 04.04.2026
+
+Rechnung INV-2026-9251
+Rechnungsdatum 14.04.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 390,63
+MwSt 22% 85,94
+Gesamtbetrag 476,57"
+D009,A,"Alder & Finch Ltd
+VAT GB123456789
+
+Invoice No: INV-2026-4817
+Date: 2026-07-11
+Your order: PO-2026-8472 of 2026-07-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 730.72
+VAT 22% 160.76
+Total 891.48
+Payment due 2026-08-11"
+D010,A,"Delta Print S.r.l.
+VAT IT07654321098
+
+Invoice No: INV-2026-7155
+Date: 2026-07-13
+Your order: PO-2026-5138 of 2026-07-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 6,461.09
+VAT 22% 1,421.44
+Total 7,882.53
+Payment due 2026-08-13"
+D011,A,"Delta Print S.r.l.
+VAT IT07654321098
+
+Invoice No: INV-2026-6994
+Date: 2026-02-16
+Your order: PO-2026-1162 of 2026-02-04
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 2,097.43
+VAT 22% 461.43
+Total 2,558.86
+Payment due 2026-03-16"
+D012,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-1350 dated 14/04/2026
+
+Invoice number INV-2026-7397
+Invoice date 21/04/2026
+
+Net amount 2,624.58
+VAT 577.41
+Amount due 3,201.99
+
+Fiorella Catering
+VAT ID IT01928374650"
+D013,C,"[logo]
+Alder & Finch Ltd
+USt-IdNr. GB123456789
+Bestellung PO-2026-7389 vom 15.07.2026
+
+Rechnung INV-2026-0323
+Rechnungsdatum 27.07.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 440,60
+MwSt 22% 96,93
+Gesamtbetrag 537,53"
+D014,C,"[logo]
+Cobalt Logistics GmbH
+USt-IdNr. DE298765432
+Bestellung PO-2026-1451 vom 02.04.2026
+
+Rechnung INV-2026-8223
+Rechnungsdatum 14.04.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 634,65
+MwSt 22% 139,62
+Gesamtbetrag 774,27"
+D015,A,"Delta Print S.r.l.
+VAT IT07654321098
+
+Invoice No: INV-2026-6361
+Date: 2026-01-24
+Your order: PO-2026-8362 of 2026-01-14
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 4,820.98
+VAT 22% 1,060.62
+Total 5,881.60
+Payment due 2026-02-24"
+D016,C,"[logo]
+Brightwell Office Supplies
+USt-IdNr. IT04567890123
+Bestellung PO-2026-1867 vom 09.02.2026
+
+Rechnung INV-2026-1809
+Rechnungsdatum 19.02.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 114,17
+MwSt 22% 25,12
+Gesamtbetrag 139,29"
+D017,A,"Eastgate Software Ltd
+VAT GB987654321
+
+Invoice No: INV-2026-9372
+Date: 2026-11-06
+Your order: PO-2026-1404 of 2026-11-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 5,514.04
+VAT 22% 1,213.09
+Total 6,727.13
+Payment due 2026-12-06"
+D018,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-5591 dated 20/04/2026
+
+Invoice number INV-2026-9599
+Invoice date 23/04/2026
+
+Net amount 95.92
+VAT 21.10
+Amount due 117.02
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D019,A,"Eastgate Software Ltd
+VAT GB987654321
+
+Invoice No: INV-2026-5886
+Date: 2026-01-24
+Your order: PO-2026-9715 of 2026-01-18
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 8,621.94
+VAT 22% 1,896.83
+Total 10,518.77
+Payment due 2026-02-24"
+D020,C,"[logo]
+Harbour Cleaning Services
+USt-IdNr. GB555123987
+Bestellung PO-2026-1709 vom 10.07.2026
+
+Rechnung INV-2026-5869
+Rechnungsdatum 28.07.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 811,69
+MwSt 22% 178,57
+Gesamtbetrag 990,26"
+D021,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-9852 dated 01/02/2026
+
+Invoice number INV-2026-1039
+Invoice date 13/02/2026
+
+Net amount 3,736.07
+VAT 821.94
+Amount due 4,558.01
+
+Brightwell Office Supplies
+VAT ID IT04567890123"
+D022,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-1669 dated 14/06/2026
+
+Invoice number INV-2026-4542
+Invoice date 27/06/2026
+
+Net amount 211.58
+VAT 46.55
+Amount due 258.13
+
+Delta Print S.r.l.
+VAT ID IT07654321098"
+D023,C,"[logo]
+Eastgate Software Ltd
+USt-IdNr. GB987654321
+Bestellung PO-2026-3178 vom 13.10.2026
+
+Rechnung INV-2026-2212
+Rechnungsdatum 21.10.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 333,70
+MwSt 22% 73,41
+Gesamtbetrag 407,11"
+D024,A,"Brightwell Office Supplies
+VAT IT04567890123
+
+Invoice No: INV-2026-1906
+Date: 2026-01-15
+Your order: PO-2026-2954 of 2026-01-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 6,337.06
+VAT 22% 1,394.15
+Total 7,731.21
+Payment due 2026-02-15"
+D025,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-7324 dated 01/05/2026
+
+Invoice number INV-2026-7638
+Invoice date 06/05/2026
+
+Net amount 3,482.14
+VAT 766.07
+Amount due 4,248.21
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D026,A,"Alder & Finch Ltd
+VAT GB123456789
+
+Invoice No: INV-2026-6092
+Date: 2026-10-07
+Your order: PO-2026-5985 of 2026-10-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 73.32
+VAT 22% 16.13
+Total 89.45
+Payment due 2026-11-07"
+D027,A,"Alder & Finch Ltd
+VAT GB123456789
+
+Invoice No: INV-2026-4244
+Date: 2026-10-16
+Your order: PO-2026-3498 of 2026-10-10
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 191.99
+VAT 22% 42.24
+Total 234.23
+Payment due 2026-11-16"
+D028,A,"Grau Metallbau GmbH
+VAT DE311223344
+
+Invoice No: INV-2026-9797
+Date: 2026-03-04
+Your order: PO-2026-8381 of 2026-03-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 375.95
+VAT 22% 82.71
+Total 458.66
+Payment due 2026-04-04"
+D029,A,"Brightwell Office Supplies
+VAT IT04567890123
+
+Invoice No: INV-2026-8834
+Date: 2026-09-25
+Your order: PO-2026-3917 of 2026-09-09
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 394.94
+VAT 22% 86.89
+Total 481.83
+Payment due 2026-10-25"
+D030,A,"Delta Print S.r.l.
+VAT IT07654321098
+
+Invoice No: INV-2026-6557
+Date: 2026-03-05
+Your order: PO-2026-3091 of 2026-03-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 7,033.85
+VAT 22% 1,547.45
+Total 8,581.30
+Payment due 2026-04-05"
+D031,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-5683 dated 13/06/2026
+
+Invoice number INV-2026-7220
+Invoice date 28/06/2026
+
+Net amount 421.00
+VAT 92.62
+Amount due 513.62
+
+Alder & Finch Ltd
+VAT ID GB123456789"
+D032,A,"Brightwell Office Supplies
+VAT IT04567890123
+
+Invoice No: INV-2026-6493
+Date: 2026-06-08
+Your order: PO-2026-4235 of 2026-06-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 4,433.86
+VAT 22% 975.45
+Total 5,409.31
+Payment due 2026-07-08"
+D033,A,"Brightwell Office Supplies
+VAT IT04567890123
+
+Invoice No: INV-2026-5623
+Date: 2026-05-22
+Your order: PO-2026-1647 of 2026-05-16
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 5,950.21
+VAT 22% 1,309.05
+Total 7,259.26
+Payment due 2026-06-22"
+D034,C,"[logo]
+Harbour Cleaning Services
+USt-IdNr. GB555123987
+Bestellung PO-2026-2746 vom 06.07.2026
+
+Rechnung INV-2026-8193
+Rechnungsdatum 12.07.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 137,26
+MwSt 22% 30,20
+Gesamtbetrag 167,46"
+D035,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-8723 dated 01/11/2026
+
+Invoice number INV-2026-6327
+Invoice date 14/11/2026
+
+Net amount 5,952.13
+VAT 1,309.47
+Amount due 7,261.60
+
+Brightwell Office Supplies
+VAT ID IT04567890123"
+D036,A,"Brightwell Office Supplies
+VAT IT04567890123
+
+Invoice No: INV-2026-1768
+Date: 2026-02-06
+Your order: PO-2026-3684 of 2026-02-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 4,944.73
+VAT 22% 1,087.84
+Total 6,032.57
+Payment due 2026-03-06"
+D037,C,"[logo]
+Cobalt Logistics GmbH
+USt-IdNr. DE298765432
+Bestellung PO-2026-2708 vom 15.10.2026
+
+Rechnung INV-2026-6340
+Rechnungsdatum 20.10.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 75,92
+MwSt 22% 16,70
+Gesamtbetrag 92,62"
+D038,C,"[logo]
+Fiorella Catering
+USt-IdNr. IT01928374650
+Bestellung PO-2026-4642 vom 01.05.2026
+
+Rechnung INV-2026-6682
+Rechnungsdatum 02.05.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 4.881,61
+MwSt 22% 1.073,95
+Gesamtbetrag 5.955,56"
+D039,C,"[logo]
+Cobalt Logistics GmbH
+USt-IdNr. DE298765432
+Bestellung PO-2026-9884 vom 16.03.2026
+
+Rechnung INV-2026-4799
+Rechnungsdatum 22.03.2026
+Kunde: Northwind Trading Ltd (IT01234567890)
+
+Zwischensumme 204,66
+MwSt 22% 45,03
+Gesamtbetrag 249,69"
+D040,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-9526 dated 06/04/2026
+
+Invoice number INV-2026-0202
+Invoice date 24/04/2026
+
+Net amount 6,011.53
+VAT 1,322.54
+Amount due 7,334.07
+
+Brightwell Office Supplies
+VAT ID IT04567890123"
+D041,A,"Eastgate Software Ltd
+VAT GB987654321
+
+Invoice No: INV-2026-1764
+Date: 2026-08-22
+Your order: PO-2026-3330 of 2026-08-09
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 140.93
+VAT 22% 31.00
+Total 171.93
+Payment due 2026-09-22"
+D042,A,"Brightwell Office Supplies
+VAT IT04567890123
+
+Invoice No: INV-2026-2473
+Date: 2026-09-22
+Your order: PO-2026-6010 of 2026-09-17
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 869.08
+VAT 22% 191.20
+Total 1,060.28
+Payment due 2026-10-22"
+D043,A,"Alder & Finch Ltd
+VAT GB123456789
+
+Invoice No: INV-2026-0440
+Date: 2026-06-05
+Your order: PO-2026-4800 of 2026-06-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 6,505.16
+VAT 22% 1,431.14
+Total 7,936.30
+Payment due 2026-07-05"
+D044,A,"Cobalt Logistics GmbH
+VAT DE298765432
+
+Invoice No: INV-2026-7755
+Date: 2026-06-18
+Your order: PO-2026-8344 of 2026-06-03
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 320.99
+VAT 22% 70.62
+Total 391.61
+Payment due 2026-07-18"
+D045,A,"Harbour Cleaning Services
+VAT GB555123987
+
+Invoice No: INV-2026-3715
+Date: 2026-08-07
+Your order: PO-2026-5567 of 2026-08-01
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 709.16
+VAT 22% 156.02
+Total 865.18
+Payment due 2026-09-07"
+D046,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-2320 dated 01/04/2026
+
+Invoice number INV-2026-9531
+Invoice date 10/04/2026
+
+Net amount 560.16
+VAT 123.24
+Amount due 683.40
+
+Cobalt Logistics GmbH
+VAT ID DE298765432"
+D047,A,"Fiorella Catering
+VAT IT01928374650
+
+Invoice No: INV-2026-4387
+Date: 2026-02-07
+Your order: PO-2026-9747 of 2026-02-05
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 8,848.98
+VAT 22% 1,946.78
+Total 10,795.76
+Payment due 2026-03-07"
+D048,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-5571 dated 01/09/2026
+
+Invoice number INV-2026-2322
+Invoice date 09/09/2026
+
+Net amount 911.35
+VAT 200.50
+Amount due 1,111.85
+
+Fiorella Catering
+VAT ID IT01928374650"
+D049,A,"Alder & Finch Ltd
+VAT GB123456789
+
+Invoice No: INV-2026-5624
+Date: 2026-08-10
+Your order: PO-2026-3705 of 2026-08-05
+
+Bill to: Northwind Trading Ltd, VAT IT01234567890
+
+Subtotal 7,912.95
+VAT 22% 1,740.85
+Total 9,653.80
+Payment due 2026-09-10"
+D050,B,"INVOICE
+Bill to: Northwind Trading Ltd
+VAT IT01234567890
+Order PO-2026-6540 dated 14/08/2026
+
+Invoice number INV-2026-9611
+Invoice date 17/08/2026
+
+Net amount 8,228.49
+VAT 1,810.27
+Amount due 10,038.76
+
+Delta Print S.r.l.
+VAT ID IT07654321098"

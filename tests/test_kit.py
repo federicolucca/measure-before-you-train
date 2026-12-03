@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from mbyt.core import (SheetError, draw_sample, fingerprint, load_expectations, load_sheet,  # noqa: E402
+from mbyt.core import (SheetError, breakdown, draw_sample, fingerprint, load_expectations, load_sheet,  # noqa: E402
                        lock_expectations, measure, write_csv)
 from mbyt.stats import cohen_kappa, margin_at, wilson  # noqa: E402
 
@@ -56,7 +56,12 @@ class Decision(unittest.TestCase):
     def test_stop_when_not_better_than_dumb(self):
         result = measure(sheet_from(make_rows(62, 38, 0)), self.EXP, n_boot=500)
         self.assertEqual(result["baseline"]["always_answers"], "x")
-        self.assertEqual(result["decision"]["outcome"], "STOP")
+        self.assertEqual(result["decision"]["outcome"], "not shown")
+
+    def test_worse_when_the_whole_interval_is_below_zero(self):
+        result = measure(sheet_from(make_rows(20, 80, 0)), self.EXP, n_boot=500)
+        self.assertEqual(result["decision"]["outcome"], "worse")
+        self.assertIn("lies entirely below zero", result["decision"]["reason"])
 
     def test_fix_when_too_many_costly_misses(self):
         result = measure(sheet_from(make_rows(95, 5, 3)), self.EXP, n_boot=500)
@@ -121,7 +126,7 @@ class Example(unittest.TestCase):
         self.assertEqual(result["systems"]["keyword"]["accuracy"], 0.5657)
         self.assertEqual(result["systems"]["keyword"]["costly"]["missed"], 18)
         self.assertEqual(result["systems"]["cautious"]["costly"]["missed"], 10)
-        self.assertEqual(result["decision"]["outcome"], "STOP")
+        self.assertEqual(result["decision"]["outcome"], "not shown")
 
     def test_round_2(self):
         exp, _ = load_expectations(EXAMPLE / "expectations_round2.json")
@@ -129,6 +134,57 @@ class Example(unittest.TestCase):
         self.assertEqual(result["systems"]["keyword_v2"]["accuracy"], 0.9267)
         self.assertEqual(result["systems"]["keyword_v2"]["costly"]["missed"], 1)
         self.assertEqual(result["decision"]["outcome"], "SHIP, AND RE-MEASURE ON CHANGE")
+
+
+class Breakdown(unittest.TestCase):
+    def test_by_column_and_vs_system(self):
+        rows = make_rows(80, 20, 0)
+        for i, r in enumerate(rows):
+            r["field"] = "f1" if i % 2 == 0 else "f2"
+            r["pred.rule"] = r["label"] if i % 2 == 0 else "z"
+        tmp = Path(tempfile.mkdtemp()) / "sheet.csv"
+        write_csv(tmp, FIELDS + ["field", "pred.rule"], rows)
+        sheet = load_sheet(tmp)
+        out = {g["group"]: g for g in breakdown(sheet, "field", n_boot=200, vs="rule")}
+        self.assertEqual(set(out), {"f1", "f2"})
+        self.assertEqual(out["f1"]["baseline"]["accuracy"], 1.0)
+        self.assertEqual(out["f2"]["baseline"]["accuracy"], 0.0)
+        self.assertEqual(out["f1"]["cases"] + out["f2"]["cases"], 100)
+        self.assertTrue(out["f2"]["systems"]["a"]["beats_baseline"])
+        result = measure(sheet, {"system": "a", "expectations": []}, n_boot=200, vs="rule")
+        self.assertEqual(result["baseline"]["system"], "rule")
+        self.assertEqual(result["baseline"]["accuracy"], 0.5)
+        with self.assertRaises(SheetError):
+            breakdown(sheet, "nope")
+        with self.assertRaises(SheetError):
+            measure(sheet, vs="nope")
+
+
+class RoutingExample(unittest.TestCase):
+    """Chapter 10: a negative result by design. The agent does not beat the dumb competitor."""
+
+    def test_agent_is_not_shown_to_beat_always_billing(self):
+        folder = ROOT / "examples" / "routing"
+        exp, _ = load_expectations(folder / "expectations.json")
+        result = measure(load_sheet(folder / "labels.csv"), exp)
+        self.assertEqual(result["sample"]["cases"], 200)
+        self.assertEqual(result["baseline"]["always_answers"], "billing")
+        self.assertFalse(result["systems"]["agent"]["beats_baseline"])
+        self.assertLessEqual(result["systems"]["agent"]["diff_ci95"][0], 0)
+        self.assertEqual(result["decision"]["outcome"], "not shown")
+
+
+class ExtractionExample(unittest.TestCase):
+    """Chapter 11: per-field. Better on some fields, not shown or worse on others."""
+
+    def test_per_field_outcomes(self):
+        folder = ROOT / "examples" / "extraction"
+        sheet = load_sheet(folder / "labels.csv")
+        by = {g["group"]: g["systems"]["agent"] for g in breakdown(sheet, "field", vs="firstmatch")}
+        self.assertEqual(set(by), {"date", "invoice_number", "supplier_name", "total", "vat_id"})
+        self.assertTrue(by["date"]["beats_baseline"] and by["total"]["beats_baseline"])
+        self.assertFalse(by["invoice_number"]["beats_baseline"])
+        self.assertLess(by["vat_id"]["diff_ci95"][1], 0)
 
 
 if __name__ == "__main__":

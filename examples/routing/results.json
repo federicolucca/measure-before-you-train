@@ -1,0 +1,138 @@
+{
+  "kit_version": "0.11.0",
+  "measured_at_utc": "2026-12-03T06:26:53Z",
+  "sample": {
+    "cases": 200,
+    "groups": 196,
+    "weighted": false,
+    "fingerprint": "483d1cb70a9d4abe",
+    "classes": {
+      "billing": 0.47,
+      "technical": 0.21,
+      "shipping": 0.115,
+      "account": 0.105,
+      "other": 0.1
+    }
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 0,
+    "unit": "group"
+  },
+  "baseline": {
+    "always_answers": "billing",
+    "system": null,
+    "accuracy": 0.47,
+    "ci95": [
+      0.401,
+      0.5404
+    ]
+  },
+  "systems": {
+    "agent": {
+      "accuracy": 0.51,
+      "ci95": [
+        0.4422,
+        0.5736
+      ],
+      "diff_vs_baseline": 0.04,
+      "diff_ci95": [
+        -0.0542,
+        0.1313
+      ],
+      "beats_baseline": false,
+      "costly": {
+        "cases_that_matter": 33,
+        "missed": 23,
+        "missed_rate": 0.697,
+        "ci95": [
+          0.5312,
+          0.85
+        ],
+        "missed_ids": [
+          "R0050",
+          "R0229",
+          "R0137",
+          "R0121",
+          "R0193",
+          "R0185",
+          "R0716",
+          "R0538",
+          "R0080",
+          "R0823",
+          "R0359",
+          "R0096",
+          "R0714",
+          "R0067",
+          "R0457",
+          "R0426",
+          "R0390",
+          "R0239",
+          "R0005",
+          "R0868",
+          "R0528",
+          "R0056",
+          "R0402"
+        ],
+        "definition": "the system did not act",
+        "false_alarms": 2,
+        "cases_that_do_not_matter": 167
+      },
+      "per_class": {
+        "billing": {
+          "cases": 94,
+          "correct": 49
+        },
+        "technical": {
+          "cases": 42,
+          "correct": 25
+        },
+        "shipping": {
+          "cases": 23,
+          "correct": 11
+        },
+        "account": {
+          "cases": 21,
+          "correct": 10
+        },
+        "other": {
+          "cases": 20,
+          "correct": 7
+        }
+      }
+    }
+  },
+  "judged_system": "agent",
+  "preregistration": {
+    "locked": true,
+    "locked_at_utc": "2026-12-03T06:26:52Z",
+    "note": "unchanged since the lock"
+  },
+  "expectations": [
+    {
+      "id": "E1",
+      "expected": "accuracy >= 0.85",
+      "observed": 0.51,
+      "verdict": "refuted",
+      "why": "The queues have clear names and most tickets are about one topic; a good router should land about nine in ten."
+    },
+    {
+      "id": "E2",
+      "expected": "diff_vs_baseline >= 0.3",
+      "observed": 0.04,
+      "verdict": "refuted",
+      "why": "Almost half the tickets are billing, so always answering billing scores about 47%. We expect to be at least 30 points above it."
+    },
+    {
+      "id": "E3",
+      "expected": "missed_costly <= 3",
+      "observed": 23,
+      "verdict": "refuted",
+      "why": "An urgent billing ticket that is not escalated costs money and trust. Three in the sample is the most we accept."
+    }
+  ],
+  "decision": {
+    "outcome": "not shown",
+    "reason": "'agent' is not shown to beat a competitor that reads nothing and always answers 'billing': the 95% interval of the difference (-0.054 to +0.131) includes zero or is below it."
+  }
+}

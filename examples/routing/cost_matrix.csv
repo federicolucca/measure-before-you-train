@@ -1,0 +1,12 @@
+true_queue,routed_to,cost,note
+billing_urgent,billing_escalated,0,correct
+billing_urgent,anything_else,20,a double charge or an unauthorised payment waits in the wrong queue
+billing,technical,3,a billing question waits two days in technical
+billing,account,3,
+billing,shipping,3,
+billing,other,5,nobody answers
+technical,billing,1,
+account,billing,1,
+shipping,billing,1,
+other,billing,1,
+any_other_wrong_queue,any,2,a person re-routes it by hand

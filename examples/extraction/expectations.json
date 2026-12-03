@@ -1,0 +1,15 @@
+{
+  "task": "Read an invoice and extract five fields: invoice_number, date, total, vat_id, supplier_name.",
+  "written_on": "2026-12-03",
+  "system": "agent",
+  "max_missed_costly": 1,
+  "max_false_alarms": null,
+  "expectations": [
+    {"id": "E1", "metric": "accuracy", "op": ">=", "value": 0.90,
+     "why": "The documents come from eight known suppliers in three layouts; we expect nine fields in ten exactly right."},
+    {"id": "E2", "metric": "diff_vs_baseline", "op": ">=", "value": 0.20,
+     "why": "The competitor is a regular expression per field (first match). An agent that reads the page should be at least 20 points above it."},
+    {"id": "E3", "metric": "missed_costly", "op": "<=", "value": 1,
+     "why": "A wrong total on an invoice above 1,000 is paid by mistake. One in the sample is the most we accept."}
+  ]
+}

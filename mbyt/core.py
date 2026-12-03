@@ -71,6 +71,7 @@ def load_sheet(path: str | Path) -> dict:
         "matters": None,
         "pred": {},
         "acted": {},
+        "columns": {f: [(r.get(f) or "").strip() for r in rows] for f in fields},
     }
     for r in rows:
         raw = (r.get("weight") or "").strip()
@@ -153,8 +154,12 @@ OPS = {
 # --------------------------------------------------------------------- measure
 
 def measure(sheet: dict, expectations: dict | None = None, prereg: dict | None = None,
-            n_boot: int = 2000, seed: int = 0) -> dict:
+            n_boot: int = 2000, seed: int = 0, vs: str | None = None) -> dict:
+    """vs: name of a system on the sheet to use as the competitor instead of 'always the most common label'
+    (for tasks where the answer is a value, not a class: the competitor is then a rule that reads the input)."""
     labels, weights, groups = sheet["labels"], sheet["weights"], sheet["groups"]
+    if vs is not None and vs not in sheet["pred"]:
+        raise SheetError(f"--vs: the sheet has no system '{vs}'. Known: {', '.join(sheet['pred'])}")
     n = len(labels)
 
     class_weight: dict[str, float] = defaultdict(float)
@@ -162,7 +167,10 @@ def measure(sheet: dict, expectations: dict | None = None, prereg: dict | None =
         class_weight[lab] += w
     total_w = sum(weights)
     majority = max(sorted(class_weight), key=lambda k: class_weight[k])
-    base_hit = [1.0 if lab == majority else 0.0 for lab in labels]
+    if vs is None:
+        base_hit = [1.0 if lab == majority else 0.0 for lab in labels]
+    else:
+        base_hit = [1.0 if p == lab else 0.0 for p, lab in zip(sheet["pred"][vs], labels)]
 
     def acc_of(hits):
         return lambda rows: weighted_mean([hits[i] for i in rows], [weights[i] for i in rows])
@@ -203,7 +211,8 @@ def measure(sheet: dict, expectations: dict | None = None, prereg: dict | None =
         },
         "bootstrap": {"resamples": n_boot, "seed": seed, "unit": "group"},
         "baseline": {
-            "always_answers": majority,
+            "always_answers": majority if vs is None else None,
+            "system": vs,
             "accuracy": round(stats["baseline"](everything), 4),
             "ci95": [round(x, 4) for x in cis["baseline"]],
         },
@@ -285,10 +294,15 @@ def decide(result: dict, expectations: dict) -> dict:
     entry = result["systems"][name]
     limit = expectations.get("max_missed_costly")
     if not entry["beats_baseline"]:
-        return {"outcome": "STOP",
-                "reason": (f"'{name}' is not shown to beat a competitor that reads nothing and always answers "
-                           f"'{result['baseline']['always_answers']}': the 95% interval of the difference "
-                           f"({entry['diff_ci95'][0]:+.3f} to {entry['diff_ci95'][1]:+.3f}) includes zero or is below it.")}
+        low, high = entry["diff_ci95"]
+        rival = (f"the competitor '{result['baseline']['system']}'" if result["baseline"].get("system")
+                 else f"a competitor that reads nothing and always answers '{result['baseline']['always_answers']}'")
+        interval = f"the 95% interval of the difference ({low:+.3f} to {high:+.3f})"
+        if high < 0:
+            return {"outcome": "worse",
+                    "reason": f"'{name}' is worse than {rival}: {interval} lies entirely below zero."}
+        return {"outcome": "not shown",
+                "reason": f"'{name}' is not shown to beat {rival}: {interval} includes zero or is below it."}
     if entry["costly"] is None:
         return {"outcome": "UNDECIDED",
                 "reason": "the sheet has no 'matters' column: the mistakes that cost were not looked at separately."}
@@ -341,3 +355,54 @@ def draw_sample(rows: list[dict], n: int, stratify: str | None, min_per_stratum:
         r["weight"] = f"{r.pop('_w') / mean_w:.4f}"
     rng.shuffle(picked)
     return picked
+
+
+# -------------------------------------------------------------------- breakdown
+
+def breakdown(sheet: dict, column: str, n_boot: int = 2000, seed: int = 0, vs: str | None = None) -> list[dict]:
+    """Accuracy of every system, and of the competitor, inside each value of a column (for example the field)."""
+    if column not in sheet["columns"]:
+        raise SheetError(f"--by: the sheet has no column '{column}'")
+    values = sheet["columns"][column]
+    labels, weights, groups = sheet["labels"], sheet["weights"], sheet["groups"]
+    class_weight: dict[str, float] = defaultdict(float)
+    for lab, w in zip(labels, weights):
+        class_weight[lab] += w
+    majority = max(sorted(class_weight), key=lambda k: class_weight[k])
+    hits = {name: [1.0 if p == lab else 0.0 for p, lab in zip(pred, labels)] for name, pred in sheet["pred"].items()}
+    if vs is None:
+        base_name, base_hit = f"dumb: always {majority}", [1.0 if lab == majority else 0.0 for lab in labels]
+    else:
+        base_name, base_hit = f"dumb: {vs}", hits[vs]
+    out = []
+    for value in sorted(set(values)):
+        idx = [i for i, v in enumerate(values) if v == value]
+        sub_groups = [groups[i] for i in idx]
+        sub_w = [weights[i] for i in idx]
+        local = {name: [h[i] for i in idx] for name, h in hits.items()}
+        local_base = [base_hit[i] for i in idx]
+
+        def acc(h):
+            return lambda rows: weighted_mean([h[i] for i in rows], [sub_w[i] for i in rows])
+
+        def diff(h):
+            return lambda rows: weighted_mean([h[i] - local_base[i] for i in rows], [sub_w[i] for i in rows])
+        stats = {"base": acc(local_base)}
+        for name, h in local.items():
+            stats[f"acc:{name}"], stats[f"diff:{name}"] = acc(h), diff(h)
+        cis = cluster_bootstrap(sub_groups, sub_w, {}, stats, n_boot=n_boot, seed=seed)
+        everything = list(range(len(idx)))
+        entry = {"group": value, "cases": len(idx), "baseline": {
+            "name": base_name, "accuracy": round(stats["base"](everything), 4), "ci95": [round(x, 4) for x in cis["base"]]},
+            "systems": {}}
+        for name in local:
+            d = cis[f"diff:{name}"]
+            entry["systems"][name] = {
+                "accuracy": round(stats[f"acc:{name}"](everything), 4),
+                "ci95": [round(x, 4) for x in cis[f"acc:{name}"]],
+                "diff_vs_baseline": round(stats[f"diff:{name}"](everything), 4),
+                "diff_ci95": [round(x, 4) for x in d],
+                "beats_baseline": d[0] > 0,
+            }
+        out.append(entry)
+    return out

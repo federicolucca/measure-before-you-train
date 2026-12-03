@@ -25,7 +25,7 @@ Python 3.10 or later. The core has no dependencies. Two tools (`baseline`, `curv
 ```bash
 git clone https://github.com/federicolucca/measure-before-you-train
 cd measure-before-you-train
-python -m unittest discover tests        # 26 tests, a second or so
+python -m pytest                          # 30 tests, a few seconds (python -m unittest discover tests also works)
 ```
 
 | Day | Step | What you do | File you end up with |
@@ -89,7 +89,8 @@ One CSV, one row per case.
 
 | Beats the dumb competitor? | Costly misses within the limit written in advance? | Outcome |
 |---|---|---|
-| No (the 95% interval of the difference includes zero) | not looked at | **STOP** |
+| No: the 95% interval of the difference includes zero | not looked at | **not shown** |
+| No: the whole interval is below zero | not looked at | **worse** |
 | Yes | No | **FIX AND RE-MEASURE** |
 | Yes | Yes | **SHIP, AND RE-MEASURE ON CHANGE** |
 | Yes | No limit was written, or no `matters` column | **UNDECIDED** |
@@ -114,12 +115,28 @@ python -m mbyt agree examples/tickets/labels_round2.csv examples/tickets/second_
 python -m mbyt curve examples/tickets/labels_tools.csv --sizes 10 25 50 100
 ```
 
-Round 1 ends in STOP: the keyword rules score 56.6% against 54.1% for always answering `how_to`, and the interval of the difference includes zero. Round 2 judges a corrected set of rules on 150 fresh cases and ends in SHIP. Because the tickets come from a small set of templates, round 2 is easier than fresh production data would be.
+Round 1 ends in `not shown`: the keyword rules score 56.6% against 54.1% for always answering `how_to`, and the interval of the difference includes zero. Round 2 judges a corrected set of rules on 150 fresh cases and ends in ship. Because the tickets come from a small set of templates, round 2 is easier than fresh production data would be.
+
+### More examples
+
+- `examples/routing/`: five queues, 200 labelled tickets, an urgent-billing cost, and a result that is **negative by design**: the made-up agent does not beat always answering the most common queue. Step-by-step commands in its README.
+- `examples/extraction/`: invoice fields, one row per document x field, 50 documents. The competitor is a regular expression per field, and the result is read **per field** with `measure --vs firstmatch --by field`: better on some fields, not shown or worse on others.
+
+Both are synthetic and deterministic (`python examples/<name>/build_example.py` rewrites the files).
+
+### Per-field and rule competitors
+
+```bash
+python -m mbyt measure labels.csv --by field                       # accuracy + interval inside each value of a column
+python -m mbyt measure labels.csv --vs firstmatch --by field       # compare with a system on the sheet instead of "always the most common label"
+```
+
+When the answer is a value (an amount, a date) and not a class, "always the most common label" is not a competitor; `--vs` uses a rule you wrote as the dumb competitor. Without `--vs` nothing changes.
 
 ## What the numbers are
 
 - Accuracy, the difference from the dumb competitor and the rate of costly misses come with 95% intervals from a bootstrap that resamples whole groups (2,000 resamples, fixed seed, so the same sheet gives the same result).
-- The dumb competitor always answers the most common class in your labelled sample.
+- The dumb competitor always answers the most common class in your labelled sample, unless you name one with `--vs`.
 - `margin` uses the Wilson score interval.
 - `threshold` chooses the threshold on four fifths of the groups and judges it on the fifth left out, in turn; a tie goes to the more cautious threshold.
 - `baseline` never splits a group between training and test, and every answer comes from a model that did not see that case.

@@ -1,0 +1,9 @@
+id,labels,second_annotator
+R0075,billing,technical
+R0089,technical,account
+R0186,billing,technical
+R0545,billing,technical
+R0549,shipping,other
+R0561,technical,shipping
+R0596,billing,other
+R0847,billing,other

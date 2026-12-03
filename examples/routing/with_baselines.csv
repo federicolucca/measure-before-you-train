@@ -1,0 +1,201 @@
+id,thread,channel,text,pred.agent,acted.agent,score.agent,conf.agent,repeat.agent,weight,label,matters,pred.dumb_majority,pred.dumb_random,pred.dumb_memory,pred.tfidf_lr,conf.tfidf_lr,score.tfidf_lr,acted.tfidf_lr
+R0332,th0269,email,Reminders arrive one hour late since Monday.,technical,0,0.48,0.80,account,1,technical,0,billing,shipping,billing,technical,0.4632,0.2165,0
+R0155,th0125,email,Reminders arrive one hour late since Monday. Have a nice day.,technical,0,0.13,0.77,technical,1,technical,0,billing,shipping,technical,technical,0.3241,0.2596,0
+R0405,th0328,chat,Do you have open positions for developers? The app also froze once.,technical,0,0.23,0.99,technical,1,other,0,billing,account,billing,other,0.6754,0.1886,0
+R0667,th0538,email,Can I change the delivery address of my order? This is about the invoice.,technical,0,0.54,0.84,technical,1,shipping,0,billing,other,technical,shipping,0.5914,0.1567,0
+R0050,th0038,email,Asap: I was charged twice for the same month. Best regards.,shipping,0,0.83,0.88,shipping,1,billing,1,billing,technical,shipping,billing,0.6389,0.8241,1
+R0075,th0060,email,Following up on my message: My invoice for this month shows the wrong company name.,other,0,0.65,0.82,other,1,billing,0,billing,shipping,billing,billing,0.5820,0.1707,0
+R0841,th0682,form,The app crashes when I open the calendar. I use the same login on two devices.,shipping,0,0.32,0.85,shipping,1,technical,0,billing,shipping,billing,technical,0.5093,0.2263,0
+R0549,th0443,email,The courier left the package at the wrong building.,shipping,0,0.60,0.73,technical,1,shipping,0,billing,other,billing,shipping,0.6701,0.1701,0
+R0097,th0077,form,The search does not find contacts that I can see in the list. Thanks for your help.,technical,0,0.23,0.87,technical,1,technical,0,billing,shipping,technical,technical,0.5785,0.1581,0
+R0375,th0304,form,Urgent: I was charged twice for the same month.,billing,1,0.68,0.90,billing,1,billing,1,billing,other,technical,billing,0.6254,0.8389,1
+R0597,th0481,email,My invoice for this month shows the wrong company name.,other,0,0.15,0.86,other,1,billing,0,billing,technical,shipping,billing,0.6145,0.1838,0
+R0060,th0047,form,The app crashes when I open the calendar.,technical,0,0.61,0.93,account,1,technical,0,billing,billing,billing,technical,0.6155,0.1532,0
+R0520,th0422,email,Can you transfer the account to my colleague?,account,0,0.37,0.80,account,1,account,0,billing,technical,billing,account,0.3889,0.2167,0
+R0220,th0177,form,The report page is broken on my tablet.,account,0,0.07,0.95,account,1,technical,0,billing,billing,technical,technical,0.6560,0.1860,0
+R0039,th0029,email,The amount on my card does not match the price on your site.,billing,0,0.23,0.99,billing,1,billing,0,billing,other,account,billing,0.6434,0.1446,0
+R0089,th0071,email,The export button gives an error every time.,technical,0,0.39,0.93,technical,1,technical,0,billing,billing,billing,technical,0.7314,0.1504,0
+R0445,th0360,email,When I press save nothing happens.,billing,0,0.69,0.76,billing,1,technical,0,billing,account,technical,technical,0.6209,0.1916,0
+R0429,th0348,email,I need a refund for the plan I cancelled last week.,technical,0,0.51,0.84,technical,1,billing,0,billing,technical,technical,billing,0.5792,0.2148,0
+R0072,th0058,form,Please send the receipt to our accounting address.,technical,0,0.39,0.87,shipping,1,billing,0,billing,other,technical,billing,0.6700,0.1257,0
+R0247,th0200,email,The amount on my card does not match the price on your site.,billing,0,0.36,0.99,billing,1,billing,0,billing,technical,billing,billing,0.6673,0.1442,0
+R0093,th0074,chat,"The sync with my phone stopped working after the update. Also, I paid by card.",technical,0,0.42,0.89,technical,1,technical,0,billing,technical,other,technical,0.5843,0.1770,0
+R0565,th0455,form,My invoice for this month shows the wrong company name. Best regards.,billing,1,0.11,0.96,billing,1,billing,0,billing,billing,billing,billing,0.5364,0.1976,0
+R0435,th0352,email,We are a design agency and would love to partner with you. The password is saved on my laptop.,billing,0,0.44,0.82,billing,1,other,0,billing,other,billing,other,0.5792,0.1980,0
+R0061,th0048,email,The export button gives an error every time.,other,0,0.56,0.87,other,1,technical,0,billing,account,other,technical,0.6615,0.1421,0
+R0847,th0686,email,I need a refund for the plan I cancelled last week. I ordered it online.,technical,0,0.52,0.88,technical,1,billing,0,billing,account,technical,billing,0.5437,0.2319,0
+R0580,th0466,email,Please change the email address on my profile. It happened right after I paid.,account,0,0.22,0.78,account,1,account,0,billing,other,billing,shipping,0.2452,0.2253,0
+R0127,th0103,email,The parcel came with the wrong item inside. It happened right after I paid.,account,0,0.06,0.89,account,1,shipping,0,billing,shipping,account,shipping,0.4147,0.1865,0
+R0229,th0185,email,"Sorry to insist. Right away: Two withdrawals from my account for one subscription, fix this now. I ordered it online.",technical,0,0.78,0.80,technical,1,billing,1,billing,technical,shipping,billing,0.5405,0.7839,1
+R0646,th0520,email,My invoice for this month shows the wrong company name.,billing,0,0.69,0.87,billing,1,billing,0,billing,account,billing,billing,0.5789,0.1874,0
+R0643,th0518,form,How do I add a second user to my plan?,account,0,0.49,0.77,account,1,account,0,billing,other,billing,account,0.7811,0.1577,0
+R0883,th0713,email,When I press save nothing happens.,technical,0,0.44,0.82,technical,1,technical,0,billing,shipping,billing,technical,0.5625,0.1916,0
+R0064,th0051,email,Please send the receipt to our accounting address. I ordered it online.,billing,0,0.12,0.84,billing,1,billing,0,billing,other,technical,billing,0.5923,0.1391,0
+R0591,th0476,form,Can I switch from monthly to yearly billing?,technical,0,0.59,0.89,technical,1,billing,0,billing,technical,account,billing,0.6514,0.1576,0
+R0600,th0483,form,Any news on this? Urgent offer: grow your traffic with our service. My profile email is an old one.,technical,0,0.57,0.79,technical,1,other,0,billing,billing,billing,other,0.4657,0.1903,0
+R0407,th0329,chat,Any news on this? Can you transfer the account to my colleague? Best regards.,technical,0,0.70,0.97,technical,1,account,0,billing,technical,technical,account,0.4271,0.2620,0
+R0051,th0039,form,Asap: I was charged twice for the same month. My profile email is an old one.,billing,1,0.57,0.74,billing,1,billing,1,billing,shipping,other,billing,0.5168,0.7326,1
+R0227,th0184,email,The export button gives an error every time. My profile email is an old one.,technical,0,0.15,0.91,technical,1,technical,0,billing,shipping,billing,technical,0.6012,0.1710,0
+R0048,th0036,email,Can I change the delivery address of my order?,shipping,0,0.13,0.90,shipping,1,shipping,0,billing,technical,technical,shipping,0.7588,0.1603,0
+R0571,th0460,email,Urgent offer: grow your traffic with our service. The app also froze once.,technical,0,0.07,0.90,technical,1,other,0,billing,other,shipping,other,0.4225,0.1804,0
+R0137,th0110,form,I was charged twice for the same month.,technical,0,0.63,0.72,technical,1,billing,1,billing,account,billing,billing,0.6682,0.8646,1
+R0297,th0239,chat,The sync with my phone stopped working after the update.,other,0,0.40,0.81,other,1,technical,0,billing,technical,account,technical,0.5165,0.1885,0
+R0430,th0349,email,How do I add a second user to my plan? It was supposed to come last week.,account,0,0.24,0.92,account,1,account,0,billing,account,other,account,0.5223,0.2274,0
+R0148,th0119,email,Can I change the delivery address of my order? The app also froze once.,technical,0,0.41,0.92,technical,1,shipping,0,billing,account,account,shipping,0.5673,0.1251,0
+R0554,th0446,chat,"Any news on this? My card was charged after I cancelled, please reverse it today.",billing,1,0.56,0.75,billing,1,billing,1,billing,shipping,technical,billing,0.4586,0.7280,1
+R0121,th0099,chat,Asap: There is a payment on my statement that I never authorised.,account,0,0.79,0.82,account,1,billing,1,billing,account,billing,billing,0.5550,0.8185,1
+R0585,th0470,form,Sorry to insist. Please send the receipt to our accounting address.,billing,0,0.07,0.87,other,1,billing,0,billing,technical,billing,billing,0.5611,0.1841,0
+R0316,th0255,email,Please send the receipt to our accounting address. I ordered it online.,shipping,0,0.39,0.82,shipping,1,billing,0,billing,shipping,shipping,billing,0.6102,0.1592,0
+R0574,th0462,form,I need a refund for the plan I cancelled last week.,billing,0,0.09,0.74,billing,1,billing,0,billing,other,billing,billing,0.6179,0.2028,0
+R0836,th0678,email,Where can I download the invoice for March?,other,0,0.30,0.80,other,1,billing,0,billing,billing,billing,billing,0.5635,0.1544,0
+R0699,th0567,chat,"The report page is broken on my tablet. Also, I paid by card.",technical,0,0.10,0.92,technical,1,technical,0,billing,other,billing,technical,0.6392,0.1737,0
+R0186,th0148,email,Where can I download the invoice for March?,account,0,0.21,0.85,account,1,billing,0,billing,account,billing,billing,0.5693,0.1548,0
+R0106,th0085,chat,"Thanks, the new version is much better.",billing,0,0.13,0.79,billing,1,other,0,billing,billing,technical,other,0.5875,0.2007,0
+R0596,th0480,email,Urgent: I was charged twice for the same month.,billing,1,0.79,0.91,billing,1,billing,1,billing,technical,billing,billing,0.6508,0.8592,1
+R0848,th0687,form,"Thanks, the new version is much better.",other,0,0.68,0.78,other,1,other,0,billing,billing,billing,other,0.5876,0.2013,0
+R0655,th0528,form,Can I switch from monthly to yearly billing?,billing,0,0.36,0.89,billing,1,billing,0,billing,billing,other,billing,0.6130,0.1475,0
+R0193,th0154,email,There is a payment on my statement that I never authorised.,billing,0,0.53,0.85,billing,1,billing,1,billing,billing,billing,billing,0.5774,0.8088,1
+R0382,th0311,form,Where can I download the invoice for March?,technical,0,0.53,0.97,technical,1,billing,0,billing,technical,billing,billing,0.4820,0.1549,0
+R0100,th0079,form,The report page is broken on my tablet. My profile email is an old one.,technical,0,0.55,0.92,technical,1,technical,0,billing,shipping,billing,technical,0.5308,0.2008,0
+R0561,th0452,email,When I press save nothing happens. This is about the invoice.,billing,1,0.62,0.93,billing,1,technical,0,billing,account,billing,technical,0.4140,0.1754,0
+R0730,th0593,form,Can I switch from monthly to yearly billing?,billing,0,0.17,0.78,billing,1,billing,0,billing,account,technical,billing,0.5853,0.1431,0
+R0065,th0052,form,Please remove me from your mailing list. The tracking page is empty.,other,0,0.54,0.83,other,1,other,0,billing,other,billing,other,0.6369,0.2226,0
+R0578,th0464,form,Following up on my message: Please send the receipt to our accounting address. Best regards.,billing,0,0.64,0.91,billing,1,billing,0,billing,technical,other,billing,0.5318,0.1351,0
+R0062,th0049,email,My invoice for this month shows the wrong company name.,billing,0,0.62,0.83,billing,1,billing,0,billing,shipping,technical,billing,0.6066,0.1763,0
+R0634,th0511,form,How do I add a second user to my plan?,technical,0,0.64,0.91,technical,1,account,0,billing,account,billing,account,0.7743,0.1541,0
+R0211,th0171,form,How do I add a second user to my plan?,account,0,0.15,0.90,account,1,account,0,billing,other,account,account,0.6978,0.1560,0
+R0509,th0412,form,Following up on my message: The search does not find contacts that I can see in the list.,technical,0,0.24,0.79,technical,1,technical,0,billing,technical,account,technical,0.5970,0.1485,0
+R0697,th0565,email,Still waiting. When will my replacement device be sent? My profile email is an old one.,technical,0,0.37,0.93,technical,1,shipping,0,billing,other,billing,shipping,0.4234,0.2030,0
+R0545,th0439,chat,The amount on my card does not match the price on your site.,billing,0,0.13,0.82,billing,1,billing,0,billing,account,other,billing,0.6352,0.1371,0
+R0438,th0354,form,I need a refund for the plan I cancelled last week.,billing,0,0.65,0.91,billing,1,billing,0,billing,technical,technical,billing,0.6166,0.2148,0
+R0796,th0645,chat,Any news on this? My invoice for this month shows the wrong company name. The password is saved on my laptop.,technical,0,0.18,0.84,technical,1,billing,0,billing,other,billing,billing,0.4887,0.2590,0
+R0322,th0259,form,Can I switch from monthly to yearly billing? It was supposed to come last week.,technical,0,0.59,0.99,technical,1,billing,0,billing,technical,billing,billing,0.5198,0.2404,0
+R0477,th0386,email,The amount on my card does not match the price on your site.,technical,0,0.06,0.92,technical,1,billing,0,billing,billing,shipping,billing,0.6611,0.1446,0
+R0860,th0696,chat,Any news on this? The amount on my card does not match the price on your site. I saw an error message as well.,technical,0,0.17,0.82,technical,1,billing,0,billing,technical,billing,billing,0.4891,0.1561,0
+R0465,th0376,chat,Please send the receipt to our accounting address.,billing,0,0.29,0.89,billing,1,billing,0,billing,technical,billing,billing,0.6455,0.1229,0
+R0371,th0300,form,I want to close my account and delete my data.,account,0,0.19,0.84,account,1,account,0,billing,technical,billing,account,0.4278,0.2564,0
+R0307,th0248,email,The sync with my phone stopped working after the update.,other,0,0.05,0.81,billing,1,technical,0,billing,other,billing,technical,0.5932,0.1723,0
+R0255,th0207,email,The report page is broken on my tablet. It was supposed to come last week.,technical,0,0.17,0.87,technical,1,technical,0,billing,shipping,technical,technical,0.4229,0.2253,0
+R0814,th0660,email,I want to close my account and delete my data.,technical,0,0.10,0.81,other,1,account,0,billing,account,technical,account,0.4652,0.2600,0
+R0185,th0147,email,Sorry to insist. There is a payment on my statement that I never authorised.,account,0,0.79,0.79,technical,1,billing,1,billing,technical,account,billing,0.4850,0.8169,1
+R0716,th0582,email,Asap: I was charged twice for the same month.,technical,0,0.41,0.87,technical,1,billing,1,billing,shipping,billing,billing,0.6539,0.8809,1
+R0799,th0648,form,"The report page is broken on my tablet. Also, I paid by card.",other,0,0.07,0.94,shipping,1,technical,0,billing,other,account,technical,0.6522,0.1647,0
+R0250,th0203,form,Please send the receipt to our accounting address. Best regards.,technical,0,0.12,0.84,technical,1,billing,0,billing,technical,technical,billing,0.5976,0.1404,0
+R0084,th0067,chat,Any news on this? Do you have open positions for developers?,other,0,0.44,0.97,other,1,other,0,billing,billing,billing,other,0.4628,0.2294,0
+R0589,th0474,email,"Thanks, the new version is much better. It was supposed to come last week.",billing,0,0.67,0.76,billing,1,other,0,billing,other,billing,other,0.4155,0.2852,0
+R0308,th0249,form,The parcel came with the wrong item inside.,shipping,0,0.60,0.95,shipping,1,shipping,0,billing,billing,billing,shipping,0.6779,0.1674,0
+R0538,th0434,email,There is a payment on my statement that I never authorised.,billing,0,0.76,0.80,billing,1,billing,1,billing,billing,other,billing,0.5750,0.8088,1
+R0507,th0411,chat,"Urgent: Two withdrawals from my account for one subscription, fix this now.",billing,1,0.50,0.96,billing,1,billing,1,billing,billing,other,billing,0.5148,0.8548,1
+R0352,th0284,email,When will my replacement device be sent?,shipping,0,0.55,0.99,shipping,1,shipping,0,billing,account,billing,shipping,0.6470,0.1888,0
+R0747,th0606,email,The export button gives an error every time.,technical,0,0.55,0.77,technical,1,technical,0,billing,technical,shipping,technical,0.7314,0.1381,0
+R0460,th0373,email,Can I switch from monthly to yearly billing? The app also froze once.,technical,0,0.29,0.96,account,1,billing,0,billing,other,technical,billing,0.5188,0.1384,0
+R0295,th0237,email,Can I switch from monthly to yearly billing? My profile email is an old one.,billing,0,0.06,0.80,billing,1,billing,0,billing,shipping,billing,billing,0.4415,0.1761,0
+R0624,th0503,email,How do I add a second user to my plan?,shipping,0,0.16,0.86,account,1,account,0,billing,account,billing,account,0.6978,0.1773,0
+R0888,th0717,form,The amount on my card does not match the price on your site. The app also froze once.,account,0,0.57,0.83,account,1,billing,0,billing,account,shipping,billing,0.5327,0.1238,0
+R0849,th0688,email,My order has not arrived and the tracking has not moved for a week. It started after the last update.,shipping,0,0.67,0.91,shipping,1,shipping,0,billing,billing,account,shipping,0.5801,0.1740,0
+R0525,th0425,form,Following up on my message: Please send the receipt to our accounting address. The password is saved on my laptop.,billing,0,0.25,0.90,billing,1,billing,0,billing,billing,billing,billing,0.5036,0.1643,0
+R0876,th0707,email,My invoice for this month shows the wrong company name.,technical,0,0.06,0.82,other,1,billing,0,billing,account,shipping,billing,0.6096,0.1763,0
+R0169,th0136,email,Any news on this? When will my replacement device be sent?,shipping,0,0.38,0.87,shipping,1,shipping,0,billing,account,billing,shipping,0.5285,0.2456,0
+R0776,th0631,form,Right away: There is a payment on my statement that I never authorised.,billing,1,0.47,0.94,shipping,1,billing,1,billing,technical,billing,billing,0.5065,0.8096,1
+R0351,th0283,email,Following up on my message: The report page is broken on my tablet.,account,0,0.27,0.99,account,1,technical,0,billing,shipping,shipping,technical,0.6192,0.1693,0
+R0156,th0126,chat,The parcel came with the wrong item inside.,technical,0,0.06,0.85,technical,1,shipping,0,billing,technical,billing,shipping,0.5803,0.1655,0
+R0501,th0405,email,Please remove me from your mailing list. This is about the invoice.,other,0,0.18,0.89,other,1,other,0,billing,other,technical,other,0.5787,0.1844,0
+R0432,th0350,email,The sync with my phone stopped working after the update.,technical,0,0.45,0.88,technical,1,technical,0,billing,technical,other,technical,0.5165,0.1748,0
+R0041,th0030,email,"Following up on my message: I cannot log in, the password reset email never arrives. It started after the last update.",technical,0,0.13,0.82,technical,1,account,0,billing,billing,technical,account,0.5431,0.1751,0
+R0685,th0554,email,"The search does not find contacts that I can see in the list. Also, I paid by card.",account,0,0.55,0.77,account,1,technical,0,billing,billing,account,technical,0.6027,0.1535,0
+R0080,th0064,email,"My card was charged after I cancelled, please reverse it today.",technical,0,0.79,0.88,technical,1,billing,1,billing,technical,technical,billing,0.4484,0.8024,1
+R0783,th0635,chat,Where can I download the invoice for March?,technical,0,0.06,0.70,technical,1,billing,0,billing,shipping,shipping,billing,0.4820,0.1640,0
+R0572,th0460,email,Following up on my message: Urgent offer: grow your traffic with our service. The app also froze once.,technical,0,0.12,0.86,technical,1,other,0,billing,technical,billing,other,0.3419,0.1680,0
+R0587,th0472,email,We are a design agency and would love to partner with you.,other,0,0.06,0.83,other,1,other,0,billing,other,other,other,0.7379,0.1654,0
+R0823,th0668,chat,"Two withdrawals from my account for one subscription, fix this now.",shipping,0,0.67,0.83,shipping,1,billing,1,billing,shipping,billing,billing,0.5243,0.8704,1
+R0349,th0282,form,Please send the receipt to our accounting address. The app also froze once.,technical,0,0.40,0.99,technical,1,billing,0,billing,shipping,billing,billing,0.5113,0.1135,0
+R0712,th0579,email,The courier left the package at the wrong building. I saw an error message as well.,technical,0,0.63,0.85,shipping,1,shipping,0,billing,other,other,shipping,0.4468,0.1564,0
+R0359,th0290,email,"My card was charged after I cancelled, please reverse it today. It was supposed to come last week.",account,0,0.76,0.85,account,1,billing,1,billing,account,shipping,billing,0.4833,0.7200,1
+R0609,th0491,form,"I cannot log in, the password reset email never arrives.",shipping,0,0.53,0.90,shipping,1,account,0,billing,other,billing,account,0.7687,0.1713,0
+R0828,th0672,email,The amount on my card does not match the price on your site.,billing,0,0.26,0.79,billing,1,billing,0,billing,technical,billing,billing,0.6465,0.1442,0
+R0594,th0478,email,"Sorry to insist. Please remove me from your mailing list. Also, I paid by card.",billing,0,0.47,0.79,billing,1,other,0,billing,account,billing,other,0.4419,0.2052,0
+R0468,th0378,form,Please send the receipt to our accounting address. It started after the last update.,technical,0,0.11,0.83,technical,1,billing,0,billing,shipping,account,billing,0.4801,0.1501,0
+R0071,th0057,email,Following up on my message: The export button gives an error every time.,account,0,0.17,0.83,account,1,technical,0,billing,technical,other,technical,0.6069,0.1334,0
+R0096,th0076,email,"Urgent: Two withdrawals from my account for one subscription, fix this now.",technical,0,0.84,0.73,technical,1,billing,1,billing,other,technical,billing,0.5452,0.8304,1
+R0277,th0223,form,Two-factor codes are not accepted on my new phone.,technical,0,0.08,0.85,technical,1,account,0,billing,billing,billing,billing,0.2709,0.2613,0
+R0486,th0393,chat,Following up on my message: The parcel came with the wrong item inside.,billing,0,0.54,0.80,other,1,shipping,0,billing,billing,billing,shipping,0.5234,0.1494,0
+R0714,th0580,form,Still waiting. Urgent: I was charged twice for the same month. Have a nice day.,account,0,0.33,0.85,shipping,1,billing,1,billing,account,account,billing,0.4953,0.7282,1
+R0681,th0550,form,My invoice for this month shows the wrong company name.,billing,0,0.33,0.99,billing,1,billing,0,billing,other,billing,billing,0.5789,0.1874,0
+R0067,th0054,form,"My card was charged after I cancelled, please reverse it today.",technical,0,0.48,0.93,technical,1,billing,1,billing,account,billing,billing,0.4484,0.8051,1
+R0063,th0050,email,Do you have open positions for developers? The app also froze once.,shipping,0,0.62,0.94,shipping,1,other,0,billing,billing,billing,other,0.6917,0.1658,0
+R0749,th0608,email,The export button gives an error every time.,shipping,0,0.38,0.86,shipping,1,technical,0,billing,other,other,technical,0.7185,0.1505,0
+R0719,th0584,chat,Sorry to insist. Can I switch from monthly to yearly billing? The app also froze once.,billing,0,0.12,0.83,billing,1,billing,0,billing,billing,shipping,billing,0.4678,0.1553,0
+R0318,th0256,form,Please send the receipt to our accounting address.,billing,0,0.29,0.84,billing,1,billing,0,billing,other,billing,billing,0.6455,0.1229,0
+R0663,th0535,form,The search does not find contacts that I can see in the list. I ordered it online.,technical,0,0.43,0.98,technical,1,technical,0,billing,shipping,billing,technical,0.5337,0.1770,0
+R0592,th0477,email,I need a refund for the plan I cancelled last week.,billing,0,0.27,0.91,billing,1,billing,0,billing,account,technical,billing,0.6060,0.1903,0
+R0698,th0566,email,I need a refund for the plan I cancelled last week.,billing,0,0.25,0.87,billing,1,billing,0,billing,account,billing,billing,0.5633,0.1931,0
+R0457,th0370,chat,Asap: I was charged twice for the same month.,shipping,0,0.74,0.83,shipping,1,billing,1,billing,billing,billing,billing,0.6773,0.8863,1
+R0292,th0234,email,Please remove me from your mailing list.,technical,0,0.05,0.74,technical,1,other,0,billing,billing,billing,other,0.5452,0.1995,0
+R0734,th0596,email,My order has not arrived and the tracking has not moved for a week.,shipping,0,0.26,0.77,shipping,1,shipping,0,billing,account,other,shipping,0.7276,0.1851,0
+R0396,th0322,email,The export button gives an error every time. I use the same login on two devices.,technical,0,0.37,0.88,technical,1,technical,0,billing,technical,shipping,technical,0.6066,0.2122,0
+R0790,th0640,email,Following up on my message: The amount on my card does not match the price on your site.,billing,0,0.42,0.81,billing,1,billing,0,billing,technical,technical,billing,0.5974,0.1352,0
+R0356,th0288,email,Reminders arrive one hour late since Monday. Thanks for your help.,technical,0,0.62,0.94,technical,1,technical,0,billing,technical,billing,technical,0.3480,0.2300,0
+R0024,th0018,form,When I press save nothing happens. I ordered it online.,technical,0,0.17,0.89,technical,1,technical,0,billing,account,technical,technical,0.4976,0.1985,0
+R0473,th0383,email,The app crashes when I open the calendar.,technical,0,0.24,0.80,technical,1,technical,0,billing,account,technical,technical,0.5474,0.1595,0
+R0364,th0293,form,"Any news on this? We are a design agency and would love to partner with you. Also, I paid by card.",other,0,0.61,0.85,other,1,other,0,billing,account,technical,other,0.6937,0.1825,0
+R0173,th0139,chat,The amount on my card does not match the price on your site.,billing,0,0.59,0.81,other,1,billing,0,billing,billing,billing,billing,0.6434,0.1446,0
+R0626,th0504,email,"Any news on this? I cannot log in, the password reset email never arrives.",account,0,0.18,0.77,other,1,account,0,billing,technical,technical,account,0.6603,0.1840,0
+R0120,th0098,form,Please send the receipt to our accounting address.,billing,0,0.61,0.75,billing,1,billing,0,billing,technical,other,billing,0.6750,0.1257,0
+R0506,th0410,email,My order has not arrived and the tracking has not moved for a week.,shipping,0,0.50,0.85,shipping,1,shipping,0,billing,account,account,shipping,0.6754,0.1787,0
+R0870,th0704,email,My order has not arrived and the tracking has not moved for a week.,technical,0,0.08,0.86,technical,1,shipping,0,billing,shipping,shipping,shipping,0.6754,0.1851,0
+R0224,th0181,email,Can I switch from monthly to yearly billing?,billing,0,0.07,0.97,billing,1,billing,0,billing,account,shipping,billing,0.5853,0.1362,0
+R0803,th0651,form,Please send the receipt to our accounting address.,billing,0,0.39,0.87,billing,1,billing,0,billing,other,billing,billing,0.6752,0.1278,0
+R0133,th0107,form,"I cannot log in, the password reset email never arrives.",technical,0,0.37,0.84,technical,1,account,0,billing,account,billing,account,0.7226,0.1750,0
+R0254,th0206,email,Please remove me from your mailing list. My profile email is an old one.,billing,0,0.53,0.89,billing,1,other,0,billing,account,billing,other,0.4600,0.2079,0
+R0408,th0330,form,Can I switch from monthly to yearly billing? It was supposed to come last week.,billing,0,0.12,0.80,billing,1,billing,0,billing,technical,account,billing,0.5198,0.2557,0
+R0401,th0325,form,"The sync with my phone stopped working after the update. Also, I paid by card.",shipping,0,0.32,0.90,technical,1,technical,0,billing,account,billing,technical,0.6161,0.1651,0
+R0780,th0633,email,Sorry to insist. We are a design agency and would love to partner with you. The tracking page is empty.,technical,0,0.22,0.91,technical,1,other,0,billing,billing,other,other,0.6216,0.2113,0
+R0083,th0067,chat,Do you have open positions for developers?,billing,0,0.64,0.93,billing,1,other,0,billing,billing,billing,other,0.4848,0.2272,0
+R0171,th0137,email,"Any news on this? Asap: Two withdrawals from my account for one subscription, fix this now. The password is saved on my laptop.",billing,1,0.56,0.88,billing,1,billing,1,billing,account,other,billing,0.4306,0.7064,1
+R0804,th0652,email,The app crashes when I open the calendar.,technical,0,0.57,0.96,technical,1,technical,0,billing,shipping,billing,technical,0.6081,0.1520,0
+R0412,th0333,email,Can I change the delivery address of my order?,shipping,0,0.17,0.80,shipping,1,shipping,0,billing,billing,technical,shipping,0.7349,0.1514,0
+R0563,th0453,email,Following up on my message: The amount on my card does not match the price on your site.,billing,0,0.44,0.93,billing,1,billing,0,billing,account,shipping,billing,0.6019,0.1352,0
+R0285,th0229,email,I need a refund for the plan I cancelled last week. My profile email is an old one.,billing,0,0.18,0.88,billing,1,billing,0,billing,account,billing,billing,0.4349,0.2173,0
+R0141,th0113,form,"I cannot log in, the password reset email never arrives.",technical,0,0.20,0.77,shipping,1,account,0,billing,technical,technical,account,0.7915,0.1647,0
+R0441,th0356,chat,Following up on my message: The amount on my card does not match the price on your site. The tracking page is empty.,technical,0,0.40,0.90,technical,1,billing,0,billing,shipping,other,billing,0.4806,0.1512,0
+R0564,th0454,email,Can I switch from monthly to yearly billing? I use the same login on two devices.,billing,0,0.45,0.92,billing,1,billing,0,billing,technical,billing,billing,0.4765,0.2147,0
+R0286,th0229,email,Following up on my message: I need a refund for the plan I cancelled last week. My profile email is an old one.,billing,0,0.07,0.84,shipping,1,billing,0,billing,account,billing,billing,0.4275,0.1997,0
+R0724,th0588,email,The app crashes when I open the calendar.,technical,0,0.61,0.97,technical,1,technical,0,billing,other,billing,technical,0.5474,0.1528,0
+R0426,th0345,form,"Right away: Two withdrawals from my account for one subscription, fix this now.",technical,0,0.65,0.94,technical,1,billing,1,billing,account,account,billing,0.5418,0.8224,1
+R0368,th0297,form,"I cannot log in, the password reset email never arrives.",account,0,0.33,0.87,account,1,account,0,billing,billing,billing,account,0.8033,0.1750,0
+R0700,th0568,email,Where can I download the invoice for March?,technical,0,0.50,0.94,technical,1,billing,0,billing,account,technical,billing,0.5586,0.1640,0
+R0390,th0317,email,"Two withdrawals from my account for one subscription, fix this now.",technical,0,0.32,0.82,shipping,1,billing,1,billing,other,billing,billing,0.5243,0.8393,1
+R0237,th0192,email,Still waiting. Where can I download the invoice for March? My profile email is an old one.,billing,0,0.23,0.83,technical,1,billing,0,billing,other,billing,billing,0.3791,0.1887,0
+R0892,th0720,email,Asap: I was charged twice for the same month.,billing,1,0.66,0.90,billing,1,billing,1,billing,shipping,billing,billing,0.6757,0.8784,1
+R0085,th0068,email,My order has not arrived and the tracking has not moved for a week. Have a nice day.,technical,0,0.69,0.81,technical,1,shipping,0,billing,billing,billing,shipping,0.6550,0.2210,0
+R0181,th0144,form,Two-factor codes are not accepted on my new phone. It happened right after I paid.,billing,0,0.48,0.82,billing,1,account,0,billing,account,account,technical,0.2549,0.2719,0
+R0726,th0589,chat,Any news on this? The export button gives an error every time. My profile email is an old one.,technical,0,0.30,0.88,technical,1,technical,0,billing,technical,billing,technical,0.5146,0.2094,0
+R0238,th0193,chat,The courier left the package at the wrong building.,shipping,0,0.41,0.99,shipping,1,shipping,0,billing,shipping,technical,shipping,0.5872,0.1683,0
+R0675,th0544,email,The amount on my card does not match the price on your site.,billing,0,0.43,0.87,billing,1,billing,0,billing,account,shipping,billing,0.6465,0.1398,0
+R0239,th0194,form,There is a payment on my statement that I never authorised. Have a nice day.,billing,0,0.28,0.80,other,1,billing,1,billing,technical,account,billing,0.4504,0.7731,1
+R0013,th0011,email,Still waiting. The export button gives an error every time.,technical,0,0.41,0.84,technical,1,technical,0,billing,account,billing,technical,0.5829,0.1534,0
+R0497,th0402,email,My invoice for this month shows the wrong company name. I saw an error message as well.,billing,0,0.17,0.89,billing,1,billing,0,billing,shipping,technical,billing,0.4753,0.1745,0
+R0604,th0486,email,Can I change the delivery address of my order?,shipping,0,0.58,0.74,shipping,1,shipping,0,billing,billing,billing,shipping,0.7612,0.1470,0
+R0187,th0149,form,How do I add a second user to my plan?,account,0,0.43,0.75,account,1,account,0,billing,other,billing,account,0.7733,0.1773,0
+R0270,th0217,chat,We are a design agency and would love to partner with you.,other,0,0.69,0.94,other,1,other,0,billing,other,shipping,other,0.6779,0.1655,0
+R0289,th0232,email,The search does not find contacts that I can see in the list.,account,0,0.52,0.73,account,1,technical,0,billing,shipping,shipping,technical,0.5610,0.1645,0
+R0005,th0004,email,Sorry to insist. Immediately: I was charged twice for the same month.,technical,0,0.59,0.96,technical,1,billing,1,billing,technical,technical,billing,0.5720,0.8053,1
+R0150,th0121,form,Please change the email address on my profile. Best regards.,account,0,0.23,0.85,account,1,account,0,billing,billing,account,billing,0.3112,0.2182,0
+R0852,th0690,chat,When will my replacement device be sent?,other,0,0.61,0.76,other,1,shipping,0,billing,billing,other,shipping,0.6636,0.2036,0
+R0548,th0442,chat,The search does not find contacts that I can see in the list.,shipping,0,0.26,0.95,shipping,1,technical,0,billing,account,shipping,technical,0.5610,0.1645,0
+R0379,th0308,email,Please send the receipt to our accounting address.,shipping,0,0.12,0.77,shipping,1,billing,0,billing,billing,billing,billing,0.6700,0.1257,0
+R0625,th0504,email,"I cannot log in, the password reset email never arrives.",technical,0,0.19,0.93,technical,1,account,0,billing,billing,billing,account,0.7226,0.1671,0
+R0868,th0702,form,There is a payment on my statement that I never authorised.,account,0,0.57,0.91,account,1,billing,1,billing,other,account,billing,0.5754,0.8548,1
+R0327,th0264,email,Can I change the delivery address of my order?,other,0,0.35,0.81,other,1,shipping,0,billing,technical,account,shipping,0.7710,0.1603,0
+R0129,th0105,email,The amount on my card does not match the price on your site.,billing,0,0.39,0.80,billing,1,billing,0,billing,other,shipping,billing,0.6352,0.1371,0
+R0528,th0427,email,Immediately: There is a payment on my statement that I never authorised.,shipping,0,0.38,0.92,shipping,1,billing,1,billing,account,billing,billing,0.5013,0.8342,1
+R0633,th0510,form,Following up on my message: The search does not find contacts that I can see in the list.,technical,0,0.37,0.87,technical,1,technical,0,billing,technical,billing,technical,0.5997,0.1509,0
+R0671,th0541,email,"Right away: Two withdrawals from my account for one subscription, fix this now.",billing,1,0.56,0.95,billing,1,billing,1,billing,shipping,billing,billing,0.5479,0.8491,1
+R0693,th0562,email,When I press save nothing happens. My profile email is an old one.,shipping,0,0.63,0.87,shipping,1,technical,0,billing,billing,billing,technical,0.5005,0.1946,0
+R0056,th0043,email,"Immediately: Two withdrawals from my account for one subscription, fix this now. The tracking page is empty.",technical,0,0.28,0.95,technical,1,billing,1,billing,account,technical,billing,0.4333,0.7499,1
+R0778,th0632,email,Still waiting. The report page is broken on my tablet.,technical,0,0.25,0.85,technical,1,technical,0,billing,shipping,billing,technical,0.5829,0.1952,0
+R0827,th0671,email,Sorry to insist. The report page is broken on my tablet. It happened right after I paid.,account,0,0.52,0.85,account,1,technical,0,billing,shipping,technical,technical,0.4140,0.2433,0
+R0573,th0461,email,Can I switch from monthly to yearly billing? Best regards.,technical,0,0.27,0.72,shipping,1,billing,0,billing,technical,technical,billing,0.5629,0.1676,0
+R0402,th0326,form,I was charged twice for the same month.,shipping,0,0.68,0.83,shipping,1,billing,1,billing,technical,technical,billing,0.6804,0.8825,1
+R0745,th0605,email,"Asap: My card was charged after I cancelled, please reverse it today. It was supposed to come last week.",billing,1,0.70,0.89,billing,1,billing,1,billing,other,billing,billing,0.4920,0.7411,1
+R0409,th0331,email,The courier left the package at the wrong building.,technical,0,0.29,0.87,technical,1,shipping,0,billing,other,billing,shipping,0.6765,0.1680,0

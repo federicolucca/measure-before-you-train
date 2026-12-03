@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .core import (SheetError, draw_sample, load_expectations, load_sheet, lock_expectations,
+from .core import (SheetError, breakdown, draw_sample, load_expectations, load_sheet, lock_expectations,
                    measure, read_csv, write_csv)
 from .stats import margin_at
 from . import tools
@@ -62,12 +62,15 @@ def print_result(result: dict) -> None:
     s = result["sample"]
     print(f"Sample: {s['cases']} cases in {s['groups']} groups, fingerprint {s['fingerprint']}"
           + (" (weighted)" if s["weighted"] else ""))
-    print("Classes: " + ", ".join(f"{k} {100 * v:.0f}%" for k, v in s["classes"].items()))
+    shown = list(s["classes"].items())
+    line = ", ".join(f"{k} {100 * v:.0f}%" for k, v in shown[:8])
+    print("Classes: " + line + (f", and {len(shown) - 8} more (most common first)" if len(shown) > 8 else ""))
     print()
     b = result["baseline"]
     print(f"{'system':<22} {'accuracy':>8}  {'95% interval':<15} {'vs dumb':>8}  {'95% interval':<15} "
           f"{'missed that matter':<20} {'false alarms'}")
-    print(f"{'dumb: always ' + b['always_answers']:<22} {pct(b['accuracy']):>8}  {ci(b['ci95']):<15}")
+    dumb_name = f"dumb: {b['system']}" if b.get("system") else f"dumb: always {b['always_answers']}"
+    print(f"{dumb_name:<22} {pct(b['accuracy']):>8}  {ci(b['ci95']):<15}")
     for name, e in result["systems"].items():
         costly = ""
         if e["costly"]:
@@ -89,13 +92,31 @@ def print_result(result: dict) -> None:
         print(f"  {result['decision']['reason']}")
 
 
+def print_breakdown(column: str, rows: list[dict], vs: str | None = None) -> None:
+    print()
+    print(f"By {column}: accuracy of each system inside each value, 95% intervals (groups resampled).")
+    print(f"{column:<18} {'cases':>5}  {'system':<22} {'accuracy':>8}  {'95% interval':<15} {'vs dumb':>8}  {'95% interval':<15}")
+    for g in rows:
+        b = g["baseline"]
+        print(f"{g['group']:<18} {g['cases']:>5}  {b['name']:<22} {pct(b['accuracy']):>8}  {ci(b['ci95']):<15}")
+        for name, e in g["systems"].items():
+            if name == vs:
+                continue
+            print(f"{'':<18} {'':>5}  {name:<22} {pct(e['accuracy']):>8}  {ci(e['ci95']):<15} "
+                  f"{100 * e['diff_vs_baseline']:+7.1f}  {ci(e['diff_ci95']):<15}")
+
+
 def cmd_measure(args) -> int:
     sheet = load_sheet(args.sheet)
     expectations = prereg = None
     if args.expect:
         expectations, prereg = load_expectations(args.expect)
-    result = measure(sheet, expectations, prereg, n_boot=args.resamples, seed=args.seed)
+    result = measure(sheet, expectations, prereg, n_boot=args.resamples, seed=args.seed, vs=args.vs)
     print_result(result)
+    if args.by:
+        rows = breakdown(sheet, args.by, n_boot=args.resamples, seed=args.seed, vs=args.vs)
+        result["by_" + args.by] = rows
+        print_breakdown(args.by, rows, args.vs)
     if args.out:
         Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(f"\nResults written to {args.out}")
@@ -121,7 +142,8 @@ def result_page(result: dict) -> str:
         "",
         "## 1. Does it beat a competitor that reads nothing?",
         "",
-        f"- Dumb competitor (always answers `{b['always_answers']}`): **{100 * b['accuracy']:.1f}%** {ci(b['ci95'])}",
+        (f"- Dumb competitor (`{b['system']}`): **" if b.get("system") else f"- Dumb competitor (always answers `{b['always_answers']}`): **")
+        + f"{100 * b['accuracy']:.1f}%** {ci(b['ci95'])}",
         f"- `{name}`: **{100 * e['accuracy']:.1f}%** {ci(e['ci95'])}",
         f"- Difference: **{100 * e['diff_vs_baseline']:+.1f} points** {ci(e['diff_ci95'])}: "
         + ("the interval is above zero." if e["beats_baseline"] else "the interval includes zero or is below it."),
@@ -313,6 +335,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--expect", help="expectations file (JSON)")
     p.add_argument("-o", "--out", help="write results as JSON")
     p.add_argument("--page", help="write the one-page result (Markdown)")
+    p.add_argument("--by", metavar="COLUMN", help="also print accuracy and interval inside each value of this column (for example field)")
+    p.add_argument("--vs", metavar="SYSTEM", help="use this system as the dumb competitor instead of always the most common label")
     p.add_argument("--resamples", type=int, default=2000)
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(fn=cmd_measure)

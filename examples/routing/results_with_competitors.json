@@ -1,0 +1,380 @@
+{
+  "kit_version": "0.11.0",
+  "measured_at_utc": "2026-12-03T06:27:00Z",
+  "sample": {
+    "cases": 200,
+    "groups": 196,
+    "weighted": false,
+    "fingerprint": "483d1cb70a9d4abe",
+    "classes": {
+      "billing": 0.47,
+      "technical": 0.21,
+      "shipping": 0.115,
+      "account": 0.105,
+      "other": 0.1
+    }
+  },
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 0,
+    "unit": "group"
+  },
+  "baseline": {
+    "always_answers": "billing",
+    "system": null,
+    "accuracy": 0.47,
+    "ci95": [
+      0.401,
+      0.5404
+    ]
+  },
+  "systems": {
+    "agent": {
+      "accuracy": 0.51,
+      "ci95": [
+        0.4422,
+        0.5736
+      ],
+      "diff_vs_baseline": 0.04,
+      "diff_ci95": [
+        -0.0542,
+        0.1313
+      ],
+      "beats_baseline": false,
+      "costly": {
+        "cases_that_matter": 33,
+        "missed": 23,
+        "missed_rate": 0.697,
+        "ci95": [
+          0.5312,
+          0.85
+        ],
+        "missed_ids": [
+          "R0050",
+          "R0229",
+          "R0137",
+          "R0121",
+          "R0193",
+          "R0185",
+          "R0716",
+          "R0538",
+          "R0080",
+          "R0823",
+          "R0359",
+          "R0096",
+          "R0714",
+          "R0067",
+          "R0457",
+          "R0426",
+          "R0390",
+          "R0239",
+          "R0005",
+          "R0868",
+          "R0528",
+          "R0056",
+          "R0402"
+        ],
+        "definition": "the system did not act",
+        "false_alarms": 2,
+        "cases_that_do_not_matter": 167
+      },
+      "per_class": {
+        "billing": {
+          "cases": 94,
+          "correct": 49
+        },
+        "technical": {
+          "cases": 42,
+          "correct": 25
+        },
+        "shipping": {
+          "cases": 23,
+          "correct": 11
+        },
+        "account": {
+          "cases": 21,
+          "correct": 10
+        },
+        "other": {
+          "cases": 20,
+          "correct": 7
+        }
+      }
+    },
+    "dumb_majority": {
+      "accuracy": 0.47,
+      "ci95": [
+        0.401,
+        0.5404
+      ],
+      "diff_vs_baseline": 0.0,
+      "diff_ci95": [
+        0.0,
+        0.0
+      ],
+      "beats_baseline": false,
+      "costly": {
+        "cases_that_matter": 33,
+        "missed": 0,
+        "missed_rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "missed_ids": [],
+        "definition": "the system's answer was wrong (no 'acted' column)",
+        "false_alarms": null,
+        "cases_that_do_not_matter": 167
+      },
+      "per_class": {
+        "billing": {
+          "cases": 94,
+          "correct": 94
+        },
+        "technical": {
+          "cases": 42,
+          "correct": 0
+        },
+        "shipping": {
+          "cases": 23,
+          "correct": 0
+        },
+        "account": {
+          "cases": 21,
+          "correct": 0
+        },
+        "other": {
+          "cases": 20,
+          "correct": 0
+        }
+      }
+    },
+    "dumb_random": {
+      "accuracy": 0.19,
+      "ci95": [
+        0.1359,
+        0.2438
+      ],
+      "diff_vs_baseline": -0.28,
+      "diff_ci95": [
+        -0.37,
+        -0.1832
+      ],
+      "beats_baseline": false,
+      "costly": {
+        "cases_that_matter": 33,
+        "missed": 29,
+        "missed_rate": 0.8788,
+        "ci95": [
+          0.75,
+          0.9706
+        ],
+        "missed_ids": [
+          "R0050",
+          "R0375",
+          "R0229",
+          "R0051",
+          "R0137",
+          "R0554",
+          "R0121",
+          "R0596",
+          "R0185",
+          "R0716",
+          "R0776",
+          "R0080",
+          "R0823",
+          "R0359",
+          "R0096",
+          "R0714",
+          "R0067",
+          "R0171",
+          "R0426",
+          "R0390",
+          "R0892",
+          "R0239",
+          "R0005",
+          "R0868",
+          "R0528",
+          "R0671",
+          "R0056",
+          "R0402",
+          "R0745"
+        ],
+        "definition": "the system's answer was wrong (no 'acted' column)",
+        "false_alarms": null,
+        "cases_that_do_not_matter": 167
+      },
+      "per_class": {
+        "billing": {
+          "cases": 94,
+          "correct": 12
+        },
+        "technical": {
+          "cases": 42,
+          "correct": 10
+        },
+        "shipping": {
+          "cases": 23,
+          "correct": 3
+        },
+        "account": {
+          "cases": 21,
+          "correct": 6
+        },
+        "other": {
+          "cases": 20,
+          "correct": 7
+        }
+      }
+    },
+    "dumb_memory": {
+      "accuracy": 0.275,
+      "ci95": [
+        0.21,
+        0.3384
+      ],
+      "diff_vs_baseline": -0.195,
+      "diff_ci95": [
+        -0.2714,
+        -0.1225
+      ],
+      "beats_baseline": false,
+      "costly": {
+        "cases_that_matter": 33,
+        "missed": 19,
+        "missed_rate": 0.5758,
+        "ci95": [
+          0.4074,
+          0.7419
+        ],
+        "missed_ids": [
+          "R0050",
+          "R0375",
+          "R0229",
+          "R0051",
+          "R0554",
+          "R0185",
+          "R0538",
+          "R0507",
+          "R0080",
+          "R0359",
+          "R0096",
+          "R0714",
+          "R0171",
+          "R0426",
+          "R0239",
+          "R0005",
+          "R0868",
+          "R0056",
+          "R0402"
+        ],
+        "definition": "the system's answer was wrong (no 'acted' column)",
+        "false_alarms": null,
+        "cases_that_do_not_matter": 167
+      },
+      "per_class": {
+        "billing": {
+          "cases": 94,
+          "correct": 41
+        },
+        "technical": {
+          "cases": 42,
+          "correct": 8
+        },
+        "shipping": {
+          "cases": 23,
+          "correct": 1
+        },
+        "account": {
+          "cases": 21,
+          "correct": 3
+        },
+        "other": {
+          "cases": 20,
+          "correct": 2
+        }
+      }
+    },
+    "tfidf_lr": {
+      "accuracy": 0.98,
+      "ci95": [
+        0.9598,
+        0.9951
+      ],
+      "diff_vs_baseline": 0.51,
+      "diff_ci95": [
+        0.44,
+        0.575
+      ],
+      "beats_baseline": true,
+      "costly": {
+        "cases_that_matter": 33,
+        "missed": 0,
+        "missed_rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "missed_ids": [],
+        "definition": "the system did not act",
+        "false_alarms": 0,
+        "cases_that_do_not_matter": 167
+      },
+      "per_class": {
+        "billing": {
+          "cases": 94,
+          "correct": 94
+        },
+        "technical": {
+          "cases": 42,
+          "correct": 42
+        },
+        "shipping": {
+          "cases": 23,
+          "correct": 23
+        },
+        "account": {
+          "cases": 21,
+          "correct": 17
+        },
+        "other": {
+          "cases": 20,
+          "correct": 20
+        }
+      }
+    }
+  },
+  "judged_system": "agent",
+  "preregistration": {
+    "locked": true,
+    "locked_at_utc": "2026-12-03T06:26:52Z",
+    "note": "unchanged since the lock"
+  },
+  "expectations": [
+    {
+      "id": "E1",
+      "expected": "accuracy >= 0.85",
+      "observed": 0.51,
+      "verdict": "refuted",
+      "why": "The queues have clear names and most tickets are about one topic; a good router should land about nine in ten."
+    },
+    {
+      "id": "E2",
+      "expected": "diff_vs_baseline >= 0.3",
+      "observed": 0.04,
+      "verdict": "refuted",
+      "why": "Almost half the tickets are billing, so always answering billing scores about 47%. We expect to be at least 30 points above it."
+    },
+    {
+      "id": "E3",
+      "expected": "missed_costly <= 3",
+      "observed": 23,
+      "verdict": "refuted",
+      "why": "An urgent billing ticket that is not escalated costs money and trust. Three in the sample is the most we accept."
+    }
+  ],
+  "decision": {
+    "outcome": "not shown",
+    "reason": "'agent' is not shown to beat a competitor that reads nothing and always answers 'billing': the 95% interval of the difference (-0.054 to +0.131) includes zero or is below it."
+  }
+}
