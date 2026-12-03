@@ -2,6 +2,8 @@
 
 ## 0.11.0
 
+- `worksheets/`: the eight one-page worksheets of the field guide (task sentence, expectations file, labelling rules, hard-cases log, dumb-competitor sheet, reading the costly errors, one-page result, re-measurement log), printable A4 PDFs generated from the book's source.
+
 Protocol version stays 0.9.
 
 - **Wording of the decision.** `measure` no longer prints `STOP`. When the agent is not shown to beat the dumb competitor the outcome is `not shown`; when the whole interval of the difference is below zero it is `worse` (the book's vocabulary: better / not shown / worse). The other outcomes are unchanged. If you parse `decision.outcome` in `results.json`, update the string.

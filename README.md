@@ -133,6 +133,10 @@ python -m mbyt measure labels.csv --vs firstmatch --by field       # compare wit
 
 When the answer is a value (an amount, a date) and not a class, "always the most common label" is not a competitor; `--vs` uses a rule you wrote as the dumb competitor. Without `--vs` nothing changes.
 
+## Worksheets
+
+Eight one-page printable sheets, one per step of the week, in `worksheets/` (A4 PDF): task sentence, expectations file, labelling rules, hard-cases log, dumb-competitor sheet, reading the costly errors, one-page result, re-measurement log. The same sheets are Appendix A of the field guide.
+
 ## What the numbers are
 
 - Accuracy, the difference from the dumb competitor and the rate of costly misses come with 95% intervals from a bootstrap that resamples whole groups (2,000 resamples, fixed seed, so the same sheet gives the same result).
