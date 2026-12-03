@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `worksheets/06-costly-errors.pdf` and `07-one-page-result.pdf`: cost per 100 cases next to cost per correct decision, as in the first edition of the field guide.
+
 ## 0.11.0
 
 - `worksheets/`: the eight one-page worksheets of the field guide (task sentence, expectations file, labelling rules, hard-cases log, dumb-competitor sheet, reading the costly errors, one-page result, re-measurement log), printable A4 PDFs generated from the book's source.
