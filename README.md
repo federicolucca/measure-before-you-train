@@ -2,6 +2,15 @@
 
 A one-week protocol, and a toolbox that runs it, to evaluate an AI agent on your own data. It starts from the competitor nobody bothers to run: the one that does not read the input.
 
+## The book
+
+This kit is the companion to the field guide *Measure Before You Train:
+A one-week field guide to evaluating an AI agent on your own data*.
+
+Free PDF: https://www.fedeaidev.com/measure-before-you-train  
+Kindle: https://www.amazon.com/dp/B0HTPS292Z  
+Paperback: https://www.amazon.com/dp/B0HTSQBNWF
+
 At the end of the week you have one page that answers four questions:
 
 1. Does the agent beat a competitor that reads nothing?
