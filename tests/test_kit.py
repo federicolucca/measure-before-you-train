@@ -279,3 +279,78 @@ class Learn(unittest.TestCase):
         points = learn.curve(self.fields, self.rows, sizes=[10, 100], repeats=5)["points"]
         self.assertEqual([p["labels"] for p in points], [10, 100])
         self.assertGreater(points[1]["accuracy"], points[0]["accuracy"])
+
+
+class NewTools(unittest.TestCase):
+    """Kit 0.12.0: passall, judge, transitions, stability over k runs."""
+
+    def test_passall_needs_every_row_of_a_group(self):
+        fields = ["id", "thread", "field", "label", "pred.a", "pred.rule"]
+        rows = [
+            {"id": "1", "thread": "d1", "field": "x", "label": "1", "pred.a": "1", "pred.rule": "1"},
+            {"id": "2", "thread": "d1", "field": "y", "label": "2", "pred.a": "2", "pred.rule": "0"},
+            {"id": "3", "thread": "d2", "field": "x", "label": "3", "pred.a": "0", "pred.rule": "3"},
+            {"id": "4", "thread": "d2", "field": "y", "label": "4", "pred.a": "4", "pred.rule": "4"},
+        ]
+        tmp = Path(tempfile.mkdtemp()) / "s.csv"
+        write_csv(tmp, fields, rows)
+        r = tools.passall(load_sheet(tmp), vs="rule", n_boot=200)
+        self.assertEqual(r["systems"]["a"]["groups_passing"], 1)
+        self.assertEqual(r["systems"]["rule"]["groups_passing"], 1)
+        self.assertEqual(r["systems"]["a"]["groups_failing_on"], {"x": {"groups": 1, "only_this_check": 1}})
+        blocking = tools.passall(load_sheet(tmp), vs="rule", blocking=["y"], n_boot=200)
+        self.assertEqual(blocking["systems"]["a"]["groups_passing"], 2)
+        self.assertEqual(blocking["rows"], 2)
+
+    def test_passall_on_the_extraction_example(self):
+        r = tools.passall(load_sheet(ROOT / "examples" / "extraction" / "labels.csv"), vs="firstmatch")
+        self.assertEqual((r["groups"], r["systems"]["agent"]["groups_passing"],
+                          r["systems"]["firstmatch"]["groups_passing"]), (50, 38, 24))
+        self.assertGreater(r["systems"]["agent"]["diff_ci95"][0], 0)
+
+    def test_corrected_rate(self):
+        # a perfect judge needs no correction; a judge with J = 0 cannot be corrected
+        self.assertAlmostEqual(tools.corrected_rate(0.2, 1.0, 1.0), 0.2)
+        self.assertIsNone(tools.corrected_rate(0.2, 0.5, 0.5))
+        # 10% true failures, TPR 0.8, TNR 0.9: observed 0.08 + 0.09 = 0.17
+        self.assertAlmostEqual(tools.corrected_rate(0.17, 0.8, 0.9), 0.10)
+
+    def test_judge_on_the_example(self):
+        fields, rows = read_csv(ROOT / "examples" / "judge" / "labels.csv")
+        _, prod = read_csv(ROOT / "examples" / "judge" / "production.csv")
+        r = tools.judge(fields, rows, "judge", apply_rows=prod, n_boot=300)
+        self.assertEqual(r["dev"]["cases"] + r["test"]["cases"], 200)
+        a = r["applied"]
+        self.assertLess(a["corrected_rate"], a["observed_rate"])
+        lo, hi = a["corrected_ci95"]
+        self.assertLessEqual(lo, a["corrected_rate"])
+        self.assertGreaterEqual(hi, a["corrected_rate"])
+
+    def test_judge_split_never_splits_a_group(self):
+        fields = ["id", "thread", "label", "pred.j"]
+        rows = [{"id": str(i), "thread": f"t{i // 2}", "label": "fail" if i % 3 == 0 else "pass",
+                 "pred.j": "fail" if i % 3 == 0 else "pass"} for i in range(60)]
+        r = tools.judge(fields, rows, "j", fail="fail", seed=3)
+        self.assertEqual(r["test"]["tpr"], 1.0)
+        self.assertEqual(r["dev"]["cases"] % 2, 0)
+
+    def test_transitions(self):
+        fields = ["id", "last_ok", "first_fail"]
+        rows = [{"id": "1", "last_ok": "a", "first_fail": "b"},
+                {"id": "2", "last_ok": "a", "first_fail": "b"},
+                {"id": "3", "last_ok": "", "first_fail": "a"},
+                {"id": "4", "last_ok": "", "first_fail": ""}]
+        r = tools.transitions(fields, rows, states=["a", "b"])
+        self.assertEqual((r["succeeded"], r["failed"]), (1, 3))
+        self.assertEqual(r["rows_last_ok"], ["start", "a"])
+        self.assertEqual(r["matrix"], [[1, 0], [0, 2]])
+        self.assertEqual(r["hottest"][0]["cases"], 2)
+
+    def test_stability_runs(self):
+        fields = ["id", "label", "pred.r1", "pred.r2", "pred.r3"]
+        rows = [{"id": "1", "label": "x", "pred.r1": "x", "pred.r2": "x", "pred.r3": "x"},
+                {"id": "2", "label": "x", "pred.r1": "x", "pred.r2": "y", "pred.r3": "x"},
+                {"id": "3", "label": "y", "pred.r1": "x", "pred.r2": "x", "pred.r3": "x"}]
+        r = tools.stability_runs(fields, rows, ["r1", "r2", "r3"])
+        self.assertEqual((r["same_answer_in_every_run"], r["right_every_time"], r["right_at_least_once"]), (2, 1, 2))
+        self.assertEqual(r["changed_ids"], ["2"])

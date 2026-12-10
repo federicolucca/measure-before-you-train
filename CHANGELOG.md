@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.12.0
 
-- `worksheets/06-costly-errors.pdf` and `07-one-page-result.pdf`: cost per 100 cases next to cost per correct decision, as in the first edition of the field guide.
+Protocol version stays 0.9. Nothing that existed changes its output.
+
+- **`passall`.** A group (a document, a conversation) passes only if every one of its rows is right. Prints the pass-all rate of each system with a 95% interval (groups resampled), the difference from the competitor named with `--vs`, and, per check, how many groups fail on it and how many fail on it alone. `--blocking a,b` restricts it to the checks that block a release.
+- **`judge`.** Checks an automated judge against human labels: development and test parts split by group (or a `split` column), true positive rate and true negative rate with Wilson intervals, a warning when the test is more than ten points worse than development or when TPR + TNR − 1 is below 0.2. With `--apply`, corrects the failure rate the judge reports on unlabelled cases (Rogan and Gladen, 1978), with a bootstrap interval over both sets.
+- **`transitions`.** Failure transition matrix for agents that work in steps: rows are the last state that succeeded, columns the state of the first failure. Prints the three hottest cells with their ids; `-o` writes the matrix as CSV.
+- **`stability --runs`.** k runs of the same system, one `pred.*` column each: accuracy of every run, mean, lowest and highest, cases with the same answer in every run, right every time, right at least once.
+- **`examples/judge/`** and **`examples/workflow/`**, synthetic and deterministic.
+- **`worksheets/`**: A9 transition matrix and A10 checking a judge (kit only); A6 no longer names a kit version. Earlier: A6 and A7 show cost per 100 cases next to cost per correct decision, as in the first edition of the field guide.
 
 ## 0.11.0
 

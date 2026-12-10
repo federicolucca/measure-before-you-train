@@ -1,0 +1,201 @@
+id,thread,intent,path,outcome,last_ok,first_fail
+W001,S001,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W002,S002,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W003,S003,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W004,S004,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W005,S005,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W006,S006,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W007,S007,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W008,S008,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W009,S009,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W010,S010,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W011,S011,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W012,S012,question,parse_request > choose_tool > read_policy > reply,success,,
+W013,S013,question,parse_request > choose_tool > read_policy > reply,success,,
+W014,S014,question,parse_request > choose_tool > read_policy > reply,success,,
+W015,S015,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W016,S016,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W017,S017,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W018,S018,question,parse_request > choose_tool > read_policy > reply,success,,
+W019,S019,question,parse_request > choose_tool > read_policy > reply,success,,
+W020,S020,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W021,S021,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W022,S022,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W023,S023,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,start,parse_request
+W024,S024,question,parse_request > choose_tool > read_policy > reply,success,,
+W025,S025,question,parse_request > choose_tool > read_policy > reply,success,,
+W026,S026,question,parse_request > choose_tool > read_policy > reply,fail,parse_request,choose_tool
+W027,S027,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W028,S028,question,parse_request > choose_tool > read_policy > reply,success,,
+W029,S029,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W030,S030,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W031,S031,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W032,S032,question,parse_request > choose_tool > read_policy > reply,success,,
+W033,S033,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W034,S034,question,parse_request > choose_tool > read_policy > reply,fail,read_policy,reply
+W035,S035,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W036,S036,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W037,S037,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W038,S038,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W039,S039,question,parse_request > choose_tool > read_policy > reply,success,,
+W040,S040,question,parse_request > choose_tool > read_policy > reply,success,,
+W041,S041,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W042,S042,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W043,S043,question,parse_request > choose_tool > read_policy > reply,success,,
+W044,S044,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,cancel_order,reply
+W045,S045,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W046,S046,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W047,S047,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W048,S048,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W049,S049,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,find_order,cancel_order
+W050,S050,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W051,S051,question,parse_request > choose_tool > read_policy > reply,success,,
+W052,S052,question,parse_request > choose_tool > read_policy > reply,success,,
+W053,S053,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,start,parse_request
+W054,S054,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W055,S055,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W056,S056,question,parse_request > choose_tool > read_policy > reply,success,,
+W057,S057,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W058,S058,question,parse_request > choose_tool > read_policy > reply,success,,
+W059,S059,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W060,S060,question,parse_request > choose_tool > read_policy > reply,success,,
+W061,S061,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W062,S062,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W063,S063,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,parse_request,choose_tool
+W064,S064,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W065,S065,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W066,S066,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W067,S067,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W068,S068,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W069,S069,question,parse_request > choose_tool > read_policy > reply,success,,
+W070,S070,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W071,S071,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,find_order,read_policy
+W072,S072,question,parse_request > choose_tool > read_policy > reply,success,,
+W073,S073,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W074,S074,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W075,S075,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W076,S076,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W077,S077,question,parse_request > choose_tool > read_policy > reply,success,,
+W078,S078,question,parse_request > choose_tool > read_policy > reply,success,,
+W079,S079,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,start,parse_request
+W080,S080,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W081,S081,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W082,S082,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W083,S083,question,parse_request > choose_tool > read_policy > reply,fail,read_policy,reply
+W084,S084,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W085,S085,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W086,S086,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W087,S087,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W088,S088,question,parse_request > choose_tool > read_policy > reply,success,,
+W089,S089,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W090,S090,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W091,S091,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W092,S092,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W093,S093,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W094,S094,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W095,S095,question,parse_request > choose_tool > read_policy > reply,success,,
+W096,S096,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W097,S097,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W098,S098,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W099,S099,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W100,S100,question,parse_request > choose_tool > read_policy > reply,success,,
+W101,S101,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W102,S102,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,issue_refund,reply
+W103,S103,question,parse_request > choose_tool > read_policy > reply,success,,
+W104,S104,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W105,S105,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W106,S106,question,parse_request > choose_tool > read_policy > reply,success,,
+W107,S107,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W108,S108,question,parse_request > choose_tool > read_policy > reply,success,,
+W109,S109,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W110,S110,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W111,S111,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W112,S112,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W113,S113,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W114,S114,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W115,S115,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W116,S116,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,parse_request,choose_tool
+W117,S117,question,parse_request > choose_tool > read_policy > reply,success,,
+W118,S118,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W119,S119,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W120,S120,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W121,S121,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W122,S122,question,parse_request > choose_tool > read_policy > reply,success,,
+W123,S123,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W124,S124,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W125,S125,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W126,S126,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W127,S127,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W128,S128,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W129,S129,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W130,S130,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W131,S131,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,issue_refund,reply
+W132,S132,question,parse_request > choose_tool > read_policy > reply,success,,
+W133,S133,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W134,S134,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W135,S135,question,parse_request > choose_tool > read_policy > reply,success,,
+W136,S136,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W137,S137,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,cancel_order,reply
+W138,S138,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,parse_request,choose_tool
+W139,S139,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W140,S140,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W141,S141,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,parse_request,choose_tool
+W142,S142,question,parse_request > choose_tool > read_policy > reply,success,,
+W143,S143,question,parse_request > choose_tool > read_policy > reply,success,,
+W144,S144,question,parse_request > choose_tool > read_policy > reply,success,,
+W145,S145,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W146,S146,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W147,S147,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W148,S148,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W149,S149,question,parse_request > choose_tool > read_policy > reply,success,,
+W150,S150,question,parse_request > choose_tool > read_policy > reply,success,,
+W151,S151,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W152,S152,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W153,S153,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W154,S154,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W155,S155,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W156,S156,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W157,S157,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W158,S158,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W159,S159,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W160,S160,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W161,S161,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W162,S162,question,parse_request > choose_tool > read_policy > reply,fail,read_policy,reply
+W163,S163,question,parse_request > choose_tool > read_policy > reply,fail,read_policy,reply
+W164,S164,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W165,S165,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W166,S166,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,find_order,cancel_order
+W167,S167,question,parse_request > choose_tool > read_policy > reply,success,,
+W168,S168,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W169,S169,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W170,S170,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,read_policy,issue_refund
+W171,S171,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W172,S172,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W173,S173,question,parse_request > choose_tool > read_policy > reply,success,,
+W174,S174,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W175,S175,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W176,S176,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,start,parse_request
+W177,S177,question,parse_request > choose_tool > read_policy > reply,success,,
+W178,S178,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W179,S179,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W180,S180,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W181,S181,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W182,S182,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W183,S183,question,parse_request > choose_tool > read_policy > reply,success,,
+W184,S184,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W185,S185,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W186,S186,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W187,S187,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W188,S188,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W189,S189,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,
+W190,S190,question,parse_request > choose_tool > read_policy > reply,success,,
+W191,S191,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W192,S192,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,start,parse_request
+W193,S193,question,parse_request > choose_tool > read_policy > reply,success,,
+W194,S194,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,start,parse_request
+W195,S195,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W196,S196,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,fail,choose_tool,find_order
+W197,S197,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W198,S198,cancel,parse_request > choose_tool > find_order > cancel_order > reply,success,,
+W199,S199,cancel,parse_request > choose_tool > find_order > cancel_order > reply,fail,choose_tool,find_order
+W200,S200,refund,parse_request > choose_tool > find_order > read_policy > issue_refund > reply,success,,

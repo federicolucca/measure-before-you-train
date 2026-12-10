@@ -299,12 +299,103 @@ def cmd_calibration(args) -> int:
 
 def cmd_stability(args) -> int:
     fields, rows = read_csv(args.sheet)
+    if args.runs:
+        r = tools.stability_runs(fields, rows, args.runs)
+        print(f"{len(r['runs'])} runs of the same system on {r['cases']} cases.")
+        for name, a in zip(r["runs"], r["accuracy_per_run"]):
+            print(f"  {name:<22} accuracy {pct(a)}")
+        print(f"Accuracy: mean {pct(r['accuracy_mean']).strip()}, lowest {pct(r['accuracy_lowest']).strip()}, "
+              f"highest {pct(r['accuracy_highest']).strip()}.")
+        print(f"Same answer in every run on {r['same_answer_in_every_run']} cases "
+              f"({pct(r['same_answer_rate']).strip()}) {ci(r['ci95'])}.")
+        print(f"Right in every run: {r['right_every_time']} cases; right in at least one: {r['right_at_least_once']}.")
+        print("Report every run, not the best one. The spread between runs is the noise a version change must beat.")
+        return 0
+    if not args.system:
+        raise SheetError("give --system (answers in pred.<system> and repeat.<system>) or --runs")
     r = tools.stability(fields, rows, args.system)
     print(f"System '{r['system']}', {r['cases_asked_twice']} cases asked twice. Same answer on {r['same_answer']} "
           f"({pct(r['same_answer_rate']).strip()}) {ci(r['ci95'])}.")
     print(f"Accuracy of the first answers {pct(r['accuracy_first']).strip()}, of the second {pct(r['accuracy_second']).strip()}.")
     print(f"Changed: {', '.join(r['changed_ids'][:20]) or 'none'}" + (" ..." if len(r["changed_ids"]) > 20 else ""))
     print("A difference between two versions smaller than the share of answers that change by themselves is not a difference.")
+    return 0
+
+
+def cmd_passall(args) -> int:
+    sheet = load_sheet(args.sheet)
+    blocking = [x.strip() for x in args.blocking.split(",") if x.strip()] if args.blocking else None
+    r = tools.passall(sheet, vs=args.vs, field=args.field, blocking=blocking, n_boot=args.resamples, seed=args.seed)
+    scope = f", only the checks {', '.join(r['blocking'])}" if r["blocking"] else ""
+    print(f"Pass-all rate: a group passes only if every one of its rows is right. "
+          f"{r['groups']} groups, {r['rows']} rows{scope}.")
+    print(f"{'system':<22} {'passing':>8} {'pass-all':>9}  {'95% interval':<15} {'vs ' + r['competitor']:>14}  {'95% interval':<15}")
+    for name, e in r["systems"].items():
+        diff = "" if "diff_vs_competitor" not in e else f"{100 * e['diff_vs_competitor']:+14.1f}  {ci(e['diff_ci95']):<15}"
+        print(f"{name:<22} {e['groups_passing']:>8} {pct(e['pass_all_rate']):>9}  {ci(e['ci95']):<15} {diff}")
+    for name, e in r["systems"].items():
+        if e.get("groups_failing_on"):
+            parts = [f"{k} {v['groups']} ({v['only_this_check']} only this)" for k, v in e["groups_failing_on"].items()]
+            print(f"  {name} fails on: " + ", ".join(parts))
+    print("Drill down with: python -m mbyt measure <sheet> --by field. Groups failing 'only this' are the ones a fix there would turn.")
+    if args.out:
+        Path(args.out).write_text(json.dumps(r, indent=2) + "\n", encoding="utf-8")
+        print(f"Written to {args.out}")
+    return 0
+
+
+def cmd_judge(args) -> int:
+    fields, rows = read_csv(args.sheet)
+    apply_rows = read_csv(args.apply)[1] if args.apply else None
+    r = tools.judge(fields, rows, args.system, fail=args.fail, test_share=args.test_share, seed=args.seed,
+                    n_boot=args.resamples, apply_rows=apply_rows)
+    print(f"Judge '{r['judge']}', failure = '{r['failure_value']}'. Split: {r['split']}.")
+    print(f"{'part':<6} {'cases':>6} {'failures':>9} {'caught':>7} {'TPR':>7}  {'95% interval':<15} "
+          f"{'good':>5} {'false alarms':>13} {'TNR':>7}  {'95% interval':<15}")
+    for part in ("dev", "test"):
+        t = r[part]
+        if not t:
+            continue
+        print(f"{part:<6} {t['cases']:>6} {t['failures']:>9} {t['caught']:>7} {pct(t['tpr']):>7}  {ci(t['tpr_ci95']):<15} "
+              f"{t['good']:>5} {t['false_alarms']:>13} {pct(t['tnr']):>7}  {ci(t['tnr_ci95']):<15}")
+    print("TPR: share of the failures the judge catches. TNR: share of the good cases it lets pass. "
+          "Only the test line counts: the dev cases have shaped the judge.")
+    if "applied" in r:
+        a = r["applied"]
+        print(f"\nOn {a['cases']} cases without human labels the judge reports {a['judged_failures']} failures: "
+              f"{pct(a['observed_rate']).strip()} {ci(a['observed_ci95'])}.")
+        if a["corrected_rate"] is None:
+            print("The rate cannot be corrected: TPR + TNR - 1 is not above zero.")
+        else:
+            print(f"Corrected with the test TPR and TNR: {pct(a['corrected_rate']).strip()} {ci(a['corrected_ci95'])}.")
+            print("corrected = (observed + TNR - 1) / (TPR + TNR - 1). The interval resamples the test cases and the judged cases.")
+    for w in r["warnings"]:
+        print("WARNING: " + w)
+    if args.out:
+        Path(args.out).write_text(json.dumps(r, indent=2) + "\n", encoding="utf-8")
+        print(f"Written to {args.out}")
+    return 0
+
+
+def cmd_transitions(args) -> int:
+    fields, rows = read_csv(args.sheet)
+    states = [s.strip() for s in args.states.split(",") if s.strip()] if args.states else None
+    r = tools.transitions(fields, rows, states=states, last_col=args.last, first_col=args.first)
+    print(f"{r['cases']} cases: {r['succeeded']} succeeded end to end, {r['failed']} failed.")
+    print("Rows: last state that succeeded. Columns: state where the first failure appears.")
+    width = max([len(s) for s in r["rows_last_ok"] + r["columns_first_fail"]] + [10]) + 1
+    print(f"{'':<{width}}" + "".join(f"{s:>{width}}" for s in r["columns_first_fail"]) + f"{'total':>{width}}")
+    for s, line, total in zip(r["rows_last_ok"], r["matrix"], r["row_totals"]):
+        print(f"{s:<{width}}" + "".join(f"{(str(v) if v else '.'):>{width}}" for v in line) + f"{total:>{width}}")
+    print(f"{'total':<{width}}" + "".join(f"{v:>{width}}" for v in r["column_totals"]) + f"{r['failed']:>{width}}")
+    print("Hottest cells, read these cases first:")
+    for h in r["hottest"]:
+        print(f"  {h['last_ok']} -> {h['first_fail']}: {h['cases']} ({', '.join(h['ids'])}{' ...' if h['cases'] > 10 else ''})")
+    if args.out:
+        out_rows = [{"last_ok": s, **{c: v for c, v in zip(r["columns_first_fail"], line)}, "total": t}
+                    for s, line, t in zip(r["rows_last_ok"], r["matrix"], r["row_totals"])]
+        write_csv(args.out, ["last_ok", *r["columns_first_fail"], "total"], out_rows)
+        print(f"Matrix written to {args.out}")
     return 0
 
 
@@ -396,10 +487,40 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bins", type=int, default=10)
     p.set_defaults(fn=cmd_calibration)
 
-    p = sub.add_parser("stability", help="same question twice, same answer")
+    p = sub.add_parser("stability", help="same question twice (or k times), same answer")
     p.add_argument("sheet")
-    p.add_argument("--system", required=True)
+    p.add_argument("--system", help="answers in pred.<system> and repeat.<system>")
+    p.add_argument("--runs", nargs="+", metavar="RUN", help="k runs of the same system, one pred.<run> column each")
     p.set_defaults(fn=cmd_stability)
+
+    p = sub.add_parser("passall", help="a group passes only if every row (every check) is right")
+    p.add_argument("sheet")
+    p.add_argument("--vs", metavar="SYSTEM", help="the competitor (a rule on the sheet); default: always the most common label")
+    p.add_argument("--field", metavar="COLUMN", help="column that names the check (default: 'field' if present)")
+    p.add_argument("--blocking", metavar="A,B", help="only these checks: the pass-all rate of the ones that block a release")
+    p.add_argument("--resamples", type=int, default=2000)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--out", help="write the result as JSON")
+    p.set_defaults(fn=cmd_passall)
+
+    p = sub.add_parser("judge", help="check a judge against human labels (TPR, TNR) and correct the rate it reports")
+    p.add_argument("sheet", help="labelled cases: label (human verdict) and pred.<judge>")
+    p.add_argument("--system", required=True, help="the judge's column, pred.<system>")
+    p.add_argument("--fail", default="fail", help="the value that means a failure (default: fail)")
+    p.add_argument("--test-share", type=float, default=0.5, help="share of the groups kept for the test (default 0.5)")
+    p.add_argument("--apply", metavar="CSV", help="cases judged without human labels: correct their failure rate")
+    p.add_argument("--resamples", type=int, default=2000)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("-o", "--out", help="write the result as JSON")
+    p.set_defaults(fn=cmd_judge)
+
+    p = sub.add_parser("transitions", help="where the first failure appears, for an agent that works in steps")
+    p.add_argument("sheet")
+    p.add_argument("--states", help="the states in order, comma separated (default: order of appearance)")
+    p.add_argument("--last", default="last_ok", help="column with the last state that succeeded")
+    p.add_argument("--first", default="first_fail", help="column with the state of the first failure (empty = success)")
+    p.add_argument("-o", "--out", help="write the matrix as CSV")
+    p.set_defaults(fn=cmd_transitions)
 
     args = parser.parse_args(argv)
     try:
