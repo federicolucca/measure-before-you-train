@@ -3,13 +3,16 @@
 dumb         competitors that do not read the input
 threshold    a decision threshold chosen for a written cost, judged on cases it did not see
 calibration  does the system's confidence say anything?
-stability    same question twice, same answer?
+stability    same question twice, same answer? (and the same question k times)
 agree        agreement between annotators
+passall      a group passes only if every row in it is right
+judge        check an automated judge against human labels, and correct the rate it measures
+transitions  where the first failure appears in an agent that works in steps
 """
 from __future__ import annotations
 
 import random
-from collections import Counter
+from collections import Counter, defaultdict
 
 from .core import SheetError, _flag
 from .stats import cohen_kappa, percentile, wilson
@@ -250,3 +253,284 @@ def agree(raters: dict[str, dict[str, str]], n_boot=2000, seed=0) -> dict:
         out["fleiss_kappa"] = round(fleiss_kappa(columns), 3)
         out["fleiss_ci95"] = _boot(fleiss_kappa, columns, n_boot, seed)
     return out
+
+
+# ------------------------------------------------------------ stability, k runs
+
+def stability_runs(fields, rows, names) -> dict:
+    """The same cases run k times: one 'pred.<run>' column per run of the same system."""
+    if len(names) < 2:
+        raise SheetError("--runs needs at least two runs")
+    cols = [f"pred.{n}" for n in names]
+    for col in cols:
+        if col not in fields:
+            raise SheetError(f"the sheet has no '{col}' column")
+    cases = [r for r in rows if all((r.get(c) or "").strip() for c in cols)]
+    if not cases:
+        raise SheetError("no case has an answer in every run")
+    n = len(cases)
+    answers = [[(r.get(c) or "").strip() for c in cols] for r in cases]
+    labels = [(r.get("label") or "").strip() for r in cases]
+    acc = [sum(1 for a, lab in zip(answers, labels) if a[k] == lab) / n for k in range(len(cols))]
+    same = sum(1 for a in answers if len(set(a)) == 1)
+    every = sum(1 for a, lab in zip(answers, labels) if all(x == lab for x in a))
+    once = sum(1 for a, lab in zip(answers, labels) if any(x == lab for x in a))
+    lo, hi = wilson(same, n)
+    return {
+        "runs": list(names),
+        "cases": n,
+        "accuracy_per_run": [round(x, 4) for x in acc],
+        "accuracy_mean": round(sum(acc) / len(acc), 4),
+        "accuracy_lowest": round(min(acc), 4),
+        "accuracy_highest": round(max(acc), 4),
+        "same_answer_in_every_run": same,
+        "same_answer_rate": round(same / n, 4),
+        "ci95": [round(lo, 4), round(hi, 4)],
+        "right_every_time": every,
+        "right_at_least_once": once,
+        "changed_ids": [r["id"] for r, a in zip(cases, answers) if len(set(a)) > 1],
+    }
+
+
+# --------------------------------------------------------------------- passall
+
+def passall(sheet: dict, vs: str | None = None, field: str | None = None, blocking: list[str] | None = None,
+            n_boot: int = 2000, seed: int = 0) -> dict:
+    """A group (a document, a conversation, a case with several checks) passes only if every row is right.
+
+    One row is one check: a field of a document, a criterion of an answer. 'thread' says which rows
+    belong together. vs: a system on the sheet used as the competitor; without it the competitor is
+    'always the most common label', which is no competitor for free values.
+    blocking: only the rows whose 'field' is in this list (the checks that block a release).
+    """
+    labels, groups = sheet["labels"], sheet["groups"]
+    if vs is not None and vs not in sheet["pred"]:
+        raise SheetError(f"--vs: the sheet has no system '{vs}'. Known: {', '.join(sheet['pred'])}")
+    if (field or blocking) and (field or "field") not in sheet["columns"]:
+        raise SheetError(f"the sheet has no '{field or 'field'}' column")
+    field = field or ("field" if "field" in sheet["columns"] else None)
+    keep = list(range(len(labels)))
+    if blocking:
+        wanted = set(blocking)
+        values = set(sheet["columns"][field])
+        unknown = wanted - values
+        if unknown:
+            raise SheetError(f"--blocking: no rows with {field} = {', '.join(sorted(unknown))}")
+        keep = [i for i in keep if sheet["columns"][field][i] in wanted]
+    counts = Counter(labels[i] for i in keep)
+    majority = max(sorted(counts), key=lambda k: counts[k])
+    competitor = vs or f"always {majority}"
+    right: dict[str, list[bool]] = {}
+    right[competitor] = [(sheet["pred"][vs][i] if vs else majority) == labels[i] for i in range(len(labels))]
+    for name, pred in sheet["pred"].items():
+        if name != vs:
+            right[name] = [p == lab for p, lab in zip(pred, labels)]
+
+    rows_of: dict[str, list[int]] = defaultdict(list)
+    for i in keep:
+        rows_of[groups[i]].append(i)
+    keys = sorted(rows_of)
+    passed = {name: [all(h[i] for i in rows_of[g]) for g in keys] for name, h in right.items()}
+    rng = random.Random(seed)
+    draws: dict[str, list[float]] = defaultdict(list)
+    for _ in range(n_boot):
+        pick = [rng.randrange(len(keys)) for _ in keys]
+        base = sum(passed[competitor][j] for j in pick) / len(pick)
+        for name, p in passed.items():
+            rate = sum(p[j] for j in pick) / len(pick)
+            draws[name].append(rate)
+            if name != competitor:
+                draws["diff:" + name].append(rate - base)
+    for v in draws.values():
+        v.sort()
+
+    def ci(name):
+        return [round(percentile(draws[name], 0.025), 4), round(percentile(draws[name], 0.975), 4)]
+
+    out = {"groups": len(keys), "rows": len(keep), "competitor": competitor,
+           "blocking": list(blocking) if blocking else None,
+           "bootstrap": {"resamples": n_boot, "seed": seed, "unit": "group"}, "systems": {}}
+    base_rate = sum(passed[competitor]) / len(keys)
+    for name, p in passed.items():
+        entry = {"groups_passing": sum(p), "pass_all_rate": round(sum(p) / len(keys), 4), "ci95": ci(name)}
+        if name != competitor:
+            entry["diff_vs_competitor"] = round(sum(p) / len(keys) - base_rate, 4)
+            entry["diff_ci95"] = ci("diff:" + name)
+        if field:
+            fails = Counter()
+            alone = Counter()
+            for g in keys:
+                wrong = sorted({sheet["columns"][field][i] for i in rows_of[g] if not right[name][i]})
+                fails.update(wrong)
+                if len(wrong) == 1:
+                    alone[wrong[0]] += 1
+            entry["groups_failing_on"] = {k: {"groups": fails[k], "only_this_check": alone[k]}
+                                          for k in sorted(fails, key=lambda k: (-fails[k], k))}
+        out["systems"][name] = entry
+    return out
+
+
+# ----------------------------------------------------------------------- judge
+
+def _rates(pairs: list[tuple[int, int]]) -> dict:
+    """pairs: (human says failure, judge says failure). Positive = a failure is present."""
+    pos = [j for h, j in pairs if h]
+    neg = [j for h, j in pairs if not h]
+    tp, tn = sum(pos), sum(1 - j for j in neg)
+    out = {"cases": len(pairs), "failures": len(pos), "good": len(neg),
+           "caught": tp, "false_alarms": len(neg) - tn,
+           "tpr": round(tp / len(pos), 4) if pos else None, "tnr": round(tn / len(neg), 4) if neg else None,
+           "tpr_ci95": [round(x, 4) for x in wilson(tp, len(pos))] if pos else None,
+           "tnr_ci95": [round(x, 4) for x in wilson(tn, len(neg))] if neg else None}
+    return out
+
+
+def corrected_rate(observed: float, tpr: float, tnr: float) -> float | None:
+    """Rogan and Gladen (1978): the true failure rate from the rate a judge reports, given its TPR and TNR."""
+    j = tpr + tnr - 1
+    if j <= 0:
+        return None
+    return min(1.0, max(0.0, (observed + tnr - 1) / j))
+
+
+def judge(fields, rows, name, fail="fail", test_share=0.5, seed=0, n_boot=2000, apply_rows=None) -> dict:
+    """Check a judge (an LLM, a classifier, a rule) against human labels, then correct what it measures.
+
+    The labelled rows need 'label' (the human verdict) and 'pred.<name>' (the judge's verdict).
+    A failure is the value given by 'fail'. The groups ('thread', or 'id') are split once into a
+    development part, where the judge may be tuned, and a test part, which is used only once here.
+    A column 'split' with dev/test overrides the random split. apply_rows: rows judged by the same judge
+    without human labels (production); their failure rate is corrected with the test TPR and TNR.
+    """
+    col = f"pred.{name}"
+    if col not in fields:
+        raise SheetError(f"the sheet has no '{col}' column")
+    data = []
+    for r in rows:
+        lab, verdict = (r.get("label") or "").strip(), (r.get(col) or "").strip()
+        if not lab or not verdict:
+            raise SheetError(f"row {r.get('id')}: needs both 'label' and '{col}'")
+        group = (r.get("thread") or "").strip() or r["id"]
+        data.append((group, int(lab == fail), int(verdict == fail), (r.get("split") or "").strip().lower()))
+    if not any(h for _, h, _, _ in data):
+        raise SheetError(f"no row has label '{fail}': say which value means a failure with --fail")
+    if "split" in fields and all(s in ("dev", "test") for *_, s in data):
+        test_of = {g: s == "test" for g, _, _, s in data}
+        how = "column 'split'"
+    else:
+        unique = sorted({g for g, *_ in data})
+        random.Random(seed).shuffle(unique)
+        cut = round(len(unique) * test_share)
+        test_groups = set(unique[:cut])
+        test_of = {g: g in test_groups for g in unique}
+        how = f"{round(100 * test_share)}% of the groups at random (seed {seed})"
+    dev = [(h, j) for g, h, j, _ in data if not test_of[g]]
+    test = [(h, j) for g, h, j, _ in data if test_of[g]]
+    if not test or not any(h for h, _ in test) or all(h for h, _ in test):
+        raise SheetError("the test part needs both failures and good cases: label more, or change the split")
+    out = {"judge": name, "failure_value": fail, "split": how, "dev": _rates(dev) if dev else None,
+           "test": _rates(test), "warnings": []}
+    t = out["test"]
+    j_index = t["tpr"] + t["tnr"] - 1
+    out["youden_j"] = round(j_index, 4)
+    if j_index < 0.2:
+        out["warnings"].append(f"TPR + TNR - 1 is {j_index:.2f}: the judge barely separates failures from good cases, "
+                               "and any correction is unstable. Do not use it.")
+    if out["dev"] and out["dev"]["tpr"] is not None and out["dev"]["tnr"] is not None:
+        for k in ("tpr", "tnr"):
+            if out["dev"][k] - t[k] > 0.10:
+                out["warnings"].append(f"{k.upper()} is {100 * (out['dev'][k] - t[k]):.0f} points lower on test than "
+                                       "on dev: the judge may be tuned to the development cases.")
+    if apply_rows is not None:
+        verdicts = []
+        for r in apply_rows:
+            v = (r.get(col) or "").strip()
+            if v:
+                verdicts.append(((r.get("thread") or "").strip() or r.get("id", ""), int(v == fail)))
+        if not verdicts:
+            raise SheetError(f"--apply: no row has an answer in '{col}'")
+        observed = sum(v for _, v in verdicts) / len(verdicts)
+        point = corrected_rate(observed, t["tpr"], t["tnr"])
+        test_by: dict[str, list] = defaultdict(list)
+        for g, h, jv, _ in data:
+            if test_of[g]:
+                test_by[g].append((h, jv))
+        prod_by: dict[str, list[int]] = defaultdict(list)
+        for g, v in verdicts:
+            prod_by[g].append(v)
+        tk, pk = sorted(test_by), sorted(prod_by)
+        rng = random.Random(seed)
+        draws, skipped = [], 0
+        for _ in range(n_boot):
+            pairs = [p for _ in tk for p in test_by[tk[rng.randrange(len(tk))]]]
+            pos = [jv for h, jv in pairs if h]
+            neg = [jv for h, jv in pairs if not h]
+            prod = [v for _ in pk for v in prod_by[pk[rng.randrange(len(pk))]]]
+            if not pos or not neg:
+                skipped += 1
+                continue
+            c = corrected_rate(sum(prod) / len(prod), sum(pos) / len(pos), sum(1 - x for x in neg) / len(neg))
+            if c is None:
+                skipped += 1
+                continue
+            draws.append(c)
+        draws.sort()
+        lo, hi = wilson(sum(v for _, v in verdicts), len(verdicts))
+        out["applied"] = {
+            "cases": len(verdicts),
+            "judged_failures": sum(v for _, v in verdicts),
+            "observed_rate": round(observed, 4),
+            "observed_ci95": [round(lo, 4), round(hi, 4)],
+            "corrected_rate": None if point is None else round(point, 4),
+            "corrected_ci95": ([round(percentile(draws, 0.025), 4), round(percentile(draws, 0.975), 4)]
+                               if draws else None),
+            "resamples_skipped": skipped,
+            "note": "interval from resampling both the test cases (TPR, TNR) and the judged cases, by group",
+        }
+    return out
+
+
+# ----------------------------------------------------------------- transitions
+
+def transitions(fields, rows, states=None, last_col="last_ok", first_col="first_fail") -> dict:
+    """Failure transition matrix for an agent that works in steps.
+
+    One row per case. 'first_fail' is the state where the first error appears (empty when the case
+    succeeded end to end); 'last_ok' is the last state that succeeded before it ('start' if none).
+    Rows of the matrix: last state that succeeded. Columns: state of the first failure.
+    """
+    for col in (last_col, first_col):
+        if col not in fields:
+            raise SheetError(f"the sheet has no '{col}' column")
+    failed = [((r.get(last_col) or "").strip() or "start", (r.get(first_col) or "").strip(), r.get("id", ""))
+              for r in rows if (r.get(first_col) or "").strip()]
+    order: list[str] = ["start"] if states else []
+    for s in (states or []):
+        if s not in order:
+            order.append(s)
+    for last, first, _ in failed:
+        for s in (last, first):
+            if s not in order:
+                if states:
+                    raise SheetError(f"state '{s}' is not in --states")
+                order.append(s)
+    if "start" in order:
+        order.remove("start")
+        order.insert(0, "start")
+    cells = Counter((last, first) for last, first, _ in failed)
+    row_states = [s for s in order if any(k[0] == s for k in cells)]
+    col_states = [s for s in order if any(k[1] == s for k in cells)]
+    matrix = [[cells.get((a, b), 0) for b in col_states] for a in row_states]
+    top = sorted(cells.items(), key=lambda kv: (-kv[1], order.index(kv[0][0]), order.index(kv[0][1])))[:3]
+    return {
+        "cases": len(rows),
+        "succeeded": len(rows) - len(failed),
+        "failed": len(failed),
+        "rows_last_ok": row_states,
+        "columns_first_fail": col_states,
+        "matrix": matrix,
+        "row_totals": [sum(r) for r in matrix],
+        "column_totals": [sum(matrix[i][j] for i in range(len(row_states))) for j in range(len(col_states))],
+        "hottest": [{"last_ok": a, "first_fail": b, "cases": n,
+                     "ids": [i for x, y, i in failed if (x, y) == (a, b)][:10]} for (a, b), n in top],
+    }

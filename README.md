@@ -25,7 +25,7 @@ This repository is the kit. The protocol is described step by step, with a worke
 ## What it covers
 
 Agents that take a decision you can check: classify, route, extract a field, choose whether to act.
-It does not cover, as it is, multi-step agents with tools or free-text output.
+It does not cover, as it is, multi-step agents with tools or free-text output. For agents that work in steps it adds one view, the transition matrix (`transitions`), and for automated judges a check against human labels (`judge`).
 
 ## Use it in one page
 
@@ -34,7 +34,7 @@ Python 3.10 or later. The core has no dependencies. Two tools (`baseline`, `curv
 ```bash
 git clone https://github.com/federicolucca/measure-before-you-train
 cd measure-before-you-train
-python -m pytest                          # 30 tests, a few seconds (python -m unittest discover tests also works)
+python -m pytest                          # 37 tests, a few seconds (python -m unittest discover tests also works)
 ```
 
 | Day | Step | What you do | File you end up with |
@@ -62,10 +62,13 @@ Every tool reads the same label sheet and is run as `python -m mbyt <tool>`.
 | `measure` | Does the agent beat the floor, how many costly cases did it miss, ship or not? | labels, `pred.*` |
 | `threshold` | When should it act? A threshold chosen for a written cost and judged on cases it did not see | `matters`, `score.*` |
 | `calibration` | Does the confidence say anything about being right? | `conf.*` |
-| `stability` | Same question twice, same answer? | `repeat.*` |
+| `stability` | Same question twice, same answer? Or k runs of the same system (`--runs`): spread, right every time, right at least once | `repeat.*`, or one `pred.*` per run |
 | `agree` | Do two or three annotators give the same labels, and where do they differ? | one file per annotator |
 | `curve` | How many labels are enough? | labels, `text`, scikit-learn |
 | `compare` | Did the change help, on the same cases? | two result files |
+| `passall` | What share of documents (or conversations) pass every check, and which check fails them? | `thread`, `field`, `pred.*` |
+| `judge` | Can I trust an automated judge? TPR and TNR on held-out cases, and the failure rate it reports, corrected | human `label`, `pred.<judge>` |
+| `transitions` | In an agent that works in steps, where does the first failure appear? | `last_ok`, `first_fail` |
 
 Competitors are added to the sheet as ordinary columns, so `measure` treats them like any other system:
 
@@ -131,7 +134,10 @@ Round 1 ends in `not shown`: the keyword rules score 56.6% against 54.1% for alw
 - `examples/routing/`: five queues, 200 labelled tickets, an urgent-billing cost, and a result that is **negative by design**: the made-up agent does not beat always answering the most common queue. Step-by-step commands in its README.
 - `examples/extraction/`: invoice fields, one row per document x field, 50 documents. The competitor is a regular expression per field, and the result is read **per field** with `measure --vs firstmatch --by field`: better on some fields, not shown or worse on others.
 
-Both are synthetic and deterministic (`python examples/<name>/build_example.py` rewrites the files).
+- `examples/judge/`: a made-up judge checked on 200 labelled replies, then used on 1,000 replies without labels; the rate it reports is corrected with its test TPR and TNR.
+- `examples/workflow/`: an order-support agent that works in steps, 200 cases with the first failure recorded, read as a transition matrix.
+
+All are synthetic and deterministic (`python examples/<name>/build_example.py` rewrites the files).
 
 ### Per-field and rule competitors
 
@@ -142,9 +148,24 @@ python -m mbyt measure labels.csv --vs firstmatch --by field       # compare wit
 
 When the answer is a value (an amount, a date) and not a class, "always the most common label" is not a competitor; `--vs` uses a rule you wrote as the dumb competitor. Without `--vs` nothing changes.
 
+```bash
+python -m mbyt passall labels.csv --vs firstmatch                  # a document passes only if every field is right
+python -m mbyt passall labels.csv --vs firstmatch --blocking total,vat_id   # only the checks that block a release
+```
+
+### Checking a judge, and agents that work in steps
+
+```bash
+python -m mbyt judge examples/judge/labels.csv --system judge --apply examples/judge/production.csv
+python -m mbyt transitions examples/workflow/cases.csv \
+    --states parse_request,choose_tool,find_order,read_policy,cancel_order,issue_refund,reply
+```
+
+`judge` splits the labelled cases by group into a development part and a test part, prints the true positive rate (failures caught) and the true negative rate (good cases let through) of each, and with `--apply` corrects the failure rate the judge reports on unlabelled cases: (observed + TNR − 1) ÷ (TPR + TNR − 1), after Rogan and Gladen (1978), with an interval that resamples both sets. `transitions` counts, for every failed case, the last state that succeeded against the state where the first error appeared.
+
 ## Worksheets
 
-Eight one-page printable sheets, one per step of the week, in `worksheets/` (A4 PDF): task sentence, expectations file, labelling rules, hard-cases log, dumb-competitor sheet, reading the costly errors, one-page result, re-measurement log. The same sheets are Appendix A of the field guide.
+Ten one-page printable sheets in `worksheets/` (A4 PDF). Eight follow the steps of the week: task sentence, expectations file, labelling rules, hard-cases log, dumb-competitor sheet, reading the costly errors, one-page result, re-measurement log; they are Appendix A of the field guide. Two are only in the kit: A9, transition matrix, and A10, checking a judge.
 
 ## What the numbers are
 
@@ -154,6 +175,8 @@ Eight one-page printable sheets, one per step of the week, in `worksheets/` (A4 
 - `threshold` chooses the threshold on four fifths of the groups and judges it on the fifth left out, in turn; a tie goes to the more cautious threshold.
 - `baseline` never splits a group between training and test, and every answer comes from a model that did not see that case.
 - `agree` reports Cohen's kappa for each pair and Fleiss' kappa for three or more annotators, with bootstrap intervals.
+- `passall` resamples groups too; its competitor is the one named with `--vs`.
+- `judge` uses Wilson intervals for TPR and TNR and a bootstrap over groups for the corrected rate; it warns when TPR + TNR − 1 is below 0.2.
 - Nothing is sent anywhere. The kit reads CSV and JSON files on your machine.
 
 ## Where the tools come from
