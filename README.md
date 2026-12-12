@@ -185,6 +185,7 @@ The statistics and several tools are generalised from [foyer-measure](https://gi
 
 ## Read more
 
+- Listed in [Awesome AI Eval](https://github.com/Vvkmnn/awesome-ai-eval) (Tools → Frameworks).
 - Field guide: the protocol with a worked case, on Kindle and in paperback, with a free starter kit at [fedeaidev.com/measure-before-you-train](https://www.fedeaidev.com/measure-before-you-train).
 - Newsletter, every two weeks: [measurebeforeyoutrain.substack.com](https://measurebeforeyoutrain.substack.com)
 - The papers behind it: *Measure Before You Train* ([arXiv:2610.32955](https://arxiv.org/abs/2610.32955)), *Train After You Measure* ([arXiv:2611.21393](https://arxiv.org/abs/2611.21393)), *Legal Is Not Good* ([arXiv:2611.28713](https://arxiv.org/abs/2611.28713)).
