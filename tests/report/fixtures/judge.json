@@ -1,0 +1,57 @@
+{
+  "judge": "judge",
+  "failure_value": "fail",
+  "split": "50% of the groups at random (seed 0)",
+  "dev": {
+    "cases": 98,
+    "failures": 28,
+    "good": 70,
+    "caught": 22,
+    "false_alarms": 6,
+    "tpr": 0.7857,
+    "tnr": 0.9143,
+    "tpr_ci95": [
+      0.6046,
+      0.8979
+    ],
+    "tnr_ci95": [
+      0.8253,
+      0.9601
+    ]
+  },
+  "test": {
+    "cases": 102,
+    "failures": 39,
+    "good": 63,
+    "caught": 30,
+    "false_alarms": 6,
+    "tpr": 0.7692,
+    "tnr": 0.9048,
+    "tpr_ci95": [
+      0.6166,
+      0.8735
+    ],
+    "tnr_ci95": [
+      0.8074,
+      0.9556
+    ]
+  },
+  "warnings": [],
+  "youden_j": 0.674,
+  "applied": {
+    "cases": 1000,
+    "judged_failures": 155,
+    "observed_rate": 0.155,
+    "observed_ci95": [
+      0.1339,
+      0.1787
+    ],
+    "corrected_rate": 0.0887,
+    "corrected_ci95": [
+      0.0,
+      0.192
+    ],
+    "resamples_skipped": 0,
+    "note": "interval from resampling both the test cases (TPR, TNR) and the judged cases, by group"
+  }
+}

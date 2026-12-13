@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent evaluation · mbyt report</title>
+<style>
+/* Contrast ratios (WCAG 2.1): see the module docstring of mbyt/report.py. All text pairs pass AA. */
+@page { size: A4; margin: 14mm 12mm; }
+* { box-sizing: border-box; }
+html { background: #F4FAF7; }
+body { margin: 0; color: #1F2933; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; }
+.page { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; background: #FFFFFF; }
+.top { display: flex; gap: 16px; align-items: flex-start; border-bottom: 1px solid #D9DEE3; padding-bottom: 14px; }
+.mark { flex: none; margin-top: 6px; }
+.brand { margin: 0; color: #52606D; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+h1 { margin: 2px 0 6px; font-size: 24px; line-height: 1.25; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+h3 { font-size: 15px; margin: 16px 0 6px; }
+.sub { margin: 2px 0; color: #52606D; font-size: 14px; }
+section { margin: 22px 0 0; }
+h2, h3 { break-after: avoid; page-break-after: avoid; }
+.banner, .chart, table, .cm, .pair, .warn, .absent { break-inside: avoid; page-break-inside: avoid; }
+.banner { padding: 14px 18px; border-radius: 6px; }
+.banner .kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+.banner .verdict { margin: 2px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: .02em; }
+.banner .sym { display: inline-block; min-width: 1.1em; text-align: center; }
+.banner .reason { margin: 0; font-size: 16px; color: #1F2933; }
+.banner .as { margin: 6px 0 0; font-size: 13px; color: #1F2933; }
+.nodecision { color: #3F3F46; background: #F1F1F3; border: 1px solid #3F3F46; }
+.chart { display: block; width: 100%; height: auto; margin: 6px 0; }
+.chart.square { max-width: 420px; }
+.chart text { font-family: inherit; fill: #1F2933; }
+.chart .tick { font-size: 12px; fill: #52606D; }
+.chart .lbl, .chart .val { font-size: 13px; }
+.chart .axis { font-size: 12px; fill: #52606D; }
+.note, .src, .legend { color: #52606D; font-size: 13px; margin: 4px 0; }
+.legend svg { vertical-align: -2px; }
+.absent { border-left: 4px solid #52606D; padding: 6px 10px; background: #F1F1F3; margin: 6px 0; }
+.warn { border-left: 4px solid #A1262B; padding: 6px 10px; background: #FAE8E8; color: #A1262B; margin: 6px 0; }
+.facts { margin: 6px 0; padding-left: 20px; }
+table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.grid th, .grid td { border-bottom: 1px solid #D9DEE3; padding: 5px 8px; text-align: left; vertical-align: top; }
+.grid td.why { color: #52606D; }
+.v-confirmed { font-weight: 700; }
+.v-refuted { font-weight: 700; text-decoration: underline; }
+.cm { display: inline-block; vertical-align: top; margin: 0 22px 8px 0; }
+.confusion th, .confusion td { border: 1px solid #D9DEE3; padding: 4px 7px; text-align: center; min-width: 34px; }
+.confusion thead th { font-weight: 600; font-size: 12px; }
+.confusion tbody th { text-align: right; font-weight: 600; }
+.confusion td.diag { font-weight: 800; outline: 2px solid #1F2933; outline-offset: -2px; }
+.confusion td.right { background: #FFFFFF; color: #52606D; white-space: nowrap; }
+.tag { font-size: 11px; font-weight: 700; border: 1px solid #2456C8; color: #2456C8; border-radius: 3px; padding: 0 4px; }
+.pair { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.pair .chart { flex: 1 1 360px; }
+code { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: .92em; }
+.hash { word-break: break-all; }
+footer { margin-top: 30px; border-top: 1px solid #D9DEE3; padding-top: 10px; color: #52606D; font-size: 12px; }
+@media print {
+  html, .page { background: #FFFFFF; }
+  .page { max-width: none; padding: 0; }
+  body { font-size: 11pt; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="top"><svg class="mark" viewBox="0 0 64.5 49" width="52" height="40" role="img" aria-label="Measure Before You Train"><rect x="0" y="0" width="31.7" height="19" rx="4.8" fill="#2456C8"/><rect x="0" y="30" width="64.5" height="19" rx="4.8" fill="#99D5CC"/></svg><div><p class="brand">Measure Before You Train · report</p><h1>Agent evaluation</h1><p class="sub">From the output of the kit's <strong>transitions</strong> tool.</p></div></header>
+<section class="banner nodecision"><p class="verdict"><span class="sym" aria-hidden="true">–</span> NO DECISION</p><p class="reason">This file is not a measurement against expectations, so there is no decision to show.</p></section>
+<section><h2>Where the first failure appears</h2><p>200 cases: 144 succeeded end to end, 56 failed. Rows: last step that succeeded. Columns: step of the first failure. Darker cells hold more cases.</p><table class="confusion"><thead><tr><th>last ok ↓ first fail →</th><th scope="col">parse_request</th><th scope="col">choose_tool</th><th scope="col">find_order</th><th scope="col">read_policy</th><th scope="col">cancel_order</th><th scope="col">issue_refund</th><th scope="col">reply</th><th>total</th></tr></thead><tbody><tr><th scope="row">start</th><td style="background:rgba(36,86,200,0.084)">6</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td class="right">6</td></tr><tr><th scope="row">parse_request</th><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.070)">5</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td class="right">5</td></tr><tr><th scope="row">choose_tool</th><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.380)">27</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td class="right">27</td></tr><tr><th scope="row">find_order</th><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.014)">1</td><td style="background:rgba(36,86,200,0.028)">2</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td class="right">3</td></tr><tr><th scope="row">read_policy</th><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.099)">7</td><td style="background:rgba(36,86,200,0.056)">4</td><td class="right">11</td></tr><tr><th scope="row">cancel_order</th><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.028)">2</td><td class="right">2</td></tr><tr><th scope="row">issue_refund</th><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.000)">·</td><td style="background:rgba(36,86,200,0.028)">2</td><td class="right">2</td></tr><tr><th scope="row">total</th><td>6</td><td>5</td><td>27</td><td>1</td><td>2</td><td>7</td><td>8</td><td class="right">56</td></tr></tbody></table><h3>Hottest cells, read these cases first</h3><ul class="facts"><li>choose_tool → find_order: 27 (W003, W004, W017, W021, W033, W037, W047, W050, W076, W084 …)</li><li>read_policy → issue_refund: 7 (W046, W090, W105, W125, W152, W156, W170)</li><li>start → parse_request: 6 (W023, W053, W079, W176, W192, W194)</li></ul><p class="src">From <code>workflow_transitions.json</code>.</p></section>
+<footer><p>inputs: <code>workflow_transitions.json</code></p><p>Made with <code>mbyt report</code>. Every number on this page is read from these files; the report computes only the axis ticks and, from the sheet, the confusion counts. No script, no font and no request leave this file.</p></footer>
+</main>
+</body>
+</html>

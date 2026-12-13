@@ -1,0 +1,70 @@
+{
+  "groups": 50,
+  "rows": 250,
+  "competitor": "firstmatch",
+  "blocking": null,
+  "bootstrap": {
+    "resamples": 2000,
+    "seed": 0,
+    "unit": "group"
+  },
+  "systems": {
+    "firstmatch": {
+      "groups_passing": 24,
+      "pass_all_rate": 0.48,
+      "ci95": [
+        0.34,
+        0.6
+      ],
+      "groups_failing_on": {
+        "date": {
+          "groups": 26,
+          "only_this_check": 0
+        },
+        "supplier_name": {
+          "groups": 26,
+          "only_this_check": 0
+        },
+        "total": {
+          "groups": 10,
+          "only_this_check": 0
+        }
+      }
+    },
+    "agent": {
+      "groups_passing": 38,
+      "pass_all_rate": 0.76,
+      "ci95": [
+        0.64,
+        0.86
+      ],
+      "diff_vs_competitor": 0.28,
+      "diff_ci95": [
+        0.1,
+        0.46
+      ],
+      "groups_failing_on": {
+        "vat_id": {
+          "groups": 4,
+          "only_this_check": 4
+        },
+        "supplier_name": {
+          "groups": 3,
+          "only_this_check": 3
+        },
+        "invoice_number": {
+          "groups": 2,
+          "only_this_check": 2
+        },
+        "total": {
+          "groups": 2,
+          "only_this_check": 2
+        },
+        "date": {
+          "groups": 1,
+          "only_this_check": 1
+        }
+      }
+    }
+  }
+}

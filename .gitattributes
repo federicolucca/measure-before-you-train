@@ -1,1 +1,5 @@
+# Keep LF everywhere: the lock files store a SHA-256 of the expectations file,
+# and the report snapshots embed it, so a CRLF checkout on Windows would change both.
+* text=auto eol=lf
+*.png binary
 *.pdf binary

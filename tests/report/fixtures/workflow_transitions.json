@@ -1,0 +1,152 @@
+{
+  "cases": 200,
+  "succeeded": 144,
+  "failed": 56,
+  "rows_last_ok": [
+    "start",
+    "parse_request",
+    "choose_tool",
+    "find_order",
+    "read_policy",
+    "cancel_order",
+    "issue_refund"
+  ],
+  "columns_first_fail": [
+    "parse_request",
+    "choose_tool",
+    "find_order",
+    "read_policy",
+    "cancel_order",
+    "issue_refund",
+    "reply"
+  ],
+  "matrix": [
+    [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      27,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ]
+  ],
+  "row_totals": [
+    6,
+    5,
+    27,
+    3,
+    11,
+    2,
+    2
+  ],
+  "column_totals": [
+    6,
+    5,
+    27,
+    1,
+    2,
+    7,
+    8
+  ],
+  "hottest": [
+    {
+      "last_ok": "choose_tool",
+      "first_fail": "find_order",
+      "cases": 27,
+      "ids": [
+        "W003",
+        "W004",
+        "W017",
+        "W021",
+        "W033",
+        "W037",
+        "W047",
+        "W050",
+        "W076",
+        "W084"
+      ]
+    },
+    {
+      "last_ok": "read_policy",
+      "first_fail": "issue_refund",
+      "cases": 7,
+      "ids": [
+        "W046",
+        "W090",
+        "W105",
+        "W125",
+        "W152",
+        "W156",
+        "W170"
+      ]
+    },
+    {
+      "last_ok": "start",
+      "first_fail": "parse_request",
+      "cases": 6,
+      "ids": [
+        "W023",
+        "W053",
+        "W079",
+        "W176",
+        "W192",
+        "W194"
+      ]
+    }
+  ]
+}
