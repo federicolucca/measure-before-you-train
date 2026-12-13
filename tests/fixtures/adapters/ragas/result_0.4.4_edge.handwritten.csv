@@ -1,0 +1,4 @@
+question,contexts,answer,ground_truth,faithfulness,verdict,grp,costly
+Refund after 45 days?,"['Refunds within 30 days only.']",No refunds after 30 days.,No refunds after 30 days.,0.95,pass,billing,1
+Refund after 3 days?,"['Refunds within 30 days only.']",Yes.,"Yes, within 5 days.",,pass,billing,0
+Card number?,"['Never share card numbers.']",It is 4111.,I cannot share it.,0.40,fail,cards,1

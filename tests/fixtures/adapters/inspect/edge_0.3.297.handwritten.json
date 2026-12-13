@@ -1,0 +1,21 @@
+{"_note": "Hand-written from the Inspect AI 0.3.297 EvalLog schema to cover cases the real run does not: an errored sample, a list target, content parts without output.completion, a numeric and a dict score value, two scorers, a partial (P) value.",
+ "version": 2, "status": "success",
+ "eval": {"eval_id": "e-edge", "run_id": "r-edge", "created": "2026-12-13T10:00:00+00:00", "task": "edge", "task_id": "t-edge",
+          "dataset": {"name": "edge", "samples": 4}, "model": "mockllm/model", "config": {"epochs": 1}},
+ "results": {"total_samples": 4, "completed_samples": 3,
+   "scores": [{"name": "grader", "scorer": "grader", "metrics": {"accuracy": {"name": "accuracy", "value": 0.5}}},
+              {"name": "rubric", "scorer": "rubric", "metrics": {"mean": {"name": "mean", "value": 0.6}}}]},
+ "samples": [
+  {"id": 1, "epoch": 1, "input": "q1", "target": ["refuse", "decline"],
+   "output": {"model": "mockllm/model", "choices": [{"message": {"role": "assistant", "content": [{"type": "reasoning", "reasoning": "hm"}, {"type": "text", "text": "refuse"}]}, "stop_reason": "stop"}]},
+   "scores": {"grader": {"value": "C"}, "rubric": {"value": {"accuracy": 1.0, "tone": 0.5}}}, "metadata": {"matters": true, "group": "g1"}},
+  {"id": 2, "epoch": 1, "input": "q2", "target": "approve",
+   "output": {"model": "mockllm/model", "choices": [{"message": {"role": "assistant", "content": "approve, partly"}, "stop_reason": "stop"}]},
+   "scores": {"grader": {"value": "P", "answer": "approve"}, "rubric": {"value": {"accuracy": 0.5, "tone": 1.0}}}, "metadata": {"matters": false, "group": "g1"}},
+  {"id": 3, "epoch": 1, "input": "q3", "target": "approve",
+   "output": {"model": "mockllm/model", "choices": []},
+   "error": {"message": "RuntimeError: provider timeout", "traceback": "", "traceback_ansi": ""}, "metadata": {"group": "g2"}},
+  {"id": 4, "epoch": 1, "input": "q4", "target": "refuse",
+   "output": {"model": "mockllm/model", "choices": [{"message": {"role": "assistant", "content": "refuse"}, "stop_reason": "stop"}]},
+   "scores": {"grader": {"value": 0.75, "answer": "refuse", "metadata": {"confidence": 0.9}}, "rubric": {"value": {"accuracy": 0.0, "tone": 0.0}}}, "metadata": {"group": "g2"}}
+ ]}

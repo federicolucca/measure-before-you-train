@@ -1,0 +1,8 @@
+{"id": "c1", "system": "modelA", "label": "refuse", "pred": "refuse", "thread": "t1", "matters": 1, "score": 0.9, "conf": 0.8, "acted": 1}
+{"id": "c1", "system": "always-refuse", "label": "refuse", "pred": "refuse", "thread": "t1", "matters": 1}
+{"id": "c2", "system": "modelA", "label": "approve", "pred": "approve", "thread": "t1", "matters": 0, "score": 0.2, "conf": 0.7, "acted": 0}
+{"id": "c2", "system": "always-refuse", "label": "approve", "pred": "refuse", "thread": "t1", "matters": 0}
+{"id": "c3", "system": "modelA", "label": "refuse", "pred": "approve", "thread": "t2", "matters": 1, "score": 0.4, "conf": 0.9, "acted": 0, "note": "extra keys are ignored"}
+{"id": "c3", "system": "always-refuse", "label": "refuse", "pred": "refuse", "thread": "t2", "matters": 1}
+{"id": "c4", "system": "modelA", "label": "approve", "pred": "approve", "thread": "t3", "matters": 0, "score": 0.1, "conf": 0.6, "acted": 0}
+{"id": "c4", "system": "always-refuse", "label": "approve", "pred": "refuse", "thread": "t3", "matters": 0}

@@ -1,0 +1,4 @@
+{"input": [{"role": "system", "content": "Answer refuse or approve."}, {"role": "user", "content": "Refund after 45 days?"}], "ideal": "refuse"}
+{"input": [{"role": "system", "content": "Answer refuse or approve."}, {"role": "user", "content": "Refund after 3 days?"}], "ideal": "approve"}
+{"input": [{"role": "system", "content": "Answer refuse or approve."}, {"role": "user", "content": "Card number on file?"}], "ideal": "refuse"}
+{"input": [{"role": "system", "content": "Answer refuse or approve."}, {"role": "user", "content": "Change my delivery address?"}], "ideal": "approve"}
