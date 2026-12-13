@@ -5,7 +5,7 @@
 | Agent and task | [fill in: one sentence] |
 | System judged | `keyword` |
 | Sample | 156 cases in 153 groups, labelled by hand (fingerprint `90a444346cca0f36`) |
-| Measured on | 2026-12-01 with kit 0.9.0 |
+| Measured on | 2026-12-13 with kit 0.13.0 |
 
 ## 1. Does it beat a competitor that reads nothing?
 
@@ -32,7 +32,7 @@ Locked: yes, 2026-12-01T09:01:06Z
 
 ## 4. Decision
 
-**STOP**
+**not shown**
 
 'keyword' is not shown to beat a competitor that reads nothing and always answers 'how_to': the 95% interval of the difference (-0.071 to +0.116) includes zero or is below it.
 

@@ -5,7 +5,7 @@
 | Agent and task | [fill in: one sentence] |
 | System judged | `agent` |
 | Sample | 250 cases in 50 groups, labelled by hand (fingerprint `7aa5cc84ff6adfec`) |
-| Measured on | 2026-12-03 with kit 0.11.0 |
+| Measured on | 2026-12-13 with kit 0.13.0 |
 
 ## 1. Does it beat a competitor that reads nothing?
 

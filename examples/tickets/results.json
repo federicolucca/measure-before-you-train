@@ -1,6 +1,6 @@
 {
-  "kit_version": "0.9.0",
-  "measured_at_utc": "2026-12-01T09:04:03Z",
+  "kit_version": "0.13.0",
+  "measured_at_utc": "2026-12-13T09:27:52Z",
   "sample": {
     "cases": 156,
     "groups": 153,
@@ -21,6 +21,7 @@
   },
   "baseline": {
     "always_answers": "how_to",
+    "system": null,
     "accuracy": 0.541,
     "ci95": [
       0.4608,
@@ -185,7 +186,8 @@
     }
   ],
   "decision": {
-    "outcome": "STOP",
-    "reason": "'keyword' is not shown to beat a competitor that reads nothing and always answers 'how_to': the 95% interval of the difference (-0.071 to +0.116) includes zero or is below it."
+    "outcome": "not shown",
+    "reason": "'keyword' is not shown to beat a competitor that reads nothing and always answers 'how_to': the 95% interval of the difference (-0.071 to +0.116) includes zero or is below it.",
+    "code": "not_shown"
   }
 }

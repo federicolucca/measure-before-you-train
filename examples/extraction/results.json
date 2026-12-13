@@ -1,6 +1,6 @@
 {
-  "kit_version": "0.11.0",
-  "measured_at_utc": "2026-12-03T06:29:01Z",
+  "kit_version": "0.13.0",
+  "measured_at_utc": "2026-12-13T09:27:53Z",
   "sample": {
     "cases": 250,
     "groups": 50,
@@ -1574,7 +1574,8 @@
   ],
   "decision": {
     "outcome": "SHIP, AND RE-MEASURE ON CHANGE",
-    "reason": "'agent' beats the dumb competitor and missed 1 of 25 cases that matter; the limit written in advance was 1."
+    "reason": "'agent' beats the dumb competitor and missed 1 of 25 cases that matter; the limit written in advance was 1.",
+    "code": "ship"
   },
   "by_field": [
     {

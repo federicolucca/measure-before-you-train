@@ -1,5 +1,11 @@
 # Measure Before You Train
 
+[![CI](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml/badge.svg)](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/federicolucca/measure-before-you-train/badges/coverage.json)](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/measure-before-you-train)](https://pypi.org/project/measure-before-you-train/)
+[![Python](https://img.shields.io/pypi/pyversions/measure-before-you-train)](https://pypi.org/project/measure-before-you-train/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/federicolucca/measure-before-you-train/blob/main/LICENSE)
+
 A one-week protocol, and a toolbox that runs it, to evaluate an AI agent on your own data. It starts from the competitor nobody bothers to run: the one that does not read the input.
 
 ## The book
@@ -27,15 +33,30 @@ This repository is the kit. The protocol is described step by step, with a worke
 Agents that take a decision you can check: classify, route, extract a field, choose whether to act.
 It does not cover, as it is, multi-step agents with tools or free-text output. For agents that work in steps it adds one view, the transition matrix (`transitions`), and for automated judges a check against human labels (`judge`).
 
-## Use it in one page
+## Install
 
 Python 3.10 or later. The core has no dependencies. Two tools (`baseline`, `curve`) need scikit-learn.
 
 ```bash
+pip install measure-before-you-train              # the core, no dependencies
+pip install "measure-before-you-train[sklearn]"   # with scikit-learn, for baseline and curve
+mbyt --version
+```
+
+`pip install mbyt` installs the same package (it is an alias). Every command can be run as `mbyt <tool>` or as `python -m mbyt <tool>`: the two are the same, and the examples below use the second form, as the field guide does.
+
+From source, to run the bundled examples and the tests:
+
+```bash
 git clone https://github.com/federicolucca/measure-before-you-train
 cd measure-before-you-train
-python -m pytest                          # 37 tests, a few seconds (python -m unittest discover tests also works)
+pip install -e ".[sklearn]"
+python -m pytest                          # a few seconds (python -m unittest discover tests also works)
 ```
+
+The examples read files in `examples/`, which are in the repository, not in the package.
+
+## Use it in one page
 
 | Day | Step | What you do | File you end up with |
 |---|---|---|---|
@@ -50,7 +71,7 @@ python -m pytest                          # 37 tests, a few seconds (python -m u
 
 ## The toolbox
 
-Every tool reads the same label sheet and is run as `python -m mbyt <tool>`.
+Every tool reads the same label sheet and is run as `mbyt <tool>` (or `python -m mbyt <tool>`).
 
 | Tool | Question it answers | Needs |
 |---|---|---|
@@ -78,9 +99,31 @@ python -m mbyt baseline with_dumb.csv -o with_baselines.csv     # needs scikit-l
 python -m mbyt measure with_baselines.csv --expect expectations.json
 ```
 
+For CI and scripts, `measure --format json` prints the results JSON (the same as `-o results.json`) and `--format markdown` prints the one-page result (the same as `--page`) to standard output:
+
+```bash
+mbyt measure labels.csv --expect expectations.json --format json > results.json
+```
+
+## From Python
+
+```python
+import mbyt
+
+result = mbyt.measure("labels.csv", expect="expectations.json")
+result.decision.code                  # "ship", "fix", "not_shown", "worse" or "undecided"
+result.decision.outcome               # the text printed by the command line
+result.systems["agent"].accuracy, result.systems["agent"].ci95
+result.baseline.accuracy              # the dumb competitor
+print(result.to_markdown())           # the one-page result, identical to --page
+result.to_json()                      # identical to -o results.json
+```
+
+`measure` takes a path (CSV, JSON or JSON Lines), a list of dicts, or a data frame: anything with `.to_dict("records")` (pandas) or `.to_dicts()` (polars). The kit never imports pandas or polars. Also available: `mbyt.load_sheet`, `mbyt.compare(old, new)`, `mbyt.judge_check(data, system=...)`, `mbyt.dumb(data, key=...)`, `mbyt.baseline(data)` (needs scikit-learn), `mbyt.lock(path)` and `mbyt.SheetError`. The names in `mbyt.__all__` are the public API; the modules inside the package are private and may change.
+
 ## The label sheet
 
-One CSV, one row per case.
+One CSV, one row per case (JSON or JSON Lines with the same columns also work).
 
 | Column | Required | Meaning |
 |---|---|---|
@@ -99,13 +142,15 @@ One CSV, one row per case.
 
 ## The decision
 
-| Beats the dumb competitor? | Costly misses within the limit written in advance? | Outcome |
-|---|---|---|
-| No: the 95% interval of the difference includes zero | not looked at | **not shown** |
-| No: the whole interval is below zero | not looked at | **worse** |
-| Yes | No | **FIX AND RE-MEASURE** |
-| Yes | Yes | **SHIP, AND RE-MEASURE ON CHANGE** |
-| Yes | No limit was written, or no `matters` column | **UNDECIDED** |
+| Beats the dumb competitor? | Costly misses within the limit written in advance? | Outcome | `decision.code` |
+|---|---|---|---|
+| No: the 95% interval of the difference includes zero | not looked at | **not shown** | `not_shown` |
+| No: the whole interval is below zero | not looked at | **worse** | `worse` |
+| Yes | No | **FIX AND RE-MEASURE** | `fix` |
+| Yes | Yes | **SHIP, AND RE-MEASURE ON CHANGE** | `ship` |
+| Yes | No limit was written, or no `matters` column | **UNDECIDED** | `undecided` |
+
+The outcome is the text printed for people. `decision.code` (in `results.json` and in the Python API) is the stable value to test in scripts.
 
 ## The example
 
@@ -191,8 +236,21 @@ The statistics and several tools are generalised from [foyer-measure](https://gi
 - The papers behind it: *Measure Before You Train* ([arXiv:2610.32955](https://arxiv.org/abs/2610.32955)), *Train After You Measure* ([arXiv:2611.21393](https://arxiv.org/abs/2611.21393)), *Legal Is Not Good* ([arXiv:2611.28713](https://arxiv.org/abs/2611.28713)).
 - Want it run on your agent? The audit is free: one agent, one sample, one page of result. [fedeaidev.com](https://www.fedeaidev.com)
 
+## Development
+
+```bash
+pip install -e ".[sklearn]" --group dev   # pytest, pytest-cov, ruff, mypy (pip 25.1 or later for --group)
+python -m pytest --cov
+ruff check . && ruff format --check .
+mypy                                       # strict, on src/mbyt
+```
+
+CI (`.github/workflows/ci.yml`) runs ruff, mypy and the tests on Python 3.10 to 3.13 on Ubuntu and on 3.13 on macOS and Windows, each with and without scikit-learn, and builds and installs both distributions. The coverage badge uses no coverage service: on every push to `main`, CI writes the coverage of the Ubuntu 3.13 job as a small JSON file to the `badges` branch, and shields.io draws the badge from it. Pull requests never write to that branch.
+
+Releases (`.github/workflows/release.yml`) run on a version tag `vX.Y.Z`: they check that the tag, `src/mbyt/__init__.py` and `alias/mbyt/pyproject.toml` carry the same version, build both distributions (`measure-before-you-train` and its alias `mbyt`), publish them to TestPyPI and then to PyPI with Trusted Publishing. No token is stored anywhere. Versions follow [semantic versioning](https://github.com/federicolucca/measure-before-you-train/blob/main/CHANGELOG.md).
+
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](https://github.com/federicolucca/measure-before-you-train/blob/main/LICENSE).
 
 Federico Lucca, independent researcher, Trento.

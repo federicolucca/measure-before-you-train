@@ -1,5 +1,23 @@
 # Changelog
 
+## Versioning
+
+From 0.13.0 the kit follows [semantic versioning](https://semver.org/). The public surface is the command line (commands, flags, printed text and the keys of the JSON files it writes) and the Python names listed in `mbyt.__all__`; everything else inside the package is private. Before 1.0 a minor version (0.x.0) may change the public surface, and when it does the change is listed here under **Breaking**; a patch version (0.x.y) never does. Version 1.0 comes with protocol 1.0. The protocol version (0.9) is separate from the kit version.
+
+## 0.13.0
+
+Protocol version stays 0.9. No number changes: every command prints the same text as in 0.12.0 on the same input.
+
+- **A real package.** `pip install measure-before-you-train` (or `pip install mbyt`, an alias that installs the same package at the same version), then `mbyt <tool>`; `python -m mbyt <tool>` still works. `pip install "measure-before-you-train[sklearn]"` adds scikit-learn for `baseline` and `curve`. The core still has no dependencies.
+- **Python API.** `import mbyt`: `measure()` returns a `Result` (frozen dataclasses) with `.decision`, `.systems`, `.baseline`, `.expectations`, `.to_json()` (identical to `measure -o`), `.to_markdown()` (identical to `--page`) and `.to_dict()`. Also `load_sheet`, `compare`, `judge_check`, `dumb`, `baseline`, `lock`, `SheetError`, `__version__`. Data can be a path, a list of dicts, or a data frame with `.to_dict("records")` (pandas) or `.to_dicts()` (polars); neither is imported. Typed (`py.typed`).
+- **`decision.code`.** `results.json` gains a stable machine value next to the outcome text: `ship`, `fix`, `not_shown`, `worse` or `undecided`. Nothing else in the JSON changes.
+- **`measure --format {text,markdown,json}`.** Prints the table (default), the one-page result or the results JSON to standard output, for CI. With `markdown` or `json` the "written to" notes go to standard error.
+- `load_sheet` and `measure` also read JSON (a list of objects) and JSON Lines sheets.
+- The bundled results and result pages are regenerated with this version: `examples/tickets/results.json` and `result_page.md` still said `STOP`, the wording removed in 0.11.
+- Continuous integration (Python 3.10 to 3.13; Linux, macOS, Windows; with and without scikit-learn), ruff, mypy in strict mode, coverage; a release workflow that publishes to PyPI with Trusted Publishing.
+
+**Breaking:** the code moved to `src/mbyt/`. From a plain clone, `python -m mbyt` no longer runs before installing: run `pip install -e .` once in the clone (or install from PyPI). The example builders (`python examples/<name>/build_example.py`) and the tests still run from a plain clone.
+
 ## 0.12.0
 
 Protocol version stays 0.9. Nothing that existed changes its output.

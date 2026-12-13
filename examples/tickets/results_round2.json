@@ -1,6 +1,6 @@
 {
-  "kit_version": "0.9.0",
-  "measured_at_utc": "2026-12-01T09:04:04Z",
+  "kit_version": "0.13.0",
+  "measured_at_utc": "2026-12-13T09:27:52Z",
   "sample": {
     "cases": 150,
     "groups": 145,
@@ -21,6 +21,7 @@
   },
   "baseline": {
     "always_answers": "how_to",
+    "system": null,
     "accuracy": 0.56,
     "ci95": [
       0.4768,
@@ -173,6 +174,7 @@
   ],
   "decision": {
     "outcome": "SHIP, AND RE-MEASURE ON CHANGE",
-    "reason": "'keyword_v2' beats the dumb competitor and missed 1 of 19 cases that matter; the limit written in advance was 2."
+    "reason": "'keyword_v2' beats the dumb competitor and missed 1 of 19 cases that matter; the limit written in advance was 2.",
+    "code": "ship"
   }
 }

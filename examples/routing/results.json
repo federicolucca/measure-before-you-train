@@ -1,6 +1,6 @@
 {
-  "kit_version": "0.11.0",
-  "measured_at_utc": "2026-12-03T06:26:53Z",
+  "kit_version": "0.13.0",
+  "measured_at_utc": "2026-12-13T09:27:52Z",
   "sample": {
     "cases": 200,
     "groups": 196,
@@ -133,6 +133,7 @@
   ],
   "decision": {
     "outcome": "not shown",
-    "reason": "'agent' is not shown to beat a competitor that reads nothing and always answers 'billing': the 95% interval of the difference (-0.054 to +0.131) includes zero or is below it."
+    "reason": "'agent' is not shown to beat a competitor that reads nothing and always answers 'billing': the 95% interval of the difference (-0.054 to +0.131) includes zero or is below it.",
+    "code": "not_shown"
   }
 }
