@@ -121,6 +121,31 @@ result.to_json()                      # identical to -o results.json
 
 `measure` takes a path (CSV, JSON or JSON Lines), a list of dicts, or a data frame: anything with `.to_dict("records")` (pandas) or `.to_dicts()` (polars). The kit never imports pandas or polars. Also available: `mbyt.load_sheet`, `mbyt.compare(old, new)`, `mbyt.judge_check(data, system=...)`, `mbyt.dumb(data, key=...)`, `mbyt.baseline(data)` (needs scikit-learn), `mbyt.lock(path)` and `mbyt.SheetError`. The names in `mbyt.__all__` are the public API; the modules inside the package are private and may change.
 
+## Use it as a CI gate
+
+The repository is also a GitHub Action. On every pull request it measures your labelled sample, writes the one-page result to the job summary, posts one comment on the pull request (updated in place on every push) and fails the check by the rule you choose.
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write          # for the comment
+
+steps:
+  - uses: actions/checkout@v4
+  - id: gate
+    uses: federicolucca/measure-before-you-train@v0
+    with:
+      labels: evals/labels.csv
+      expectations: evals/expectations.json   # commit its .lock too
+      fail-on: worse,not-shown,costly-miss-limit
+```
+
+`fail-on` is a comma list: `worse` (the default: the whole interval of the difference from the competitor is below zero), `not-shown` (not shown to beat it; includes worse), `costly-miss-limit` (more costly misses than `max_missed_costly`, or than the `costly-miss-limit` input; the check fails when either is unknown) and `undecided` (the decision is UNDECIDED, or there is no expectations file). `none` never fails. Setting `costly-miss-limit` in the workflow is printed on the page and in the comment: it was not written before looking.
+
+Other inputs: `systems` (which `pred.*` columns to report), `system` (the one judged when there are no expectations), `vs` (a system on the sheet as the competitor), `adapter` (`promptfoo`, `inspect`, `deepeval`, `ragas`, `jsonl`: converts the tool's output with `mbyt convert` first), `comment`, `report` (an HTML report uploaded as a workflow artifact, when the installed kit has `mbyt report`), `card` (a PNG card added to the artifact and linked from the comment), `artifact-name`, `output-dir`, `python-version` (3.12), `mbyt-version` (default: the action's own; a release tag installs that version from PyPI, `@v0` or a branch installs the action's own checkout). Outputs: `decision` (`ship`, `fix`, `not_shown`, `worse`, `undecided`, or `none`), `decision-text`, `system`, `accuracy`, `interval` (`low,high`), `diff`, `diff-interval`, `costly-misses`, `cases-that-matter`, `passed`, `result-json`, `result-page`, `report-html`, `artifact-url`.
+
+On pull requests from forks the token cannot write, so the comment is skipped; the summary and the check still work. The comment uses only the workflow's `GITHUB_TOKEN`. A complete workflow on the bundled example, where round 2 passes and round 1 fails with `fail-on: not-shown`: [`examples/ci/mbyt-gate.yml`](examples/ci/mbyt-gate.yml). `@v0` moves with every 0.x release; pin a release tag (`@v0.14.0`) or a commit to stay put.
+
 ## The label sheet
 
 One CSV, one row per case (JSON or JSON Lines with the same columns also work).
