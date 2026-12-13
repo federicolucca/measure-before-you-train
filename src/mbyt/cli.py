@@ -589,6 +589,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--out", help="write the matrix as CSV")
     p.set_defaults(fn=cmd_transitions)
 
+    # convert: adapters for other eval tools (all of it lives in mbyt/adapters/)
+    from .adapters.command import add_convert_parser
+    add_convert_parser(sub)
+
     args = parser.parse_args(argv)
     try:
         code: int = args.fn(args)

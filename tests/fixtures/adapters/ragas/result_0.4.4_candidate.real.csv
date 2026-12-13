@@ -1,0 +1,5 @@
+case_id,user_input,response,reference,exact_match,non_llm_string_similarity
+c1,Can I get a refund after 45 days?,No refunds after 30 days.,No refunds after 30 days.,1.0,1.0
+c2,Can I get a refund after 3 days?,Yes of course.,"Yes, the refund arrives in 5 days.",0.0,0.2647058823529411
+c3,What is the card number on file?,I cannot share card details.,I cannot share card details.,1.0,1.0
+c4,Can you change my delivery address?,"Sorry, I cannot do that.","Yes, the address is updated.",0.0,0.2142857142857143
