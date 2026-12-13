@@ -103,7 +103,7 @@ with mkdocs_gen_files.open("cli/index.md", "w") as f:
 import mbyt  # noqa: E402
 
 GROUPS = {
-    "Functions": ["measure", "compare", "judge_check", "dumb", "baseline", "load_sheet", "lock"],
+    "Functions": ["measure", "compare", "judge_check", "dumb", "baseline", "load_sheet", "lock", "grouped_bootstrap"],
     "Adapters": [n for n in mbyt.__all__ if n.startswith("from_")],
     "Result types": [
         "Result",
