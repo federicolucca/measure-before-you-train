@@ -22,7 +22,7 @@ jobs:
       contents: read
       pull-requests: write # the action posts its comment on pull requests from this repository
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Gate on round 2
         id: gate
@@ -66,7 +66,7 @@ jobs:
   round1-fails:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Gate on round 1 (must fail)
         id: gate
@@ -102,7 +102,7 @@ jobs:
     # The default fail-on (worse) lets round 1 through: its interval includes zero, it is not below it.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Gate on round 1 with the default policy
         id: gate
         uses: ./

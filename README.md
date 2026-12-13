@@ -138,7 +138,7 @@ permissions:
   pull-requests: write          # for the comment
 
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v6
   - id: gate
     uses: federicolucca/measure-before-you-train@v0
     with:
