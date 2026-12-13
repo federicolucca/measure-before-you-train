@@ -1,0 +1,61 @@
+/* mbyt brand: only the colours in brand/BRAND.md.
+   Band blue #2456C8, Ink #12324A, Cream #F6F1E4, Mint #99D5CC, Teal #1E9E8A, Grey #6d6a60, Rule #b9b3a3 */
+
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #2456c8;
+  --md-primary-fg-color--light: #2456c8;
+  --md-primary-fg-color--dark: #12324a;
+  --md-primary-bg-color: #f6f1e4;
+  --md-accent-fg-color: #1e9e8a;
+  --md-default-bg-color: #f6f1e4;
+  --md-default-fg-color: #12324a;
+  --md-default-fg-color--light: #6d6a60;
+  --md-default-fg-color--lighter: #b9b3a3;
+  --md-default-fg-color--lightest: #b9b3a3;
+  --md-typeset-color: #12324a;
+  --md-typeset-a-color: #2456c8;
+  --md-code-bg-color: #ece5d2;
+  --md-code-fg-color: #12324a;
+  --md-footer-bg-color: #12324a;
+  --md-footer-bg-color--dark: #12324a;
+  --md-footer-fg-color: #f6f1e4;
+  --md-footer-fg-color--light: #99d5cc;
+  --md-typeset-table-color: #b9b3a3;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #2456c8;
+  --md-primary-fg-color--light: #2456c8;
+  --md-primary-fg-color--dark: #12324a;
+  --md-primary-bg-color: #f6f1e4;
+  --md-accent-fg-color: #99d5cc;
+  --md-default-bg-color: #12324a;
+  --md-default-fg-color: #f6f1e4;
+  --md-default-fg-color--light: #99d5cc;
+  --md-default-fg-color--lighter: #6d6a60;
+  --md-default-fg-color--lightest: #6d6a60;
+  --md-typeset-color: #f6f1e4;
+  --md-typeset-a-color: #99d5cc;
+  --md-code-bg-color: #0d2638;
+  --md-code-fg-color: #f6f1e4;
+  --md-footer-bg-color: #0d2638;
+  --md-footer-bg-color--dark: #0d2638;
+  --md-typeset-table-color: #6d6a60;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset code {
+  font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.md-header,
+.md-tabs {
+  box-shadow: none;
+}

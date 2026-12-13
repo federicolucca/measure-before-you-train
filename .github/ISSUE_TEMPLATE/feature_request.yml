@@ -1,0 +1,32 @@
+name: Feature request
+description: A command, an adapter, an option, or a gap you hit while running the protocol.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you trying to do
+      description: The step of the protocol or the eval setup where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: A command, flag or output you would like. A sketch is enough.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A command or its output
+        - An adapter (promptfoo, Inspect AI, DeepEval, Ragas, OpenAI evals, JSONL)
+        - The report or the card
+        - The GitHub Action
+        - The MCP server
+        - The protocol or the docs
+        - Something else
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

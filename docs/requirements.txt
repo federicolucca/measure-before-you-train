@@ -1,0 +1,6 @@
+# Pinned tools to build the documentation site (mkdocs build --strict).
+# The kit itself is installed separately (pip install -e .) because the CLI and API pages are generated from it.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+mkdocs-gen-files==0.6.1
+pymdown-extensions==13.1.2
