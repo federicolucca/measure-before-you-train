@@ -8,10 +8,10 @@ Lets an assistant (Claude Desktop, or any MCP client) measure your agent's resul
 pip install "measure-before-you-train[mcp]"
 ```
 
-or run it without installing, with [uv](https://docs.astral.sh/uv/):
+or run it without installing, with [uv](https://docs.astral.sh/uv/) (from 0.15.1 the server also has its own package, `mbyt-mcp`):
 
 ```
-uvx --from 'measure-before-you-train[mcp]' mbyt-mcp
+uvx mbyt-mcp
 ```
 
 Without the extra, `mbyt-mcp` stops with a message that says what to install. The core kit (`mbyt`) keeps no dependencies.
@@ -39,7 +39,7 @@ Without installing, through uvx:
   "mcpServers": {
     "mbyt": {
       "command": "uvx",
-      "args": ["--from", "measure-before-you-train[mcp]", "mbyt-mcp"]
+      "args": ["mbyt-mcp"]
     }
   }
 }
@@ -70,4 +70,4 @@ Every argument that names a file is a local path. The server resolves it and ref
 
 Ask the assistant: "Use mbyt to measure `/path/to/examples/tickets/labels.csv` with expectations `/path/to/examples/tickets/expectations.json`, system keyword."
 
-`server.json` is a draft for the official MCP registry. It is not submitted. Before submitting, check it against the registry's current schema: the package name (`measure-before-you-train`) differs from the console script (`mbyt-mcp`), so the registry's `uvx` hint may need an explicit `--from` argument.
+`server.json` is the entry for the official MCP registry (name `io.github.federicolucca/mbyt-mcp`, package `mbyt-mcp` on PyPI, started with `uvx mbyt-mcp`). The Release workflow publishes it after each release, with GitHub OIDC; its version is set from the tag.

@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mbyt"
-version = "0.15.0"
+version = "0.15.1"
 description = "Alias of measure-before-you-train: installs it at the same version. Use `pip install measure-before-you-train`."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,13 +19,13 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dependencies = ["measure-before-you-train==0.15.0"]
+dependencies = ["measure-before-you-train==0.15.1"]
 
 [project.optional-dependencies]
-sklearn = ["measure-before-you-train[sklearn]==0.15.0"]
-mcp = ["measure-before-you-train[mcp]==0.15.0"]
-report = ["measure-before-you-train[report]==0.15.0"]
-all = ["measure-before-you-train[all]==0.15.0"]
+sklearn = ["measure-before-you-train[sklearn]==0.15.1"]
+mcp = ["measure-before-you-train[mcp]==0.15.1"]
+report = ["measure-before-you-train[report]==0.15.1"]
+all = ["measure-before-you-train[all]==0.15.1"]
 
 [project.urls]
 Homepage = "https://github.com/federicolucca/measure-before-you-train"

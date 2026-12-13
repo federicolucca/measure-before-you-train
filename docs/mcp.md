@@ -8,10 +8,10 @@
 pip install "measure-before-you-train[mcp]"
 ```
 
-or run it without installing, with [uv](https://docs.astral.sh/uv/):
+or run it without installing, with [uv](https://docs.astral.sh/uv/) (from 0.15.1 the server also has its own package, `mbyt-mcp`):
 
 ```bash
-uvx --from 'measure-before-you-train[mcp]' mbyt-mcp
+uvx mbyt-mcp
 ```
 
 Without the extra, `mbyt-mcp` stops with a message that says what to install. The core kit keeps no dependencies: the `mcp` package is imported only when the server starts, and works with `mcp` 1.x (FastMCP) and 2.x (MCPServer).
@@ -39,7 +39,7 @@ Without installing, through uvx:
   "mcpServers": {
     "mbyt": {
       "command": "uvx",
-      "args": ["--from", "measure-before-you-train[mcp]", "mbyt-mcp"]
+      "args": ["mbyt-mcp"]
     }
   }
 }

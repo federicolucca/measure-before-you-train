@@ -1,22 +1,24 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.federicolucca/measure-before-you-train",
+  "name": "io.github.federicolucca/mbyt-mcp",
   "title": "Measure Before You Train",
-  "description": "Does your AI agent beat a competitor that never reads the input? Do-nothing baselines, intervals and a ship / fix / not-shown decision, from local files, offline.",
+  "description": "Does your AI agent beat a do-nothing baseline? Intervals and a ship/fix/not-shown decision, offline.",
   "repository": {
     "url": "https://github.com/federicolucca/measure-before-you-train",
     "source": "github"
   },
-  "version": "0.14.0",
+  "version": "0.15.1",
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "measure-before-you-train",
-      "version": "0.14.0",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "mbyt-mcp",
+      "version": "0.15.1",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
       }
     }
-  ]
+  ],
+  "websiteUrl": "https://federicolucca.github.io/measure-before-you-train/mcp/"
 }
