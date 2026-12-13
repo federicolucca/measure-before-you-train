@@ -230,7 +230,8 @@ def table(result: Mapping[str, Any], systems: Sequence[str]) -> str:
 def verdict_line(state: Mapping[str, Any]) -> str:
     out = state["outputs"]
     gate = "FAILED" if state["reasons"] else "passed"
-    icon = "❌" if state["reasons"] else "✅"
+    # Text glyphs, not colour emoji: they take the reader's text colour (brand kit: no other palettes)
+    icon = "✗" if state["reasons"] else "✓"
     return f"{icon} **MBYT eval gate {gate}** · `{out['system']}` · decision **{out['decision-text']}** (`{out['decision']}`)"
 
 

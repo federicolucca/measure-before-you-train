@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from mbyt import report  # noqa: E402
+from mbyt._brand import PALETTE  # noqa: E402
 from mbyt.cli import main  # noqa: E402
 
 FIX = ROOT / "tests" / "report" / "fixtures"
@@ -192,7 +193,7 @@ class Content(unittest.TestCase):
         for outcome, label in cases.items():
             base["decision"] = {"outcome": outcome, "reason": "because"}
             page = report.Report(base, "r.json").html()
-            self.assertIn(f"</span> {label}</p>", page, outcome)
+            self.assertIn(f"</span> {label}</span></p>", page, outcome)
 
     def test_decision_code_wins(self):
         self.assertEqual(report.decision_code({"code": "fix", "outcome": "anything"}), "fix")
@@ -208,7 +209,7 @@ class Content(unittest.TestCase):
     def test_confusion_counts_match_per_class(self):
         rep = build("tickets_round2")
         page = rep.html()
-        self.assertIn('<td class="diag" style="background:rgba(36,86,200,0.330)">73</td>', page)
+        self.assertIn('<td class="diag" style="background:rgba(153,213,204,0.869)">73</td>', page)
         self.assertIn("73 of 84", page)
 
     def test_limit_line_and_over_limit_label(self):
@@ -229,6 +230,43 @@ class Content(unittest.TestCase):
         kit = json.loads((FIX / "tickets_results.json").read_text(encoding="utf-8"))["kit_version"]
         self.assertIn(f"kit {kit}", page)
         self.assertNotIn(str(ROOT), page)
+
+    def test_only_brand_colours(self):
+        allowed = {c.lower() for c in PALETTE}
+        results = json.loads((FIX / "tickets_results_round2.json").read_text(encoding="utf-8"))
+        judge = json.loads((FIX / "judge.json").read_text(encoding="utf-8"))
+        docs = {case: build(case).html() for case in CASES}
+        docs["card"] = report.card_svg(results, "t", judge)
+        for name, doc in docs.items():
+            with self.subTest(doc=name):
+                hexes = {h.lower() for h in re.findall(r"#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b", doc)}
+                self.assertLessEqual(hexes, allowed)
+                rgba = set(re.findall(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", doc))
+                self.assertLessEqual(rgba, {("153", "213", "204")})  # mint, faded
+                self.assertNotRegex(doc, r"(?i)gradient|drop-shadow|box-shadow|text-shadow")
+
+    def test_official_mark_inlined(self):
+        page = build("tickets_round1").html()
+        self.assertIn('aria-label="mbyt: Measure Before You Train"', page)
+        body = report.MARK_LIGHT_SVG.split(">", 1)[1].rsplit("</svg>", 1)[0]  # the kit's mark, unchanged
+        self.assertIn(body, page)
+
+    def test_brand_copy_matches_the_kit(self):
+        # The wheel cannot read brand/ at run time, so _brand.py carries a copy; it must stay identical.
+        kit = ROOT / "brand"
+        if not (kit / "mbyt-mark-light.svg").exists():
+            self.skipTest("brand/ not in this checkout")
+        from mbyt import _brand
+
+        self.assertEqual(
+            _brand.MARK_LIGHT_SVG.strip(), (kit / "mbyt-mark-light.svg").read_text(encoding="utf-8").strip()
+        )
+        template = (kit / "result-card-template.svg").read_text(encoding="utf-8")
+        for part in (_brand.CARD_WORDMARK, _brand.CARD_LABEL, _brand.mark(64, 56, 64, _brand.INK)):
+            self.assertIn(part, template)
+        brand_md = (kit / "BRAND.md").read_text(encoding="utf-8")
+        for colour in PALETTE:
+            self.assertIn(colour.lower(), brand_md.lower())
 
     def test_unknown_file(self):
         with self.assertRaises(report.ReportError):
@@ -262,6 +300,34 @@ class Outputs(unittest.TestCase):
         self.assertIn("SHIP", svg)
         self.assertIn("92.7%", svg)
         self.assertIn("1 of 19", svg)
+        self.assertNotIn("judge agreement", svg)
+
+    def test_card_layout_follows_the_template(self):
+        results = json.loads((FIX / "tickets_results_round2.json").read_text(encoding="utf-8"))
+        svg = report.card_svg(results, "Round 2")
+        acc = results["systems"][results["judged_system"]]["accuracy"]
+        base = results["baseline"]["accuracy"]
+        self.assertIn(f'width="{round(700 * acc, 1):g}" height="44" rx="3" fill="#2456C8"', svg)
+        self.assertIn(f'width="{round(700 * base, 1):g}" height="44" rx="3" fill="#99D5CC"', svg)
+        x = f"{round(64 + 700 * base, 1):g}"
+        self.assertIn(f'<line x1="{x}" y1="300" x2="{x}" y2="504" stroke="#12324A" stroke-width="3" ', svg)
+        self.assertIn('stroke-dasharray="10 7"', svg)
+        self.assertRegex(svg, r'<rect x="64" y="206" width="\d+" height="64" rx="32" fill="#12324A"/>')
+        self.assertIn(results["measured_at_utc"][:10], svg)
+
+    def test_card_judge_agreement_only_with_judge_data(self):
+        results = json.loads((FIX / "tickets_results_round2.json").read_text(encoding="utf-8"))
+        judge = json.loads((FIX / "judge.json").read_text(encoding="utf-8"))
+        self.assertNotIn("judge agreement", report.card_svg(results, "t"))
+        svg = report.card_svg(results, "t", judge)
+        t = judge["test"]
+        self.assertIn(f"judge agreement: TPR {100 * t['tpr']:.1f}%, TNR {100 * t['tnr']:.1f}%", svg)
+        card = self.tmp / "c.svg"
+        self.run_cli(
+            "report", str(FIX / "tickets_results_round2.json"), "-o", str(self.tmp / "r.html"),
+            "--with", str(FIX / "judge.json"), "--card", str(card),
+        )  # fmt: skip
+        self.assertIn("judge agreement", card.read_text(encoding="utf-8"))
 
     def test_pdf_without_weasyprint(self):
         with mock.patch.dict(sys.modules, {"weasyprint": None}), self.assertRaises(report.ReportError) as ctx:
@@ -296,7 +362,8 @@ class Outputs(unittest.TestCase):
         self.assertEqual(used, "pillow")
         from PIL import Image
 
-        self.assertEqual(Image.open(self.tmp / "c.png").size, (1200, 630))
+        with Image.open(self.tmp / "c.png") as img:
+            self.assertEqual(img.size, (1200, 630))
 
     def test_tool_json_outputs(self):
         sheet = str(EX / "tickets" / "labels_tools.csv")

@@ -8,66 +8,73 @@
 /* Contrast ratios (WCAG 2.1): see the module docstring of mbyt/report.py. All text pairs pass AA. */
 @page { size: A4; margin: 14mm 12mm; }
 * { box-sizing: border-box; }
-html { background: #F4FAF7; }
-body { margin: 0; color: #1F2933; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; }
-.page { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; background: #FFFFFF; }
-.top { display: flex; gap: 16px; align-items: flex-start; border-bottom: 1px solid #D9DEE3; padding-bottom: 14px; }
-.mark { flex: none; margin-top: 6px; }
-.brand { margin: 0; color: #52606D; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
-h1 { margin: 2px 0 6px; font-size: 24px; line-height: 1.25; }
-h2 { font-size: 18px; margin: 0 0 8px; }
+html { background: #F6F1E4; }
+body { margin: 0; color: #12324A; background: #F6F1E4; font: 17px/1.5 "Crimson Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "DejaVu Serif", serif; }
+.page { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; border-top: 14px solid #2456C8; }
+.top { display: flex; gap: 16px; align-items: flex-start; border-bottom: 1.5px solid #b9b3a3; padding-bottom: 14px; }
+.mark { flex: none; margin: 2px 0 0 -6px; }
+.brand { margin: 0; color: #6d6a60; font: 700 12px/1.6 "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.brand .word { color: #12324A; font-size: 18px; letter-spacing: 0; text-transform: none; margin-right: 6px; }
+h1, h2, h3 { font-family: "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; font-weight: 700; color: #12324A; }
+h1 { margin: 2px 0 6px; font-size: 26px; line-height: 1.2; }
+h2 { font-size: 19px; margin: 0 0 8px; }
 h3 { font-size: 15px; margin: 16px 0 6px; }
-.sub { margin: 2px 0; color: #52606D; font-size: 14px; }
-section { margin: 22px 0 0; }
+.sub { margin: 2px 0; color: #6d6a60; font-size: 15px; }
+section { margin: 24px 0 0; }
 h2, h3 { break-after: avoid; page-break-after: avoid; }
 .banner, .chart, table, .cm, .pair, .warn, .absent { break-inside: avoid; page-break-inside: avoid; }
 .banner { padding: 14px 18px; border-radius: 6px; }
-.banner .kicker { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
-.banner .verdict { margin: 2px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: .02em; }
-.banner .sym { display: inline-block; min-width: 1.1em; text-align: center; }
-.banner .reason { margin: 0; font-size: 16px; color: #1F2933; }
-.banner .as { margin: 6px 0 0; font-size: 13px; color: #1F2933; }
-.nodecision { color: #3F3F46; background: #F1F1F3; border: 1px solid #3F3F46; }
+.banner .kicker { margin: 0; color: #6d6a60; font: 700 12px/1.6 "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.banner .verdict { margin: 6px 0 10px; }
+.pill { display: inline-block; background: #12324A; color: #F6F1E4; border-radius: 999px; padding: 6px 22px;
+  font: 700 22px/1.4 "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; letter-spacing: .06em; }
+.pill .sym { display: inline-block; min-width: 1em; text-align: center; }
+.banner .reason { margin: 0; font-size: 17px; }
+.banner .as { margin: 6px 0 0; font-size: 14px; color: #6d6a60; }
 .chart { display: block; width: 100%; height: auto; margin: 6px 0; }
 .chart.square { max-width: 420px; }
-.chart text { font-family: inherit; fill: #1F2933; }
-.chart .tick { font-size: 12px; fill: #52606D; }
+.chart text { font-family: "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; fill: #12324A; }
+.chart .tick { font-size: 12px; fill: #6d6a60; }
 .chart .lbl, .chart .val { font-size: 13px; }
-.chart .axis { font-size: 12px; fill: #52606D; }
-.note, .src, .legend { color: #52606D; font-size: 13px; margin: 4px 0; }
+.chart .axis { font-size: 12px; fill: #6d6a60; }
+.note, .src, .legend { color: #6d6a60; font-size: 14px; margin: 4px 0; }
+.legend { font-family: "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; font-size: 13px; }
 .legend svg { vertical-align: -2px; }
-.absent { border-left: 4px solid #52606D; padding: 6px 10px; background: #F1F1F3; margin: 6px 0; }
-.warn { border-left: 4px solid #A1262B; padding: 6px 10px; background: #FAE8E8; color: #A1262B; margin: 6px 0; }
+.absent { border-left: 4px solid #b9b3a3; padding: 6px 10px; margin: 6px 0; }
+.warn { border-left: 6px double #12324A; padding: 6px 10px; margin: 6px 0; font-weight: 600; }
+.warn::before { content: "Warning: "; font-family: "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
 .facts { margin: 6px 0; padding-left: 20px; }
-table { border-collapse: collapse; font-size: 13px; margin: 8px 0; }
-.grid th, .grid td { border-bottom: 1px solid #D9DEE3; padding: 5px 8px; text-align: left; vertical-align: top; }
-.grid td.why { color: #52606D; }
+table { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th { font-family: "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; }
+.grid th, .grid td { border-bottom: 1px solid #b9b3a3; padding: 5px 8px; text-align: left; vertical-align: top; }
+.grid td.why { color: #6d6a60; }
 .v-confirmed { font-weight: 700; }
 .v-refuted { font-weight: 700; text-decoration: underline; }
 .cm { display: inline-block; vertical-align: top; margin: 0 22px 8px 0; }
-.confusion th, .confusion td { border: 1px solid #D9DEE3; padding: 4px 7px; text-align: center; min-width: 34px; }
+.confusion th, .confusion td { border: 1px solid #b9b3a3; padding: 4px 7px; text-align: center; min-width: 34px; }
+.confusion td { font-family: "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; }
 .confusion thead th { font-weight: 600; font-size: 12px; }
 .confusion tbody th { text-align: right; font-weight: 600; }
-.confusion td.diag { font-weight: 800; outline: 2px solid #1F2933; outline-offset: -2px; }
-.confusion td.right { background: #FFFFFF; color: #52606D; white-space: nowrap; }
-.tag { font-size: 11px; font-weight: 700; border: 1px solid #2456C8; color: #2456C8; border-radius: 3px; padding: 0 4px; }
+.confusion td.diag { font-weight: 800; outline: 2px solid #12324A; outline-offset: -2px; }
+.confusion td.right { background: #F6F1E4; color: #6d6a60; white-space: nowrap; }
+.tag { font: 700 11px/1.4 "Gillius ADF No2", "Gill Sans", "Gill Sans MT", "Trebuchet MS", "DejaVu Sans", sans-serif; border: 1px solid #2456C8; color: #2456C8; border-radius: 3px; padding: 0 4px; }
 .pair { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
 .pair .chart { flex: 1 1 360px; }
-code { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: .92em; }
+a { color: #2456C8; }
+code { font-family: "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
 .hash { word-break: break-all; }
-footer { margin-top: 30px; border-top: 1px solid #D9DEE3; padding-top: 10px; color: #52606D; font-size: 12px; }
+footer { margin-top: 30px; border-top: 1.5px solid #b9b3a3; padding-top: 10px; color: #6d6a60; font-size: 13px; }
 @media print {
-  html, .page { background: #FFFFFF; }
-  .page { max-width: none; padding: 0; }
+  .page { max-width: none; padding: 0 0 0; border-top-width: 8px; }
   body { font-size: 11pt; }
 }
 </style>
 </head>
 <body>
 <main class="page">
-<header class="top"><svg class="mark" viewBox="0 0 64.5 49" width="52" height="40" role="img" aria-label="Measure Before You Train"><rect x="0" y="0" width="31.7" height="19" rx="4.8" fill="#2456C8"/><rect x="0" y="30" width="64.5" height="19" rx="4.8" fill="#99D5CC"/></svg><div><p class="brand">Measure Before You Train · report</p><h1>Agent evaluation</h1><p class="sub">From the output of the kit's <strong>judge</strong> tool.</p></div></header>
-<section class="banner nodecision"><p class="verdict"><span class="sym" aria-hidden="true">–</span> NO DECISION</p><p class="reason">This file is not a measurement against expectations, so there is no decision to show.</p></section>
-<section><h2>Judge correction</h2><p>Judge <strong>judge</strong>, failure = <code>fail</code>. Split: 50% of the groups at random (seed 0). On the test part it catches 30 of 39 failures (TPR) and raises 6 false alarms on 63 good cases (TNR 90.5%). Only the test line counts: the dev cases have shaped the judge.</p><p>On 1000 cases without human labels the judge reports 155 failures: 15.5% [13.4, 17.9]. Corrected with the test TPR and TNR: <strong>8.9%</strong> [0.0, 19.2].</p><svg viewBox="0 0 800 246" class="chart" role="img" aria-labelledby="dot1"><title id="dot1">Judge judge against human labels</title><line x1="240.0" y1="8" x2="240.0" y2="220" stroke="#D9DEE3"/><text x="240.0" y="236" class="tick" text-anchor="middle">0%</text><line x1="320.0" y1="8" x2="320.0" y2="220" stroke="#D9DEE3"/><text x="320.0" y="236" class="tick" text-anchor="middle">25%</text><line x1="400.0" y1="8" x2="400.0" y2="220" stroke="#D9DEE3"/><text x="400.0" y="236" class="tick" text-anchor="middle">50%</text><line x1="480.0" y1="8" x2="480.0" y2="220" stroke="#D9DEE3"/><text x="480.0" y="236" class="tick" text-anchor="middle">75%</text><line x1="560.0" y1="8" x2="560.0" y2="220" stroke="#D9DEE3"/><text x="560.0" y="236" class="tick" text-anchor="middle">100%</text><text x="230" y="33.0" text-anchor="end" class="lbl">TPR, dev</text><line x1="433.5" y1="29.0" x2="527.3" y2="29.0" stroke="#4B5563" stroke-width="3"/><line x1="433.5" y1="23.0" x2="433.5" y2="35.0" stroke="#4B5563" stroke-width="2"/><line x1="527.3" y1="23.0" x2="527.3" y2="35.0" stroke="#4B5563" stroke-width="2"/><path d="M491.4 22.0 L498.4 29.0 L491.4 36.0 L484.4 29.0 Z" fill="#4B5563" stroke="#FFFFFF" stroke-width="1.5"/><text x="572" y="33.0" class="val">78.6% [60.5, 89.8]</text><text x="230" y="67.0" text-anchor="end" class="lbl">TNR, dev</text><line x1="504.1" y1="63.0" x2="547.2" y2="63.0" stroke="#4B5563" stroke-width="3"/><line x1="504.1" y1="57.0" x2="504.1" y2="69.0" stroke="#4B5563" stroke-width="2"/><line x1="547.2" y1="57.0" x2="547.2" y2="69.0" stroke="#4B5563" stroke-width="2"/><path d="M532.6 56.0 L539.6 63.0 L532.6 70.0 L525.6 63.0 Z" fill="#4B5563" stroke="#FFFFFF" stroke-width="1.5"/><text x="572" y="67.0" class="val">91.4% [82.5, 96.0]</text><text x="230" y="101.0" text-anchor="end" class="lbl" font-weight="700">TPR, test</text><line x1="437.3" y1="97.0" x2="519.5" y2="97.0" stroke="#2456C8" stroke-width="3"/><line x1="437.3" y1="91.0" x2="437.3" y2="103.0" stroke="#2456C8" stroke-width="2"/><line x1="519.5" y1="91.0" x2="519.5" y2="103.0" stroke="#2456C8" stroke-width="2"/><circle cx="486.1" cy="97.0" r="7" fill="#2456C8" stroke="#FFFFFF" stroke-width="1.5"/><text x="572" y="101.0" class="val" font-weight="700">76.9% [61.7, 87.4]</text><text x="230" y="135.0" text-anchor="end" class="lbl" font-weight="700">TNR, test</text><line x1="498.4" y1="131.0" x2="545.8" y2="131.0" stroke="#2456C8" stroke-width="3"/><line x1="498.4" y1="125.0" x2="498.4" y2="137.0" stroke="#2456C8" stroke-width="2"/><line x1="545.8" y1="125.0" x2="545.8" y2="137.0" stroke="#2456C8" stroke-width="2"/><circle cx="529.5" cy="131.0" r="7" fill="#2456C8" stroke="#FFFFFF" stroke-width="1.5"/><text x="572" y="135.0" class="val" font-weight="700">90.5% [80.7, 95.6]</text><text x="230" y="169.0" text-anchor="end" class="lbl">failure rate the judge reports</text><line x1="282.8" y1="165.0" x2="297.2" y2="165.0" stroke="#1F2933" stroke-width="3"/><line x1="282.8" y1="159.0" x2="282.8" y2="171.0" stroke="#1F2933" stroke-width="2"/><line x1="297.2" y1="159.0" x2="297.2" y2="171.0" stroke="#1F2933" stroke-width="2"/><rect x="283.6" y="159.0" width="12" height="12" fill="#FFFFFF" stroke="#1F2933" stroke-width="2.5"/><text x="572" y="169.0" class="val">15.5% [13.4, 17.9]</text><text x="230" y="203.0" text-anchor="end" class="lbl" font-weight="700">corrected failure rate</text><line x1="240.0" y1="199.0" x2="301.4" y2="199.0" stroke="#2456C8" stroke-width="3"/><line x1="240.0" y1="193.0" x2="240.0" y2="205.0" stroke="#2456C8" stroke-width="2"/><line x1="301.4" y1="193.0" x2="301.4" y2="205.0" stroke="#2456C8" stroke-width="2"/><circle cx="268.4" cy="199.0" r="7" fill="#2456C8" stroke="#FFFFFF" stroke-width="1.5"/><text x="572" y="203.0" class="val" font-weight="700">8.9% [0.0, 19.2]</text></svg><p class="src">From <code>judge.json</code>.</p></section>
+<header class="top"><svg class="mark" xmlns="http://www.w3.org/2000/svg" width="56" height="56" role="img" aria-label="mbyt: Measure Before You Train" viewBox="0 0 160 160"><rect x="46.00" y="24.00" width="30.00" height="112.00" rx="2.00" fill="#2456C8"/><rect x="84.00" y="96.00" width="30.00" height="40.00" rx="2.00" fill="#99D5CC"/><line x1="20.00" y1="70.00" x2="140.00" y2="70.00" stroke="#12324A" stroke-width="6.00" stroke-dasharray="16.00 10.00"/></svg><div><p class="brand"><span class="word">mbyt</span> Measure Before You Train · report</p><h1>Agent evaluation</h1><p class="sub">From the output of the kit's <strong>judge</strong> tool.</p></div></header>
+<section class="banner" style="border:1px solid #12324A" aria-label="Decision: NO DECISION"><p class="kicker">Decision</p><p class="verdict"><span class="pill"><span class="sym" aria-hidden="true">–</span> NO DECISION</span></p><p class="reason">This file is not a measurement against expectations, so there is no decision to show.</p></section>
+<section><h2>Judge correction</h2><p>Judge <strong>judge</strong>, failure = <code>fail</code>. Split: 50% of the groups at random (seed 0). On the test part it catches 30 of 39 failures (TPR) and raises 6 false alarms on 63 good cases (TNR 90.5%). Only the test line counts: the dev cases have shaped the judge.</p><p>On 1000 cases without human labels the judge reports 155 failures: 15.5% [13.4, 17.9]. Corrected with the test TPR and TNR: <strong>8.9%</strong> [0.0, 19.2].</p><svg viewBox="0 0 800 246" class="chart" role="img" aria-labelledby="dot1"><title id="dot1">Judge judge against human labels</title><line x1="240.0" y1="8" x2="240.0" y2="220" stroke="#b9b3a3"/><text x="240.0" y="236" class="tick" text-anchor="middle">0%</text><line x1="320.0" y1="8" x2="320.0" y2="220" stroke="#b9b3a3"/><text x="320.0" y="236" class="tick" text-anchor="middle">25%</text><line x1="400.0" y1="8" x2="400.0" y2="220" stroke="#b9b3a3"/><text x="400.0" y="236" class="tick" text-anchor="middle">50%</text><line x1="480.0" y1="8" x2="480.0" y2="220" stroke="#b9b3a3"/><text x="480.0" y="236" class="tick" text-anchor="middle">75%</text><line x1="560.0" y1="8" x2="560.0" y2="220" stroke="#b9b3a3"/><text x="560.0" y="236" class="tick" text-anchor="middle">100%</text><text x="230" y="33.0" text-anchor="end" class="lbl">TPR, dev</text><line x1="433.5" y1="29.0" x2="527.3" y2="29.0" stroke="#1E9E8A" stroke-width="3"/><line x1="433.5" y1="23.0" x2="433.5" y2="35.0" stroke="#1E9E8A" stroke-width="2"/><line x1="527.3" y1="23.0" x2="527.3" y2="35.0" stroke="#1E9E8A" stroke-width="2"/><path d="M491.4 22.0 L498.4 29.0 L491.4 36.0 L484.4 29.0 Z" fill="#1E9E8A" stroke="#12324A" stroke-width="1.5"/><text x="572" y="33.0" class="val">78.6% [60.5, 89.8]</text><text x="230" y="67.0" text-anchor="end" class="lbl">TNR, dev</text><line x1="504.1" y1="63.0" x2="547.2" y2="63.0" stroke="#1E9E8A" stroke-width="3"/><line x1="504.1" y1="57.0" x2="504.1" y2="69.0" stroke="#1E9E8A" stroke-width="2"/><line x1="547.2" y1="57.0" x2="547.2" y2="69.0" stroke="#1E9E8A" stroke-width="2"/><path d="M532.6 56.0 L539.6 63.0 L532.6 70.0 L525.6 63.0 Z" fill="#1E9E8A" stroke="#12324A" stroke-width="1.5"/><text x="572" y="67.0" class="val">91.4% [82.5, 96.0]</text><text x="230" y="101.0" text-anchor="end" class="lbl" font-weight="700">TPR, test</text><line x1="437.3" y1="97.0" x2="519.5" y2="97.0" stroke="#2456C8" stroke-width="3"/><line x1="437.3" y1="91.0" x2="437.3" y2="103.0" stroke="#2456C8" stroke-width="2"/><line x1="519.5" y1="91.0" x2="519.5" y2="103.0" stroke="#2456C8" stroke-width="2"/><circle cx="486.1" cy="97.0" r="7" fill="#2456C8" stroke="#12324A" stroke-width="1"/><text x="572" y="101.0" class="val" font-weight="700">76.9% [61.7, 87.4]</text><text x="230" y="135.0" text-anchor="end" class="lbl" font-weight="700">TNR, test</text><line x1="498.4" y1="131.0" x2="545.8" y2="131.0" stroke="#2456C8" stroke-width="3"/><line x1="498.4" y1="125.0" x2="498.4" y2="137.0" stroke="#2456C8" stroke-width="2"/><line x1="545.8" y1="125.0" x2="545.8" y2="137.0" stroke="#2456C8" stroke-width="2"/><circle cx="529.5" cy="131.0" r="7" fill="#2456C8" stroke="#12324A" stroke-width="1"/><text x="572" y="135.0" class="val" font-weight="700">90.5% [80.7, 95.6]</text><text x="230" y="169.0" text-anchor="end" class="lbl">failure rate the judge reports</text><line x1="282.8" y1="165.0" x2="297.2" y2="165.0" stroke="#12324A" stroke-width="3"/><line x1="282.8" y1="159.0" x2="282.8" y2="171.0" stroke="#12324A" stroke-width="2"/><line x1="297.2" y1="159.0" x2="297.2" y2="171.0" stroke="#12324A" stroke-width="2"/><rect x="283.6" y="159.0" width="12" height="12" fill="#F6F1E4" stroke="#12324A" stroke-width="2.5"/><text x="572" y="169.0" class="val">15.5% [13.4, 17.9]</text><text x="230" y="203.0" text-anchor="end" class="lbl" font-weight="700">corrected failure rate</text><line x1="240.0" y1="199.0" x2="301.4" y2="199.0" stroke="#2456C8" stroke-width="3"/><line x1="240.0" y1="193.0" x2="240.0" y2="205.0" stroke="#2456C8" stroke-width="2"/><line x1="301.4" y1="193.0" x2="301.4" y2="205.0" stroke="#2456C8" stroke-width="2"/><circle cx="268.4" cy="199.0" r="7" fill="#2456C8" stroke="#12324A" stroke-width="1"/><text x="572" y="203.0" class="val" font-weight="700">8.9% [0.0, 19.2]</text></svg><p class="src">From <code>judge.json</code>.</p></section>
 <footer><p>inputs: <code>judge.json</code></p><p>Made with <code>mbyt report</code>. Every number on this page is read from these files; the report computes only the axis ticks and, from the sheet, the confusion counts. No script, no font and no request leave this file.</p></footer>
 </main>
 </body>

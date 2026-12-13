@@ -8,8 +8,10 @@ The rest is `mbyt report`: one self-contained page from results.json, for people
                 [--card card.png] [--sheet labels.csv] [--with tool.json ...]
                 [--expect expectations.json] [--title "Agent and task"]
 
-The HTML needs nothing beyond the standard library: inline CSS and inline SVG, no script, no font,
-no image and no request to any server, so it opens offline and can be mailed as one file.
+The HTML needs nothing beyond the standard library: inline CSS and inline SVG, no script, no embedded
+font, no image and no request to any server, so it opens offline and can be mailed as one file. Type uses
+system font stacks: serif body, sans headings and labels, DejaVu Sans Mono for code (the brand's
+Crimson Text and Gillius ADF No2 are named first and used only where installed).
 The PDF needs WeasyPrint and the PNG card needs CairoSVG (Pillow is a plainer fallback):
 both come with the optional extra, pip install "measure-before-you-train[report]".
 A card ending in .svg needs nothing.
@@ -18,21 +20,22 @@ Every number on the page is read from the input files. The only numbers the repo
 the axis ticks, the confusion counts (from --sheet) and counts of classes; they are recorded in
 Report.derived, and the tests check that nothing else appears.
 
-Palette (WCAG 2.1 contrast ratios, computed with the relative-luminance formula):
-    text      #1F2933 on #FFFFFF 14.76:1, on page #F4FAF7 13.96:1          (AA, AAA)
-    muted     #52606D on #FFFFFF  6.46:1, on page #F4FAF7  6.11:1          (AA)
-    accent    #2456C8 on #FFFFFF  6.48:1, on page #F4FAF7  6.13:1          (AA; also used for marks)
-    other     #4B5563 on #FFFFFF  7.56:1                                    (marks of the other systems)
-    teal      #99D5CC on #FFFFFF  1.65:1: decoration only (interval bands, bar tracks), never text,
-              always with a dark outline or a label; #1F2933 on #99D5CC 8.95:1
-    SHIP      #1D6B3A on #E7F3EB  5.73:1   solid border, check mark
-    FIX       #7A4A00 on #FDF1D8  6.68:1   dashed border, exclamation mark
-    NOT SHOWN #3E4C5E on #ECEFF4  7.59:1   dotted border, question mark
-    WORSE     #A1262B on #FAE8E8  6.29:1   double border, cross
-    UNDECIDED #3F3F46 on #F1F1F3  9.26:1   thin border, dash
-Nothing is told by colour alone: decisions carry a word, a symbol and a border style; the systems
-carry a marker shape (hollow square, diamond, filled circle) and a text label; over-limit bars are
-hatched and labelled. The two-bar mark is drawn from the newsletter's avatar (colours sampled).
+Palette: the brand kit's seven colours and no other (mbyt/_brand.py). WCAG 2.1 contrast ratios,
+computed with the relative-luminance formula:
+    Ink   #12324A on Cream #F6F1E4  11.78:1   body text, headings, values              AA, AAA
+    Grey  #6d6a60 on Cream           4.80:1   captions, small labels, axis ticks       AA
+    Blue  #2456C8 on Cream           5.75:1   the judged system, tags, links           AA
+    Cream on Ink                    11.78:1   the decision pill (page and card)        AA, AAA
+    Ink   on Mint #99D5CC            8.06:1   numbers in shaded confusion cells        AA, AAA
+    Teal  #1E9E8A on Cream           2.95:1   marks of the other systems only, always with an Ink
+                                              outline and a text label; never text
+    Mint  on Cream                   1.46:1   bands, bar tracks and cell shading only, never text
+    Rule  #b9b3a3 on Cream           1.85:1   thin dividers and grid lines only
+Readable in grayscale (relative luminance: Ink 2.9%, Blue 11.2%, Grey 14.4%, Teal 26.6%, Rule 45.2%,
+Mint 58.7%, Cream 88.1%), and nothing is told by colour alone: the decision is a word and a symbol in
+an Ink pill, with a border style of its own (solid, dashed, dotted, double, thin); the systems carry a
+marker shape (hollow square, diamond, filled circle) and a text label; over-limit bars are hatched and
+labelled. The mark is the brand kit's mbyt-mark-light.svg, inlined.
 """
 
 from __future__ import annotations
@@ -46,6 +49,22 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from ._brand import (
+    BLUE,
+    CARD_LABEL,
+    CARD_WORDMARK,
+    CREAM,
+    GREY,
+    INK,
+    MARK_LIGHT_SVG,
+    MINT,
+    MONO,
+    RULE,
+    SANS,
+    SERIF,
+    TEAL,
+)
+from ._brand import mark as brand_mark
 from .core import SheetError, _flag, fingerprint, load_sheet
 
 Json = dict[str, Any]
@@ -136,24 +155,17 @@ def result_page(result: dict[str, Any], system: str | None = None) -> str:
 
 # ------------------------------------------------------------- mbyt report: constants
 
-PAGE_BG, TEXT, MUTED, ACCENT, OTHER, TEAL, GRID = (
-    "#F4FAF7",
-    "#1F2933",
-    "#52606D",
-    "#2456C8",
-    "#4B5563",
-    "#99D5CC",
-    "#D9DEE3",
-)
+PAGE_BG, PAPER, TEXT, MUTED, ACCENT, OTHER, GRID = CREAM, CREAM, INK, GREY, BLUE, TEAL, RULE
+MINT_RGB = "153,213,204"  # Mint, for cell shading at an opacity
 
 DECISIONS: dict[str, dict[str, str]] = {
-    "ship": {"label": "SHIP", "symbol": "✓", "fg": "#1D6B3A", "bg": "#E7F3EB", "border": "3px solid"},
-    "fix": {"label": "FIX AND RE-MEASURE", "symbol": "!", "fg": "#7A4A00", "bg": "#FDF1D8", "border": "3px dashed"},
-    "not_shown": {"label": "NOT SHOWN", "symbol": "?", "fg": "#3E4C5E", "bg": "#ECEFF4", "border": "3px dotted"},
-    "worse": {"label": "WORSE", "symbol": "✗", "fg": "#A1262B", "bg": "#FAE8E8", "border": "5px double"},
-    "undecided": {"label": "UNDECIDED", "symbol": "–", "fg": "#3F3F46", "bg": "#F1F1F3", "border": "1px solid"},
+    "ship": {"label": "SHIP", "symbol": "✓", "border": "3px solid"},
+    "fix": {"label": "FIX AND RE-MEASURE", "symbol": "!", "border": "3px dashed"},
+    "not_shown": {"label": "NOT SHOWN", "symbol": "?", "border": "3px dotted"},
+    "worse": {"label": "WORSE", "symbol": "✗", "border": "5px double"},
+    "undecided": {"label": "UNDECIDED", "symbol": "–", "border": "1px solid"},
 }
-NO_DECISION = {"label": "NO DECISION", "symbol": "–", "fg": "#3F3F46", "bg": "#F1F1F3", "border": "1px solid"}
+NO_DECISION = {"label": "NO DECISION", "symbol": "–", "border": "1px solid"}
 
 # Numbers written in the page's own wording, not read from any file.
 FIXED_NUMBERS = {
@@ -393,7 +405,8 @@ class Report:
         else:
             lines.append(f"From the output of the kit's <strong>{_e(self.kind.replace('_', ' '))}</strong> tool.")
         return (
-            f'<header class="top">{MARK_SVG}<div><p class="brand">Measure Before You Train · report</p>'
+            f'<header class="top">{MARK_SVG}<div><p class="brand"><span class="word">mbyt</span> '
+            "Measure Before You Train · report</p>"
             f"<h1>{_e(self.title)}</h1>" + "".join(f'<p class="sub">{x}</p>' for x in lines) + "</div></header>"
         )
 
@@ -405,20 +418,12 @@ class Report:
                 if r
                 else "This file is not a measurement against expectations, so there is no decision to show."
             )
-            return (
-                '<section class="banner nodecision"><p class="verdict"><span class="sym" aria-hidden="true">'
-                f'–</span> NO DECISION</p><p class="reason">{_e(why)}</p></section>'
-            )
+            return _banner_html(NO_DECISION, why, "")
         d = r["decision"]
         st = DECISIONS[decision_code(d)]
         outcome = str(d.get("outcome", ""))
         extra = "" if outcome.strip().upper() == st["label"] else f'<p class="as">Outcome as written: {_e(outcome)}</p>'
-        return (
-            f'<section class="banner" style="color:{st["fg"]};background:{st["bg"]};border:{st["border"]} {st["fg"]}" '
-            f'aria-label="Decision: {_e(st["label"])}"><p class="kicker">Decision</p><p class="verdict">'
-            f'<span class="sym" aria-hidden="true">{st["symbol"]}</span> {_e(st["label"])}</p>'
-            f'<p class="reason">{_e(d.get("reason", ""))}</p>{extra}</section>'
-        )
+        return _banner_html(st, str(d.get("reason", "")), extra)
 
     # --- section 1
     def _accuracy(self, r: Json) -> str:
@@ -521,7 +526,7 @@ class Report:
             f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" aria-labelledby="{cid}">'
             f'<title id="{cid}">Cases that matter missed by each system, against the limit written in advance</title>'
             '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-            f'<rect width="6" height="6" fill="#FFFFFF"/><rect width="3" height="6" fill="{TEXT}"/></pattern></defs>'
+            f'<rect width="6" height="6" fill="{PAPER}"/><rect width="3" height="6" fill="{TEXT}"/></pattern></defs>'
         ]
         for t in ticks:
             x = sx(t)
@@ -539,7 +544,7 @@ class Report:
             out.append(
                 f'<text x="{lbl}" y="{y + 14}" text-anchor="end" class="lbl"{weight}>{_e(_short(name))}</text>'
                 f'<rect x="{x0}" y="{y}" width="{sx(c["cases_that_matter"]) - x0:.1f}" height="20" '
-                f'fill="{TEAL}" fill-opacity="0.35" stroke="{MUTED}" stroke-width="1"/>'
+                f'fill="{MINT}" fill-opacity="0.45" stroke="{TEXT}" stroke-width="1"/>'
                 f'<rect x="{x0}" y="{y}" width="{max(sx(c["missed"]) - x0, 0):.1f}" height="20" fill="{fill}" '
                 f'stroke="{TEXT}" stroke-width="1"/>'
                 f'<text x="{x1 + 12}" y="{y + 14}" class="val">{c["missed"]} of {c["cases_that_matter"]} missed'
@@ -670,10 +675,10 @@ class Report:
             cells = []
             for c in cols:
                 n = sum(v for p, v in row.items() if p in others) if c == OTHER_ANSWERS else row.get(c, 0)
-                a = 0.38 * n / total
+                a = n / total
                 cls = ' class="diag"' if c == lab else ""
                 shown = self.derive(str(n), "confusion count computed from the sheet") if n else DOT
-                cells.append(f'<td{cls} style="background:rgba(36,86,200,{a:.3f})">{shown}</td>')
+                cells.append(f'<td{cls} style="background:rgba({MINT_RGB},{a:.3f})">{shown}</td>')
             pc = per_class.get(lab)
             right = f"{pc['correct']} of {pc['cases']}" if pc else ""
             body.append(
@@ -1024,7 +1029,7 @@ class Report:
         body = []
         for s, line, total in zip(d["rows_last_ok"], d["matrix"], d["row_totals"]):
             cells = "".join(
-                f'<td style="background:rgba(36,86,200,{0.38 * v / top:.3f})">{v if v else DOT}</td>' for v in line
+                f'<td style="background:rgba({MINT_RGB},{v / top:.3f})">{v if v else DOT}</td>' for v in line
             )
             body.append(f'<tr><th scope="row">{_e(_short(s, 18))}</th>{cells}<td class="right">{total}</td></tr>')
         foot = "".join(f"<td>{v}</td>" for v in d["column_totals"])
@@ -1140,7 +1145,7 @@ class Report:
         if band:
             out.append(
                 f'<rect x="{sx(band[0]):.1f}" y="{top - 4}" width="{sx(band[1]) - sx(band[0]):.1f}" '
-                f'height="{h - 22 - top}" fill="{TEAL}" fill-opacity="0.45"/>'
+                f'height="{h - 22 - top}" fill="{MINT}" fill-opacity="0.55"/>'
             )
         if zero is not None:
             x = sx(zero)
@@ -1224,7 +1229,7 @@ class Report:
             lo_pts, hi_pts = band
             poly = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in hi_pts + lo_pts[::-1])
             out.append(
-                f'<polygon points="{poly}" fill="{TEAL}" fill-opacity="0.5" stroke="{MUTED}" stroke-width="0.8"/>'
+                f'<polygon points="{poly}" fill="{MINT}" fill-opacity="0.6" stroke="{TEXT}" stroke-width="0.8"/>'
             )
         for x, dash in vlines:
             d = f' stroke-dasharray="{dash}"' if dash else ""
@@ -1254,7 +1259,7 @@ class Report:
                 for x, y in p:
                     if s["marker"] == "square":
                         out.append(
-                            f'<rect x="{sx(x) - 4:.1f}" y="{sy(y) - 4:.1f}" width="8" height="8" fill="#FFFFFF" '
+                            f'<rect x="{sx(x) - 4:.1f}" y="{sy(y) - 4:.1f}" width="8" height="8" fill="{PAPER}" '
                             f'stroke="{s["color"]}" stroke-width="2"/>'
                         )
                     else:
@@ -1269,90 +1274,108 @@ class Report:
         return "".join(out)
 
 
-def _marker(kind: str, x: float, y: float) -> str:
-    if kind == "competitor":
-        return (
-            f'<rect x="{x - 6:.1f}" y="{y - 6:.1f}" width="12" height="12" fill="#FFFFFF" stroke="{TEXT}" '
-            'stroke-width="2.5"/>'
-        )
-    if kind == "judged":
-        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{ACCENT}" stroke="#FFFFFF" stroke-width="1.5"/>'
+def _banner_html(st: dict[str, str], reason: str, extra: str) -> str:
+    """The decision as a word and a symbol in an Ink pill; the border style tells it apart in grayscale too."""
     return (
-        f'<path d="M{x:.1f} {y - 7:.1f} L{x + 7:.1f} {y:.1f} L{x:.1f} {y + 7:.1f} L{x - 7:.1f} {y:.1f} Z" '
-        f'fill="{OTHER}" stroke="#FFFFFF" stroke-width="1.5"/>'
+        f'<section class="banner" style="border:{st["border"]} {TEXT}" aria-label="Decision: {_e(st["label"])}">'
+        '<p class="kicker">Decision</p><p class="verdict"><span class="pill">'
+        f'<span class="sym" aria-hidden="true">{st["symbol"]}</span> {_e(st["label"])}</span></p>'
+        f'<p class="reason">{_e(reason)}</p>{extra}</section>'
     )
 
 
-# The two-bar mark of the newsletter, redrawn from its avatar: a short blue bar over a long teal one.
-MARK_SVG = (
-    '<svg class="mark" viewBox="0 0 64.5 49" width="52" height="40" role="img" '
-    'aria-label="Measure Before You Train"><rect x="0" y="0" width="31.7" height="19" rx="4.8" '
-    f'fill="{ACCENT}"/><rect x="0" y="30" width="64.5" height="19" rx="4.8" fill="{TEAL}"/></svg>'
+def _marker(kind: str, x: float, y: float) -> str:
+    if kind == "competitor":
+        return (
+            f'<rect x="{x - 6:.1f}" y="{y - 6:.1f}" width="12" height="12" fill="{PAPER}" stroke="{TEXT}" '
+            'stroke-width="2.5"/>'
+        )
+    if kind == "judged":
+        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{ACCENT}" stroke="{TEXT}" stroke-width="1"/>'
+    return (
+        f'<path d="M{x:.1f} {y - 7:.1f} L{x + 7:.1f} {y:.1f} L{x:.1f} {y + 7:.1f} L{x - 7:.1f} {y:.1f} Z" '
+        f'fill="{OTHER}" stroke="{TEXT}" stroke-width="1.5"/>'
+    )
+
+
+# The brand kit's mbyt-mark-light.svg, inlined (never recoloured), with a class and a label for the page.
+MARK_SVG = MARK_LIGHT_SVG.replace(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"',
+    '<svg class="mark" xmlns="http://www.w3.org/2000/svg" width="56" height="56" role="img" '
+    'aria-label="mbyt: Measure Before You Train"',
+    1,
 )
 
 LEGEND = (
     '<p class="legend"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">'
-    f'<rect x="2" y="2" width="12" height="12" fill="#FFFFFF" stroke="{TEXT}" stroke-width="2.5"/></svg> '
+    f'<rect x="2" y="2" width="12" height="12" fill="{PAPER}" stroke="{TEXT}" stroke-width="2.5"/></svg> '
     'competitor that reads nothing (or the rule named)   <svg viewBox="0 0 16 16" width="14" height="14" '
     f'aria-hidden="true"><circle cx="8" cy="8" r="7" fill="{ACCENT}"/></svg> system judged   '
     '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1 L15 8 L8 15 L1 8 Z" '
-    f'fill="{OTHER}"/></svg> other systems</p>'
+    f'fill="{OTHER}" stroke="{TEXT}" stroke-width="1.2"/></svg> other systems</p>'
 )
 
 CSS = f"""/* Contrast ratios (WCAG 2.1): see the module docstring of mbyt/report.py. All text pairs pass AA. */
 @page {{ size: @PAPER@; margin: 14mm 12mm; }}
 * {{ box-sizing: border-box; }}
 html {{ background: {PAGE_BG}; }}
-body {{ margin: 0; color: {TEXT}; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", Arial, sans-serif; }}
-.page {{ max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; background: #FFFFFF; }}
-.top {{ display: flex; gap: 16px; align-items: flex-start; border-bottom: 1px solid {GRID}; padding-bottom: 14px; }}
-.mark {{ flex: none; margin-top: 6px; }}
-.brand {{ margin: 0; color: {MUTED}; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }}
-h1 {{ margin: 2px 0 6px; font-size: 24px; line-height: 1.25; }}
-h2 {{ font-size: 18px; margin: 0 0 8px; }}
+body {{ margin: 0; color: {TEXT}; background: {PAGE_BG}; font: 17px/1.5 {SERIF}; }}
+.page {{ max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; border-top: 14px solid {ACCENT}; }}
+.top {{ display: flex; gap: 16px; align-items: flex-start; border-bottom: 1.5px solid {GRID}; padding-bottom: 14px; }}
+.mark {{ flex: none; margin: 2px 0 0 -6px; }}
+.brand {{ margin: 0; color: {MUTED}; font: 700 12px/1.6 {SANS}; letter-spacing: .14em; text-transform: uppercase; }}
+.brand .word {{ color: {TEXT}; font-size: 18px; letter-spacing: 0; text-transform: none; margin-right: 6px; }}
+h1, h2, h3 {{ font-family: {SANS}; font-weight: 700; color: {TEXT}; }}
+h1 {{ margin: 2px 0 6px; font-size: 26px; line-height: 1.2; }}
+h2 {{ font-size: 19px; margin: 0 0 8px; }}
 h3 {{ font-size: 15px; margin: 16px 0 6px; }}
-.sub {{ margin: 2px 0; color: {MUTED}; font-size: 14px; }}
-section {{ margin: 22px 0 0; }}
+.sub {{ margin: 2px 0; color: {MUTED}; font-size: 15px; }}
+section {{ margin: 24px 0 0; }}
 h2, h3 {{ break-after: avoid; page-break-after: avoid; }}
 .banner, .chart, table, .cm, .pair, .warn, .absent {{ break-inside: avoid; page-break-inside: avoid; }}
 .banner {{ padding: 14px 18px; border-radius: 6px; }}
-.banner .kicker {{ margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }}
-.banner .verdict {{ margin: 2px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: .02em; }}
-.banner .sym {{ display: inline-block; min-width: 1.1em; text-align: center; }}
-.banner .reason {{ margin: 0; font-size: 16px; color: {TEXT}; }}
-.banner .as {{ margin: 6px 0 0; font-size: 13px; color: {TEXT}; }}
-.nodecision {{ color: #3F3F46; background: #F1F1F3; border: 1px solid #3F3F46; }}
+.banner .kicker {{ margin: 0; color: {MUTED}; font: 700 12px/1.6 {SANS}; letter-spacing: .14em; text-transform: uppercase; }}
+.banner .verdict {{ margin: 6px 0 10px; }}
+.pill {{ display: inline-block; background: {TEXT}; color: {PAPER}; border-radius: 999px; padding: 6px 22px;
+  font: 700 22px/1.4 {SANS}; letter-spacing: .06em; }}
+.pill .sym {{ display: inline-block; min-width: 1em; text-align: center; }}
+.banner .reason {{ margin: 0; font-size: 17px; }}
+.banner .as {{ margin: 6px 0 0; font-size: 14px; color: {MUTED}; }}
 .chart {{ display: block; width: 100%; height: auto; margin: 6px 0; }}
 .chart.square {{ max-width: 420px; }}
-.chart text {{ font-family: inherit; fill: {TEXT}; }}
+.chart text {{ font-family: {SANS}; fill: {TEXT}; }}
 .chart .tick {{ font-size: 12px; fill: {MUTED}; }}
 .chart .lbl, .chart .val {{ font-size: 13px; }}
 .chart .axis {{ font-size: 12px; fill: {MUTED}; }}
-.note, .src, .legend {{ color: {MUTED}; font-size: 13px; margin: 4px 0; }}
+.note, .src, .legend {{ color: {MUTED}; font-size: 14px; margin: 4px 0; }}
+.legend {{ font-family: {SANS}; font-size: 13px; }}
 .legend svg {{ vertical-align: -2px; }}
-.absent {{ border-left: 4px solid {MUTED}; padding: 6px 10px; background: #F1F1F3; margin: 6px 0; }}
-.warn {{ border-left: 4px solid #A1262B; padding: 6px 10px; background: #FAE8E8; color: #A1262B; margin: 6px 0; }}
+.absent {{ border-left: 4px solid {GRID}; padding: 6px 10px; margin: 6px 0; }}
+.warn {{ border-left: 6px double {TEXT}; padding: 6px 10px; margin: 6px 0; font-weight: 600; }}
+.warn::before {{ content: "Warning: "; font-family: {SANS}; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }}
 .facts {{ margin: 6px 0; padding-left: 20px; }}
-table {{ border-collapse: collapse; font-size: 13px; margin: 8px 0; }}
+table {{ border-collapse: collapse; font-size: 14px; margin: 8px 0; }}
+th {{ font-family: {SANS}; }}
 .grid th, .grid td {{ border-bottom: 1px solid {GRID}; padding: 5px 8px; text-align: left; vertical-align: top; }}
 .grid td.why {{ color: {MUTED}; }}
 .v-confirmed {{ font-weight: 700; }}
 .v-refuted {{ font-weight: 700; text-decoration: underline; }}
 .cm {{ display: inline-block; vertical-align: top; margin: 0 22px 8px 0; }}
 .confusion th, .confusion td {{ border: 1px solid {GRID}; padding: 4px 7px; text-align: center; min-width: 34px; }}
+.confusion td {{ font-family: {SANS}; }}
 .confusion thead th {{ font-weight: 600; font-size: 12px; }}
 .confusion tbody th {{ text-align: right; font-weight: 600; }}
 .confusion td.diag {{ font-weight: 800; outline: 2px solid {TEXT}; outline-offset: -2px; }}
-.confusion td.right {{ background: #FFFFFF; color: {MUTED}; white-space: nowrap; }}
-.tag {{ font-size: 11px; font-weight: 700; border: 1px solid {ACCENT}; color: {ACCENT}; border-radius: 3px; padding: 0 4px; }}
+.confusion td.right {{ background: {PAPER}; color: {MUTED}; white-space: nowrap; }}
+.tag {{ font: 700 11px/1.4 {SANS}; border: 1px solid {ACCENT}; color: {ACCENT}; border-radius: 3px; padding: 0 4px; }}
 .pair {{ display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }}
 .pair .chart {{ flex: 1 1 360px; }}
-code {{ font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; font-size: .92em; }}
+a {{ color: {ACCENT}; }}
+code {{ font-family: {MONO}; font-size: .85em; }}
 .hash {{ word-break: break-all; }}
-footer {{ margin-top: 30px; border-top: 1px solid {GRID}; padding-top: 10px; color: {MUTED}; font-size: 12px; }}
+footer {{ margin-top: 30px; border-top: 1.5px solid {GRID}; padding-top: 10px; color: {MUTED}; font-size: 13px; }}
 @media print {{
-  html, .page {{ background: #FFFFFF; }}
-  .page {{ max-width: none; padding: 0; }}
+  .page {{ max-width: none; padding: 0 0 0; border-top-width: 8px; }}
   body {{ font-size: 11pt; }}
 }}
 """
@@ -1361,8 +1384,17 @@ footer {{ margin-top: 30px; border-top: 1px solid {GRID}; padding-top: 10px; col
 # ------------------------------------------------------------- card
 
 
-def card_fields(results: Json, title: str) -> Json:
-    """What the card says, shared by the SVG and the Pillow renderers. Every number from results.json."""
+CARD_W, CARD_H = 1200, 630
+CARD_BAR_X, CARD_BAR_Y, CARD_BAR_W = 64, 330, 700  # result-card-template: bars start at 64, 700 px = 100%
+
+
+def card_fields(results: Json, title: str, judge: Json | None = None) -> Json:
+    """What the card says, shared by the SVG and the Pillow renderers.
+
+    Only fields that come from the run, as mbyt prints them (one decimal, the same intervals): run name,
+    decision, agent and baseline accuracy, costly errors, judge agreement (only when judge data is given:
+    the test TPR and TNR, as `mbyt judge` prints them) and the date.
+    """
     if kind_of(results) != "results":
         raise ReportError("a card needs the results.json written by measure")
     judged = results.get("judged_system") or next(iter(results["systems"]))
@@ -1370,92 +1402,97 @@ def card_fields(results: Json, title: str) -> Json:
     b = results["baseline"]
     limit = _limit_of(results)
     costly = s.get("costly")
-    rival = _short(f"vs {b['system']}", 22) if b.get("system") else "do-nothing competitor"
+    footer = []
+    if costly:
+        line = f"costly errors: {costly['missed']} of {costly['cases_that_matter']}"
+        footer.append(line + (f", limit {limit}" if limit is not None else ""))
+    if judge and judge.get("test"):
+        t = judge["test"]
+        footer.append(f"judge agreement: TPR {_p(t['tpr'])}, TNR {_p(t['tnr'])}")
+    date = str(results.get("measured_at_utc", ""))[:10]
+    if date:
+        footer.append(date)
+    lo, hi = s["ci95"]
     return {
         "title": title,
         "decision": DECISIONS[decision_code(results["decision"])] if "decision" in results else NO_DECISION,
-        "stats": [
-            (f"{_short(judged, 22)} accuracy", _p(s["accuracy"]), _iv(s["ci95"])),
-            (rival, _p(b["accuracy"]), _iv(b["ci95"])),
-            ("difference", f"{_signed(100 * s['diff_vs_baseline'])} pts", _iv(s["diff_ci95"])),
-            (
-                "costly misses",
-                f"{costly['missed']} of {costly['cases_that_matter']}" if costly else "n/a",
-                f"limit {limit}" if limit is not None else "no limit written",
-            ),
-        ],
-        "footer": (
-            f"{results['sample']['cases']} cases · measured {str(results.get('measured_at_utc', ''))[:10]} "
-            f"· kit {results.get('kit_version', '')} · sample {results['sample'].get('fingerprint', '')}"
-        ),
+        "agent_label": _short(f"AGENT · {judged}", 44),
+        "agent": s["accuracy"],
+        "agent_ci": (lo, hi),
+        "agent_text": f"{_p(s['accuracy'])}  {_iv(s['ci95'])}",
+        "base_label": _short(f"BASELINE · {b['system']}", 44) if b.get("system") else "NO-INPUT BASELINE",
+        "base": b["accuracy"],
+        "base_text": _p(b["accuracy"]),
+        "footer": "   ·   ".join(footer),
     }
 
 
-def _wrap(text: str, width: int, lines: int) -> list[str]:
-    out: list[str] = []
-    cur = ""
-    for word in text.split():
-        if len(cur) + len(word) + 1 > width and cur:
-            out.append(cur)
-            cur = word
-        else:
-            cur = f"{cur} {word}".strip()
-    out.append(cur)
-    if len(out) > lines:
-        out = out[:lines]
-        out[-1] = _short(out[-1] + " …", width)
-    return out
+def _card_layout(f: Json) -> Json:
+    """Sizes and positions shared by both renderers (result-card-template geometry)."""
+    title = f["title"]
+    title_size = 30 if len(title) <= 64 else 24
+    title = _short(title, 64 if title_size == 30 else 84)
+    label = f["decision"]["label"]
+    pill_w = max(330, round(68 + 17.8 * len(label)))  # bold 24 px with 0.06 em tracking: about 17.8 px a letter
+    x0, w = CARD_BAR_X, CARD_BAR_W
+    lo, hi = f["agent_ci"]
+    footer_size = 22 if len(f["footer"]) <= 70 else max(15, int(22 * 72 / len(f["footer"])))
+    return {
+        "title": title,
+        "title_size": title_size,
+        "pill_w": pill_w,
+        "agent_w": round(w * f["agent"], 1),
+        "ci_x1": round(x0 + w * lo, 1),
+        "ci_x2": round(x0 + w * hi, 1),
+        "base_w": round(w * f["base"], 1),
+        "base_x": round(x0 + w * f["base"], 1),
+        "footer_size": footer_size,
+    }
 
 
-def card_svg(results: Json, title: str) -> str:
-    f = card_fields(results, title)
+def card_svg(results: Json, title: str, judge: Json | None = None) -> str:
+    """The result card as SVG, laid out like the brand kit's result-card-template.svg."""
+    f = card_fields(results, title, judge)
+    lay = _card_layout(f)
     d = f["decision"]
-    font = "DejaVu Sans, Helvetica, Arial, sans-serif"
-    width, style = d["border"].split()
-    dash = {"solid": "", "dashed": ' stroke-dasharray="18 10"', "dotted": ' stroke-dasharray="3 7"', "double": ""}[
-        style
-    ]
-    sw = {"1px": 2, "3px": 5, "5px": 4}[width]
+    x0, w = CARD_BAR_X, CARD_BAR_W
+    caps = f'font-family=\'{SANS}\' font-weight="700" font-size="16" fill="{GREY}" letter-spacing="2.2"'
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" '
-        f'font-family="{font}"><rect width="1200" height="630" fill="{PAGE_BG}"/>',
-        f'<g transform="translate(64 52) scale(0.9)"><rect x="0" y="0" width="31.7" height="19" rx="4.8" '
-        f'fill="{ACCENT}"/><rect x="0" y="30" width="64.5" height="19" rx="4.8" fill="{TEAL}"/></g>',
-        f'<text x="136" y="84" font-size="26" fill="{MUTED}" letter-spacing="1">MEASURE BEFORE YOU TRAIN</text>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{CARD_W}" height="{CARD_H}" viewBox="0 0 {CARD_W} {CARD_H}">',
+        f'<rect width="{CARD_W}" height="{CARD_H}" fill="{CREAM}"/><rect width="{CARD_W}" height="14" fill="{BLUE}"/>',
+        brand_mark(64, 56, 64, INK),
+        f'<path fill="{INK}" d="{CARD_WORDMARK}"/><path fill="{GREY}" d="{CARD_LABEL}"/>',
+        f'<text x="64" y="178" font-family=\'{SANS}\' font-size="{lay["title_size"]}" fill="{INK}">'
+        f"{_e(lay['title'])}</text>",
+        f'<rect x="64" y="206" width="{lay["pill_w"]}" height="64" rx="32" fill="{INK}"/>',
+        f'<text x="{64 + lay["pill_w"] / 2:g}" y="247" text-anchor="middle" font-family=\'{SANS}\' font-weight="700" '
+        f'font-size="24" letter-spacing="1.44" fill="{CREAM}">{_e(d["label"])}</text>',
+        f'<text x="{x0}" y="320" {caps}>{_e(f["agent_label"])}</text>',
+        f'<rect x="{x0}" y="{CARD_BAR_Y}" width="{lay["agent_w"]:g}" height="44" rx="3" fill="{BLUE}"/>',
+        f'<line x1="{lay["ci_x1"]:g}" y1="352" x2="{lay["ci_x2"]:g}" y2="352" stroke="{INK}" stroke-width="4"/>',
+        f'<text x="{x0 + w + 20}" y="362" xml:space="preserve" font-family=\'{SANS}\' font-weight="700" '
+        f'font-size="26" fill="{INK}">'
+        f"{_e(f['agent_text'])}</text>",
+        f'<text x="{x0}" y="430" {caps}>{_e(f["base_label"])}</text>',
+        f'<rect x="{x0}" y="440" width="{lay["base_w"]:g}" height="44" rx="3" fill="{MINT}"/>',
+        f'<text x="{x0 + w + 20}" y="472" font-family=\'{SANS}\' font-weight="700" font-size="26" fill="{INK}">'
+        f"{_e(f['base_text'])}</text>",
+        f'<line x1="{lay["base_x"]:g}" y1="300" x2="{lay["base_x"]:g}" y2="504" stroke="{INK}" stroke-width="3" '
+        'stroke-dasharray="10 7"/>',
+        f'<rect x="64" y="548" width="1072" height="1.5" fill="{RULE}"/>',
+        f'<text x="64" y="590" xml:space="preserve" font-family=\'{SANS}\' font-size="{lay["footer_size"]}" fill="{GREY}">'
+        f"{_e(f['footer'])}</text>",
+        f'<text x="1136" y="590" text-anchor="end" font-family=\'{MONO}\' font-size="18" fill="{BLUE}">'
+        "measure-before-you-train</text>",
+        "</svg>\n",
     ]
-    for i, line in enumerate(_wrap(f["title"], 52, 2)):
-        out.append(f'<text x="64" y="{150 + i * 40}" font-size="32" font-weight="700" fill="{TEXT}">{_e(line)}</text>')
-    out.append(
-        f'<rect x="64" y="225" width="1072" height="112" rx="10" fill="{d["bg"]}" stroke="{d["fg"]}" '
-        f'stroke-width="{sw}"{dash}/>'
-    )
-    if style == "double":
-        out.append(
-            f'<rect x="74" y="235" width="1052" height="92" rx="6" fill="none" stroke="{d["fg"]}" stroke-width="2"/>'
-        )
-    out.append(
-        f'<text x="100" y="302" font-size="56" font-weight="800" fill="{d["fg"]}">{_e(d["symbol"])} {_e(d["label"])}</text>'
-    )
-    for i, (label, big, small) in enumerate(f["stats"]):
-        x = 64 + i * 272
-        out.append(
-            f'<text x="{x}" y="395" font-size="20" fill="{MUTED}">{_e(label)}</text>'
-            f'<text x="{x}" y="452" font-size="46" font-weight="800" fill="{ACCENT if i == 0 else TEXT}">'
-            f'{_e(big)}</text><text x="{x}" y="488" font-size="22" fill="{TEXT}">{_e(small)}</text>'
-        )
-    out.append(
-        f'<line x1="64" y1="540" x2="1136" y2="540" stroke="{GRID}" stroke-width="2"/>'
-        f'<text x="64" y="584" font-size="20" fill="{MUTED}">{_e(f["footer"])}</text>'
-        f'<text x="1136" y="584" font-size="20" fill="{MUTED}" text-anchor="end">95% intervals in brackets</text>'
-        "</svg>\n"
-    )
     return "".join(out)
 
 
-def write_card(results: Json, title: str, path: str | Path) -> str:
+def write_card(results: Json, title: str, path: str | Path, judge: Json | None = None) -> str:
     """Writes the card. .svg needs nothing; .png uses CairoSVG, else Pillow. Returns the renderer used."""
     path = Path(path)
-    svg = card_svg(results, title)
+    svg = card_svg(results, title, judge)
     if path.suffix.lower() == ".svg":
         path.write_text(svg, encoding="utf-8")
         return "svg"
@@ -1473,36 +1510,50 @@ def write_card(results: Json, title: str, path: str | Path) -> str:
             '--card as PNG needs CairoSVG (or Pillow): pip install "measure-before-you-train[report]". '
             "Or ask for an SVG card: --card card.svg"
         ) from None
-    _card_pillow(card_fields(results, title), path, Image, ImageDraw, ImageFont)
+    _card_pillow(card_fields(results, title, judge), path, Image, ImageDraw, ImageFont)
     return "pillow"
 
 
 def _card_pillow(f: Json, path: Path, image: Any, image_draw: Any, image_font: Any) -> None:
-    def font(size: int, bold: bool = False) -> Any:
-        for name in ("DejaVuSans-Bold.ttf", "Arial Bold.ttf") if bold else ("DejaVuSans.ttf", "Arial.ttf"):
+    """The same layout without CairoSVG: text in DejaVu (the mark and wordmark become plain text)."""
+
+    def font(size: int, bold: bool = False, mono: bool = False) -> Any:
+        names = (
+            ("DejaVuSansMono.ttf",)
+            if mono
+            else ("DejaVuSans-Bold.ttf", "Arial Bold.ttf")
+            if bold
+            else ("DejaVuSans.ttf", "Arial.ttf")
+        )
+        for name in names:
             try:
                 return image_font.truetype(name, size)
             except OSError:
                 continue
         return image_font.load_default(size=size)
 
-    d = f["decision"]
-    im = image.new("RGB", (1200, 630), PAGE_BG)
+    lay = _card_layout(f)
+    x0, w = CARD_BAR_X, CARD_BAR_W
+    im = image.new("RGB", (CARD_W, CARD_H), CREAM)
     g = image_draw.Draw(im)
-    g.rounded_rectangle((64, 52, 92, 69), 4, fill=ACCENT)
-    g.rounded_rectangle((64, 79, 122, 96), 4, fill=TEAL)
-    g.text((136, 60), "MEASURE BEFORE YOU TRAIN", font=font(26), fill=MUTED)
-    for i, line in enumerate(_wrap(f["title"], 52, 2)):
-        g.text((64, 120 + i * 40), line, font=font(32, True), fill=TEXT)
-    g.rounded_rectangle((64, 225, 1136, 337), 10, fill=d["bg"], outline=d["fg"], width=4)
-    g.text((100, 248), f"{d['symbol']} {d['label']}", font=font(56, True), fill=d["fg"])
-    for i, (label, big, small) in enumerate(f["stats"]):
-        x = 64 + i * 272
-        g.text((x, 375), label, font=font(20), fill=MUTED)
-        g.text((x, 408), big, font=font(46, True), fill=ACCENT if i == 0 else TEXT)
-        g.text((x, 466), small, font=font(22), fill=TEXT)
-    g.line((64, 540, 1136, 540), fill=GRID, width=2)
-    g.text((64, 564), f["footer"], font=font(20), fill=MUTED)
+    g.rectangle((0, 0, CARD_W, 13), fill=BLUE)
+    g.text((64, 104), "mbyt", font=font(40, True), fill=INK, anchor="ls")
+    g.text((1136, 96), "RESULT CARD", font=font(16, True), fill=GREY, anchor="rs")
+    g.text((64, 178), lay["title"], font=font(lay["title_size"] - 4), fill=INK, anchor="ls")
+    g.rounded_rectangle((64, 206, 64 + lay["pill_w"], 270), 32, fill=INK)
+    g.text((64 + lay["pill_w"] / 2, 247), f["decision"]["label"], font=font(22, True), fill=CREAM, anchor="ms")
+    g.text((x0, 320), f["agent_label"], font=font(15, True), fill=GREY, anchor="ls")
+    g.rounded_rectangle((x0, CARD_BAR_Y, x0 + lay["agent_w"], CARD_BAR_Y + 44), 3, fill=BLUE)
+    g.line((lay["ci_x1"], 352, lay["ci_x2"], 352), fill=INK, width=4)
+    g.text((x0 + w + 20, 362), f["agent_text"], font=font(24, True), fill=INK, anchor="ls")
+    g.text((x0, 430), f["base_label"], font=font(15, True), fill=GREY, anchor="ls")
+    g.rounded_rectangle((x0, 440, x0 + lay["base_w"], 484), 3, fill=MINT)
+    g.text((x0 + w + 20, 472), f["base_text"], font=font(24, True), fill=INK, anchor="ls")
+    for y in range(300, 504, 17):  # dashes of 10, gaps of 7
+        g.line((lay["base_x"], y, lay["base_x"], min(y + 10, 504)), fill=INK, width=3)
+    g.rectangle((64, 548, 1136, 549), fill=RULE)
+    g.text((64, 590), f["footer"], font=font(lay["footer_size"] - 2), fill=GREY, anchor="ls")
+    g.text((1136, 590), "measure-before-you-train", font=font(16, mono=True), fill=BLUE, anchor="rs")
     im.save(path, "PNG")
 
 
@@ -1578,7 +1629,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         write_pdf(page, pdf, args.paper)
         print(f"PDF ({'A4' if args.paper == 'a4' else 'Letter'}) written to {pdf}")
     if args.card:
-        used = write_card(rep.main, rep.title, args.card)
+        judge = next((data for _, k, data in rep.extras if k == "judge"), None)
+        used = write_card(rep.main, rep.title, args.card, judge)
         print(f"Card written to {args.card} ({used})")
     return 0
 
