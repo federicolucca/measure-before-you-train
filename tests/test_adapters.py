@@ -4,6 +4,7 @@ Fixture names carry the tool version they come from. '*.real.*' files are real o
 offline run of that version (see tests/fixtures/adapters/README.md); '*.handwritten.*' files were
 written from the tool's types to cover cases the real runs do not.
 """
+
 import contextlib
 import io
 import json
@@ -14,11 +15,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
-from mbyt.adapters import TOOLS, from_promptfoo, to_rows  # noqa: E402
+import mbyt  # noqa: E402
+from mbyt.adapters import TOOLS, adapter, deepeval, inspect_ai, jsonl, openai_evals, promptfoo, ragas, to_rows  # noqa: E402
 from mbyt.adapters._common import convert, parse_thresholds, read_matters_file  # noqa: E402
-from mbyt.adapters import deepeval, inspect_ai, jsonl, openai_evals, promptfoo, ragas  # noqa: E402
 from mbyt.cli import main  # noqa: E402
 from mbyt.core import SheetError, load_sheet, measure, write_csv  # noqa: E402
 from mbyt.tools import stability_runs  # noqa: E402
@@ -61,7 +62,6 @@ def as_sheet(fields, rows):
 class Common(unittest.TestCase):
     def test_every_tool_has_an_adapter_with_a_tested_version(self):
         for tool in TOOLS:
-            from mbyt.adapters import adapter
             mod = adapter(tool)
             self.assertTrue(callable(mod.records) and callable(mod.to_rows) and callable(mod.add_arguments))
             self.assertTrue(mod.TESTED_VERSION)
@@ -121,7 +121,9 @@ class Promptfoo(unittest.TestCase):
     def test_check_rows_and_repeat_columns(self):
         fields, rows, _ = convert(promptfoo.records, PF, rows="check", repeats="columns")
         r = by_id(rows)
-        self.assertEqual(sorted(r), ["c1/icontains", "c1/pii", "c2/icontains", "c2/javascript", "c3/pii", "c4/contains"])
+        self.assertEqual(
+            sorted(r), ["c1/icontains", "c1/pii", "c2/icontains", "c2/javascript", "c3/pii", "c4/contains"]
+        )
         self.assertIn("pred.candidate.r1", fields)
         self.assertIn("pred.candidate.r2", fields)
         self.assertEqual(r["c1/pii"]["matters"], 1)
@@ -147,7 +149,7 @@ class Promptfoo(unittest.TestCase):
         self.assertTrue(any("no assertion with metric 'pii'" in n for n in notes))
 
     def test_measure_with_do_nothing_competitor(self):
-        fields, rows = from_promptfoo(str(PF))
+        fields, rows = mbyt.from_promptfoo(str(PF))  # the public API
         result = measure(as_sheet(fields, rows), n_boot=200, vs="do-nothing")
         self.assertEqual(result["systems"]["candidate"]["accuracy"], 0.5)
         self.assertEqual(result["baseline"]["accuracy"], 0.0)
@@ -191,7 +193,7 @@ class Inspect(unittest.TestCase):
     """Inspect AI 0.3.297, real logs on mockllm: a scripted run and the plain mockllm (do-nothing)."""
 
     def test_scripted_log(self):
-        fields, rows, _ = convert(inspect_ai.records, IN_SCRIPTED)
+        _fields, rows, _ = convert(inspect_ai.records, IN_SCRIPTED)
         r = by_id(rows)
         self.assertEqual(len(rows), 8)
         self.assertEqual([x["id"] for x in rows[:2]], ["c1#1", "c1#2"])  # epochs of a sample together
@@ -225,7 +227,7 @@ class Inspect(unittest.TestCase):
         self.assertEqual(r["same_answer_in_every_run"], 2)
 
     def test_edge_log(self):
-        fields, rows, notes = convert(inspect_ai.records, IN_EDGE, thread_field="group", conf_field="confidence")
+        _fields, rows, notes = convert(inspect_ai.records, IN_EDGE, thread_field="group", conf_field="confidence")
         r = by_id(rows)
         self.assertEqual(sorted(r), ["1", "2", "3", "4"])  # one epoch: no '#'
         self.assertEqual(r["1"]["pred.mockllm/model"], "pass")
@@ -273,7 +275,7 @@ class Inspect(unittest.TestCase):
         for sig, offset in ((b"PK\x03\x04", 8), (b"PK\x01\x02", 10)):
             i = data.find(sig)
             while i != -1:
-                data[i + offset:i + offset + 2] = (93).to_bytes(2, "little")
+                data[i + offset : i + offset + 2] = (93).to_bytes(2, "little")
                 i = data.find(sig, i + 4)
         path.write_bytes(bytes(data))
         if sys.version_info >= (3, 14):
@@ -353,7 +355,9 @@ class Ragas(unittest.TestCase):
             convert(ragas.records, RA_CAND)
 
     def test_csv_and_json_runs(self):
-        fields, rows, _ = convert(ragas.records, [RA_CAND, RA_NONE], threshold="non_llm_string_similarity=0.8,exact_match=1")
+        fields, rows, _ = convert(
+            ragas.records, [RA_CAND, RA_NONE], threshold="non_llm_string_similarity=0.8,exact_match=1"
+        )
         r = by_id(rows)
         self.assertEqual(sorted(r), ["c1", "c2", "c3", "c4"])  # from the case_id column
         self.assertIn("pred.result_0.4.4_candidate.real", fields)  # file stem without --system
@@ -363,15 +367,16 @@ class Ragas(unittest.TestCase):
         self.assertEqual(r["c2"]["score.result_0.4.4_candidate.real"], f"{(0 + 0.2647058823529411) / 2:.6g}")
 
     def test_named_systems_and_answer_mode(self):
-        fields, rows, _ = convert(ragas.records, [RA_CAND, RA_NONE], systems="cand,none", pred="answer")
+        _fields, rows, _ = convert(ragas.records, [RA_CAND, RA_NONE], systems="cand,none", pred="answer")
         r = by_id(rows)
         self.assertEqual(r["c1"]["label"], "No refunds after 30 days.")
         self.assertEqual(r["c1"]["pred.cand"], "No refunds after 30 days.")
         self.assertEqual(r["c1"]["pred.none"], "Sorry, I cannot do that.")
 
     def test_edge_table(self):
-        fields, rows, notes = convert(ragas.records, RA_EDGE, threshold="faithfulness=0.7",
-                                      thread_col="grp", matters_col="costly")
+        _, rows, notes = convert(
+            ragas.records, RA_EDGE, threshold="faithfulness=0.7", thread_col="grp", matters_col="costly"
+        )
         r = by_id(rows)
         self.assertEqual(sorted(r), ["r1", "r2", "r3"])  # no id column: row numbers
         self.assertTrue(any("no id column" in n for n in notes))
@@ -426,8 +431,20 @@ class OpenAIEvals(unittest.TestCase):
 class PlainJsonl(unittest.TestCase):
     def test_long_lines(self):
         fields, rows, _ = convert(jsonl.records, JL_LONG)
-        self.assertEqual(fields, ["id", "thread", "label", "matters", "pred.modelA", "pred.always-refuse",
-                                  "score.modelA", "conf.modelA", "acted.modelA"])
+        self.assertEqual(
+            fields,
+            [
+                "id",
+                "thread",
+                "label",
+                "matters",
+                "pred.modelA",
+                "pred.always-refuse",
+                "score.modelA",
+                "conf.modelA",
+                "acted.modelA",
+            ],
+        )
         result = measure(as_sheet(fields, rows), n_boot=200, vs="always-refuse")
         self.assertEqual(result["systems"]["modelA"]["accuracy"], 0.75)
 
@@ -446,8 +463,12 @@ class PlainJsonl(unittest.TestCase):
         with self.assertRaisesRegex(SheetError, "needs 'system'"):
             convert(jsonl.records, tmpfile("x.jsonl", '{"id": "a", "label": "x", "pred": "x"}\n'))
         with self.assertRaisesRegex(SheetError, "different labels"):
-            convert(jsonl.records, tmpfile("x.jsonl", '{"id": "a", "label": "x", "pred.s": "x"}\n'
-                                                      '{"id": "a", "label": "y", "pred.t": "x"}\n'))
+            convert(
+                jsonl.records,
+                tmpfile(
+                    "x.jsonl", '{"id": "a", "label": "x", "pred.s": "x"}\n{"id": "a", "label": "y", "pred.t": "x"}\n'
+                ),
+            )
 
 
 class Cli(unittest.TestCase):
@@ -481,7 +502,18 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_api(self):
-        fields, rows = to_rows("deepeval", [str(DE_CAND), str(DE_NONE)])
+        _, rows = to_rows("deepeval", [str(DE_CAND), str(DE_NONE)])
+        self.assertEqual(len(rows), 4)
+        for name in (
+            "from_promptfoo",
+            "from_inspect",
+            "from_deepeval",
+            "from_ragas",
+            "from_openai_evals",
+            "from_jsonl",
+        ):
+            self.assertIn(name, mbyt.__all__)
+        _, rows = mbyt.from_jsonl(str(JL_LONG))
         self.assertEqual(len(rows), 4)
 
 

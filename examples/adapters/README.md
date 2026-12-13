@@ -16,7 +16,7 @@ Standard library only: no adapter imports the tool it reads, and nothing goes ov
 
 Each example runs on the fixtures in `tests/fixtures/adapters/<tool>/` (real outputs of an
 offline run of that version; synthetic prompts) and shows `convert` then `measure`. Run the
-commands from the repository root.
+commands from the root of a checkout after `pip install -e .`.
 
 ## The competitor that reads nothing
 
@@ -63,6 +63,12 @@ case whatever the other checks or the test threshold say, the rule proposed in
 [promptfoo issue 13129](https://github.com/promptfoo/promptfoo/issues/13129) (open, not merged).
 A scorer error stays `error`. The count goes into `critical_failed.<system>`.
 
-Python: `from mbyt.adapters import from_promptfoo` (also `from_inspect`, `from_deepeval`,
-`from_ragas`, `from_openai_evals`, `from_jsonl`) returns `(fields, rows)` with the same options
-as keyword arguments.
+Python: `mbyt.from_promptfoo(path)` (also `from_inspect`, `from_deepeval`, `from_ragas`,
+`from_openai_evals`, `from_jsonl`, all in the public API) returns `(fields, rows)` with the same
+options as keyword arguments. The rows go straight into the rest of the API:
+
+```python
+import mbyt
+fields, rows = mbyt.from_promptfoo("results.json")
+result = mbyt.measure(rows, vs="do-nothing")
+```

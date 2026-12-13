@@ -8,6 +8,7 @@ contract. The script adds a case_id column (Ragas has no sample id) and saves th
 ways people do: to_csv(index=False) and to_json(orient="records"). The fixtures are the
 candidate CSV and the do-nothing JSON, unchanged.
 """
+
 import os
 import sys
 
@@ -25,8 +26,9 @@ if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for run, fixed in (("candidate", None), ("do-nothing", "Sorry, I cannot do that.")):
-        ds = EvaluationDataset.from_list([{"user_input": q, "response": fixed or a, "reference": r}
-                                          for q, a, r in CASES])
+        ds = EvaluationDataset.from_list(
+            [{"user_input": q, "response": fixed or a, "reference": r} for q, a, r in CASES]
+        )
         result = evaluate(ds, metrics=[ExactMatch(), NonLLMStringSimilarity()], show_progress=False)
         df = result.to_pandas()
         df.insert(0, "case_id", [f"c{i + 1}" for i in range(len(df))])

@@ -13,6 +13,7 @@ oaieval ("This is a dummy response."), the competitor that reads nothing. The ev
 evals.elsuite.basic.match:Match on registry/data/refunds/samples.jsonl. In the fixtures the
 absolute registry and record paths written by oaieval were replaced by relative ones.
 """
+
 from evals.api import CompletionFn, CompletionResult
 
 ANSWERS = {

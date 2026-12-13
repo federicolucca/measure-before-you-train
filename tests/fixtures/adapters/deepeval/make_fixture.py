@@ -7,6 +7,7 @@ metrics (no LLM judge, no API key).
 Two runs: 'candidate' (scripted answers) and 'do-nothing' (always the same refusal). Each writes
 OUTDIR/<run>/test_run_<YYYYMMDD_HHMMSS>.json; the fixtures are those files unchanged.
 """
+
 import sys
 
 from deepeval import evaluate
@@ -71,10 +72,21 @@ CASES = [
 if __name__ == "__main__":
     out = sys.argv[1]
     for run, fixed in (("candidate", None), ("do-nothing", "Sorry, I cannot do that.")):
-        cases = [LLMTestCase(name=i, input=x, expected_output=e, actual_output=fixed or a,
-                             metadata={"matters": m, "thread": t}, tags=["refunds"])
-                 for i, x, e, a, m, t in CASES]
-        evaluate(test_cases=cases, metrics=[Correctness(), NoCardNumber()], identifier=run,
-                 hyperparameters={"model": run},
-                 display_config=DisplayConfig(results_folder=f"{out}/{run}", print_results=False,
-                                              show_indicator=False))
+        cases = [
+            LLMTestCase(
+                name=i,
+                input=x,
+                expected_output=e,
+                actual_output=fixed or a,
+                metadata={"matters": m, "thread": t},
+                tags=["refunds"],
+            )
+            for i, x, e, a, m, t in CASES
+        ]
+        evaluate(
+            test_cases=cases,
+            metrics=[Correctness(), NoCardNumber()],
+            identifier=run,
+            hyperparameters={"model": run},
+            display_config=DisplayConfig(results_folder=f"{out}/{run}", print_results=False, show_indicator=False),
+        )

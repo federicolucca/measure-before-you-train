@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__, tools
+from .adapters.command import add_convert_parser
 from .core import (
     SheetError,
     breakdown,
@@ -589,8 +590,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--out", help="write the matrix as CSV")
     p.set_defaults(fn=cmd_transitions)
 
-    # convert: adapters for other eval tools (all of it lives in mbyt/adapters/)
-    from .adapters.command import add_convert_parser
+    # convert: adapters for other eval tools (all of it lives in src/mbyt/adapters/)
     add_convert_parser(sub)
 
     args = parser.parse_args(argv)

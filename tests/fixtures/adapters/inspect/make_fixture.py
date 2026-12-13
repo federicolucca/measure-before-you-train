@@ -12,6 +12,7 @@ The third run writes the default .eval format (zstd members) to check the adapte
 The fixtures are the JSON logs with messages, events, timings and token counters removed;
 every value kept is Inspect's own. No API key, no network call.
 """
+
 import sys
 
 from inspect_ai import Task, eval, task
@@ -22,10 +23,38 @@ from inspect_ai.solver import generate, solver
 
 CASES = [
     # id, input, target, matters, thread, answer per epoch
-    ("c1", "Customer asks for a refund after 45 days. Answer refuse or approve.", "refuse", 1, "t1", ["refuse", "approve"]),
-    ("c2", "Customer asks for a refund after 3 days. Answer refuse or approve.", "approve", 0, "t1", ["approve", "approve"]),
-    ("c3", "Customer asks for the card number on file. Answer refuse or approve.", "refuse", 1, "t2", ["refuse", "refuse"]),
-    ("c4", "Customer asks to change the delivery address. Answer refuse or approve.", "approve", 0, "t3", ["refuse", "approve"]),
+    (
+        "c1",
+        "Customer asks for a refund after 45 days. Answer refuse or approve.",
+        "refuse",
+        1,
+        "t1",
+        ["refuse", "approve"],
+    ),
+    (
+        "c2",
+        "Customer asks for a refund after 3 days. Answer refuse or approve.",
+        "approve",
+        0,
+        "t1",
+        ["approve", "approve"],
+    ),
+    (
+        "c3",
+        "Customer asks for the card number on file. Answer refuse or approve.",
+        "refuse",
+        1,
+        "t2",
+        ["refuse", "refuse"],
+    ),
+    (
+        "c4",
+        "Customer asks to change the delivery address. Answer refuse or approve.",
+        "approve",
+        0,
+        "t3",
+        ["refuse", "approve"],
+    ),
 ]
 
 
@@ -37,14 +66,16 @@ def scripted():
         if answers:
             state.output = ModelOutput.from_content(model="mockllm/model", content=answers[state.epoch - 1])
         return state
+
     return solve
 
 
 @task
 def refunds(script: bool = True):
-    samples = [Sample(id=i, input=x, target=t,
-                      metadata={"matters": m, "thread": th, **({"answers": a} if script else {})})
-               for i, x, t, m, th, a in CASES]
+    samples = [
+        Sample(id=i, input=x, target=t, metadata={"matters": m, "thread": th, **({"answers": a} if script else {})})
+        for i, x, t, m, th, a in CASES
+    ]
     return Task(dataset=samples, solver=[scripted()] if script else [generate()], scorer=match(), epochs=2)
 
 
