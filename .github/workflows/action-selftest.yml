@@ -1,0 +1,122 @@
+name: Action self-test
+
+# Runs the action in this repository (uses: ./) on both rounds of the tickets example and checks its outputs.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  round2-passes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # the action posts its comment on pull requests from this repository
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gate on round 2
+        id: gate
+        uses: ./
+        with:
+          labels: examples/tickets/labels_round2.csv
+          expectations: examples/tickets/expectations_round2.json
+          fail-on: worse,not-shown,costly-miss-limit,undecided
+          artifact-name: mbyt-eval-report-round2
+
+      - name: Check the outputs
+        shell: bash
+        env:
+          DECISION: ${{ steps.gate.outputs.decision }}
+          DECISION_TEXT: ${{ steps.gate.outputs.decision-text }}
+          SYSTEM: ${{ steps.gate.outputs.system }}
+          ACCURACY: ${{ steps.gate.outputs.accuracy }}
+          INTERVAL: ${{ steps.gate.outputs.interval }}
+          DIFF: ${{ steps.gate.outputs.diff }}
+          DIFF_INTERVAL: ${{ steps.gate.outputs.diff-interval }}
+          MISSES: ${{ steps.gate.outputs.costly-misses }}
+          MATTER: ${{ steps.gate.outputs.cases-that-matter }}
+          PASSED: ${{ steps.gate.outputs.passed }}
+          RESULT_JSON: ${{ steps.gate.outputs.result-json }}
+          RESULT_PAGE: ${{ steps.gate.outputs.result-page }}
+        run: |
+          set -x
+          test "$DECISION" = ship
+          test "$DECISION_TEXT" = "SHIP, AND RE-MEASURE ON CHANGE"
+          test "$SYSTEM" = keyword_v2
+          test "$ACCURACY" = 0.9267
+          test "$DIFF" = 0.3667
+          test "$MISSES" = 1
+          test "$MATTER" = 19
+          test "$PASSED" = true
+          [[ "$INTERVAL" =~ ^0\.[0-9]{4},0\.[0-9]{4}$ ]]
+          [[ "$DIFF_INTERVAL" =~ ^0\.[0-9]{4},0\.[0-9]{4}$ ]]
+          python -c "import json,sys; assert json.load(open(sys.argv[1]))['decision']['code'] == 'ship'" "$RESULT_JSON"
+          grep -q "SHIP, AND RE-MEASURE ON CHANGE" "$RESULT_PAGE"
+
+  round1-fails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gate on round 1 (must fail)
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          labels: examples/tickets/labels.csv
+          expectations: examples/tickets/expectations.json
+          fail-on: not-shown
+          comment: "false"
+          artifact-name: mbyt-eval-report-round1
+          output-dir: ${{ runner.temp }}/round1
+
+      - name: Check that it failed, and why
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.gate.outcome }}
+          RESULT_JSON: ${{ runner.temp }}/round1/result.json
+          STATE: ${{ runner.temp }}/round1/state.json
+        run: |
+          set -x
+          test "$OUTCOME" = failure
+          python - "$RESULT_JSON" "$STATE" <<'EOF'
+          import json, sys
+          result, state = (json.load(open(p)) for p in sys.argv[1:])
+          assert result["decision"]["code"] == "not_shown", result["decision"]
+          assert state["outputs"]["decision"] == "not_shown", state["outputs"]
+          assert state["outputs"]["passed"] == "false"
+          assert [r.split(":")[0] for r in state["reasons"]] == ["not-shown"], state["reasons"]
+          EOF
+
+  round1-passes-default-policy:
+    # The default fail-on (worse) lets round 1 through: its interval includes zero, it is not below it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gate on round 1 with the default policy
+        id: gate
+        uses: ./
+        with:
+          labels: examples/tickets/labels.csv
+          expectations: examples/tickets/expectations.json
+          comment: "false"
+          report: "false"
+      - name: Check the outputs
+        shell: bash
+        env:
+          DECISION: ${{ steps.gate.outputs.decision }}
+          PASSED: ${{ steps.gate.outputs.passed }}
+        run: |
+          set -x
+          test "$DECISION" = not_shown
+          test "$PASSED" = true

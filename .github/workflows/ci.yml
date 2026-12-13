@@ -44,6 +44,8 @@ jobs:
           - { os: macos-latest, python: "3.13", extras: "sklearn" }
           - { os: windows-latest, python: "3.13", extras: "" }
           - { os: windows-latest, python: "3.13", extras: "sklearn" }
+          - { os: ubuntu-latest, python: "3.10", extras: "mcp" }
+          - { os: ubuntu-latest, python: "3.13", extras: "all" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

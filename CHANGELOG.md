@@ -4,6 +4,15 @@
 
 From 0.13.0 the kit follows [semantic versioning](https://semver.org/). The public surface is the command line (commands, flags, printed text and the keys of the JSON files it writes) and the Python names listed in `mbyt.__all__`; everything else inside the package is private. Before 1.0 a minor version (0.x.0) may change the public surface, and when it does the change is listed here under **Breaking**; a patch version (0.x.y) never does. Version 1.0 comes with protocol 1.0. The protocol version (0.9) is separate from the kit version.
 
+## 0.14.0 (unreleased)
+
+Protocol version stays 0.9. No command changes its output.
+
+- **GitHub Action "MBYT Eval Gate".** `uses: federicolucca/measure-before-you-train@v0` (composite action, `action.yml` at the repository root). Installs the kit at the action's own version, runs `measure`, sets outputs (`decision`, `decision-text`, `accuracy`, `interval`, `diff`, `diff-interval`, `costly-misses`, `cases-that-matter`, `passed`, `result-json`, `result-page` and more), writes the one-page result to the job summary, posts one pull request comment updated in place (skipped on forks without write permission), and fails per `fail-on`: `worse` (default), `not-shown`, `costly-miss-limit`, `undecided`. A `costly-miss-limit` set in the workflow is printed on the page as not pre-registered. `adapter` runs `mbyt convert` first; `report` and `card` attach `mbyt report` output as a workflow artifact when the installed kit has that command. Only the workflow's `GITHUB_TOKEN` and official `actions/*` actions are used.
+- `examples/ci/mbyt-gate.yml`: a ready workflow on the tickets example (round 2 passes; round 1 fails with `fail-on: not-shown`). This repository tests the action on both rounds in `.github/workflows/action-selftest.yml`.
+- **MCP server.** `pip install "measure-before-you-train[mcp]"` adds the `mbyt-mcp` console script, a stdio [MCP](https://modelcontextprotocol.io) server with four tools: `measure`, `baseline` (do-nothing competitors; TF-IDF only if scikit-learn is importable, and the answer says whether it ran), `judge_check` and `compare`. Arguments are local file paths, opened read-only after being resolved and checked to be files; nothing is written unless `out_path` is given (and then only a new file); no network. The `mcp` package is imported only when the server starts, so the core still has no dependencies; works with `mcp` 1.x (FastMCP) and 2.x (MCPServer). The `[all]` extra now includes `[mcp]`.
+- `examples/mcp/`: README with a Claude Desktop configuration (installed and `uvx`), and a draft `server.json` for the official MCP registry (not submitted).
+
 ## 0.13.0
 
 Protocol version stays 0.9. No number changes: every command prints the same text as in 0.12.0 on the same input.
