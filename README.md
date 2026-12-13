@@ -54,7 +54,7 @@ pip install -e ".[sklearn]"
 python -m pytest                          # a few seconds (python -m unittest discover tests also works)
 ```
 
-The examples read files in `examples/`, which are in the repository, not in the package.
+**Use the examples:** they need a checkout, because `examples/` is in the repository, not in the package. Run them from the root of the clone: `git clone https://github.com/federicolucca/measure-before-you-train && cd measure-before-you-train && pip install -e .`, then `python examples/<name>/build_example.py` and the commands in each example's README.
 
 ## Use it in one page
 
