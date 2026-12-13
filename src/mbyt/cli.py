@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__, tools
+from .adapters.command import add_convert_parser
 from .core import (
     SheetError,
     breakdown,
@@ -611,6 +612,8 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---- report (kept in report.py; this one call registers it)
     add_report_parser(sub)
+    # convert: adapters for other eval tools (all of it lives in src/mbyt/adapters/)
+    add_convert_parser(sub)
 
     args = parser.parse_args(argv)
     try:

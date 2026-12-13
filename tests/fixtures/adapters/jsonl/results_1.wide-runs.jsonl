@@ -1,0 +1,4 @@
+{"id": "c1", "label": "refuse", "pred.modelA": "refuse", "pred.modelB": "approve", "score.modelA": 0.9, "thread": "t1", "matters": true, "run": 1}
+{"id": "c1", "label": "refuse", "pred.modelA": "approve", "pred.modelB": "approve", "score.modelA": 0.4, "thread": "t1", "matters": true, "run": 2}
+{"id": "c2", "label": "approve", "pred.modelA": "approve", "pred.modelB": "approve", "score.modelA": 0.1, "thread": "t1", "matters": false, "run": 1}
+{"id": "c2", "label": "approve", "pred.modelA": "approve", "pred.modelB": "refuse", "score.modelA": 0.2, "thread": "t1", "matters": false, "run": 2}

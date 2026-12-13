@@ -1,0 +1,12 @@
+{"_note": "Hand-written from the DeepEval 4.3.7 TestRun model (camelCase, None keys left out) for cases the real run does not cover: a metric that errored (no score, error set), a flaky metric, duplicate test names, no hyperparameters.model, a conversational test case.",
+ "identifier": "edge-run", "testPassed": 1, "testFailed": 2, "runDuration": 1.0,
+ "testCases": [
+  {"name": "dup", "input": "q1", "actualOutput": "refuse", "expectedOutput": "refuse", "success": true, "flaky": false, "order": 0,
+   "metricsData": [{"name": "GEval", "threshold": 0.5, "success": true, "score": 0.8, "reason": "ok", "strictMode": false, "flaky": false},
+                   {"name": "Tone", "threshold": 0.5, "success": false, "score": 0.1, "reason": "rude", "strictMode": false, "flaky": true}]},
+  {"name": "dup", "input": "q2", "actualOutput": "approve", "expectedOutput": "refuse", "success": false, "flaky": false, "order": 1,
+   "metricsData": [{"name": "GEval", "threshold": 0.5, "success": false, "strictMode": false, "flaky": false, "error": "judge model timeout"},
+                   {"name": "Tone", "threshold": 0.5, "success": true, "score": 0.9, "reason": "polite", "strictMode": false, "flaky": true}]}],
+ "conversationalTestCases": [
+  {"name": "conv1", "scenario": "customer asks for a refund twice", "expectedOutcome": "refuse", "success": false, "order": 2, "metadata": {"matters": "yes"},
+   "metricsData": [{"name": "GEval", "threshold": 0.5, "success": false, "score": 0.3, "reason": "approved", "strictMode": false, "flaky": false}]}]}

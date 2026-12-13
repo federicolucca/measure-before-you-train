@@ -11,6 +11,14 @@ command line). Everything else is private and may change.
 
 __version__ = "0.13.0"
 
+from .adapters import (
+    from_deepeval,
+    from_inspect,
+    from_jsonl,
+    from_openai_evals,
+    from_promptfoo,
+    from_ragas,
+)
 from .api import (
     BaselineResult,
     Comparison,
@@ -51,6 +59,12 @@ __all__ = [
     "baseline",
     "compare",
     "dumb",
+    "from_deepeval",
+    "from_inspect",
+    "from_jsonl",
+    "from_openai_evals",
+    "from_promptfoo",
+    "from_ragas",
     "judge_check",
     "load_sheet",
     "lock",

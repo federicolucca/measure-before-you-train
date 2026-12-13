@@ -110,6 +110,12 @@ class PublicSurface(unittest.TestCase):
             "JudgeRates",
             "JudgeApplied",
             "Sheet",
+            "from_promptfoo",
+            "from_inspect",
+            "from_deepeval",
+            "from_ragas",
+            "from_openai_evals",
+            "from_jsonl",
         }
         self.assertEqual(set(mbyt.__all__), expected)
         for name in mbyt.__all__:
