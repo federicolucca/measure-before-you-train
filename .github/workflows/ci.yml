@@ -18,8 +18,8 @@ jobs:
     name: ruff and mypy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Install
@@ -47,8 +47,8 @@ jobs:
           - { os: ubuntu-latest, python: "3.10", extras: "mcp" }
           - { os: ubuntu-latest, python: "3.13", extras: "all" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Install the package (not editable, so packaging bugs show) and the dev tools
@@ -83,7 +83,7 @@ jobs:
           python -c "import json; print('Coverage: %.1f%%' % json.load(open('coverage.json'))['totals']['percent_covered'])" >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the coverage report of the reference job for the badge
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13' && matrix.extras == 'sklearn'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: coverage-json
           path: coverage.json
@@ -93,8 +93,8 @@ jobs:
     name: build and install both distributions
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Build sdist and wheel
@@ -133,7 +133,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: coverage-json
       - name: Write the badge JSON
