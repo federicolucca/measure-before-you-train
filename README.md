@@ -204,6 +204,13 @@ python -m mbyt agree examples/tickets/labels_round2.csv examples/tickets/second_
 python -m mbyt curve examples/tickets/labels_tools.csv --sizes 10 25 50 100
 ```
 
+To hand the result to people who will not read the JSON, `report` writes one self-contained HTML page (offline, no script); `--pdf` and a PNG `--card` need `pip install "measure-before-you-train[report]"`:
+
+```bash
+python -m mbyt measure examples/tickets/labels_round2.csv --expect examples/tickets/expectations_round2.json -o round2.json
+python -m mbyt report round2.json --sheet examples/tickets/labels_round2.csv --expect examples/tickets/expectations_round2.json -o report.html
+```
+
 Round 1 ends in `not shown`: the keyword rules score 56.6% against 54.1% for always answering `how_to`, and the interval of the difference includes zero. Round 2 judges a corrected set of rules on 150 fresh cases and ends in ship. Because the tickets come from a small set of templates, round 2 is easier than fresh production data would be.
 
 ### More examples
