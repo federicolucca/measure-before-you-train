@@ -1,0 +1,19 @@
+{
+  "system": "model",
+  "cases_asked_twice": 150,
+  "same_answer": 145,
+  "same_answer_rate": 0.9667,
+  "ci95": [
+    0.9243,
+    0.9857
+  ],
+  "accuracy_first": 0.86,
+  "accuracy_second": 0.8333,
+  "changed_ids": [
+    "T0562",
+    "T0040",
+    "T0573",
+    "T0077",
+    "T0974"
+  ]
+}

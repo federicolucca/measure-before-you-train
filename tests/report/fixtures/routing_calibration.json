@@ -1,0 +1,32 @@
+{
+  "system": "agent",
+  "cases": 200,
+  "accuracy": 0.51,
+  "mean_confidence": 0.8613,
+  "ece": 0.3513,
+  "mean_confidence_when_right": 0.865,
+  "mean_confidence_when_wrong": 0.8574,
+  "bins": [
+    {
+      "from": 0.7,
+      "to": 0.8,
+      "cases": 33,
+      "mean_confidence": 0.7594,
+      "accuracy": 0.5152
+    },
+    {
+      "from": 0.8,
+      "to": 0.9,
+      "cases": 102,
+      "mean_confidence": 0.8447,
+      "accuracy": 0.4902
+    },
+    {
+      "from": 0.9,
+      "to": 1.0,
+      "cases": 65,
+      "mean_confidence": 0.9391,
+      "accuracy": 0.5385
+    }
+  ]
+}
