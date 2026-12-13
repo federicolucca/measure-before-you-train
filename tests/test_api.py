@@ -139,12 +139,22 @@ class PublicSurface(unittest.TestCase):
     def test_version_is_semver(self):
         self.assertRegex(mbyt.__version__, r"^\d+\.\d+\.\d+$")
 
-    def test_alias_distribution_pins_the_same_version(self):
-        text = (ROOT / "alias" / "mbyt" / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertEqual(re.search(r'^version = "([^"]+)"', text, re.M).group(1), mbyt.__version__)
-        pins = re.findall(r"measure-before-you-train(?:\[\w+\])?==([0-9.]+)", text)
-        self.assertTrue(pins)
-        self.assertEqual(set(pins), {mbyt.__version__})
+    def test_alias_distributions_pin_the_same_version(self):
+        for name in ("mbyt", "mbyt-mcp"):
+            with self.subTest(name=name):
+                text = (ROOT / "alias" / name / "pyproject.toml").read_text(encoding="utf-8")
+                self.assertEqual(re.search(r'^version = "([^"]+)"', text, re.M).group(1), mbyt.__version__)
+                pins = re.findall(r"measure-before-you-train(?:\[\w+\])?==([0-9.]+)", text)
+                self.assertTrue(pins)
+                self.assertEqual(set(pins), {mbyt.__version__})
+
+    def test_mcp_registry_entry_matches_the_mbyt_mcp_package(self):
+        server = json.loads((ROOT / "examples" / "mcp" / "server.json").read_text(encoding="utf-8"))
+        readme = (ROOT / "alias" / "mbyt-mcp" / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"<!-- mcp-name: {server['name']} -->", readme)
+        self.assertEqual(server["packages"][0]["identifier"], "mbyt-mcp")
+        self.assertEqual({server["version"], server["packages"][0]["version"]}, {mbyt.__version__})
+        self.assertLessEqual(len(server["description"]), 100)
 
 
 class MeasureApi(unittest.TestCase):
