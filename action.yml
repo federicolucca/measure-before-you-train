@@ -1,0 +1,186 @@
+name: MBYT Eval Gate
+description: >-
+  Fail a pull request when your AI agent is not shown to beat a competitor that reads nothing:
+  grouped-bootstrap intervals, costly misses, a ship / fix / not-shown decision, a PR comment.
+author: Federico Lucca
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  labels:
+    description: Label sheet (CSV, JSON or JSON Lines), or the output of the tool named in adapter.
+    required: true
+  expectations:
+    description: Expectations file (JSON). Its .lock next to it must match, or the page says it was not pre-registered.
+    required: false
+    default: ""
+  systems:
+    description: Comma list of systems to report (default all pred.* columns).
+    required: false
+    default: ""
+  system:
+    description: The system the decision is about (default the one the expectations name, else the first).
+    required: false
+    default: ""
+  vs:
+    description: A system on the sheet used as the competitor (default "always the most common label").
+    required: false
+    default: ""
+  adapter:
+    description: none, promptfoo, inspect, deepeval, ragas or jsonl. Anything but none runs `mbyt convert <adapter>` first.
+    required: false
+    default: none
+  fail-on:
+    description: Comma list of worse, not-shown, costly-miss-limit, undecided (or none).
+    required: false
+    default: worse
+  costly-miss-limit:
+    description: Overrides max_missed_costly. The override is printed on the page, so it shows it was not pre-registered.
+    required: false
+    default: ""
+  comment:
+    description: Post or update one comment on the pull request.
+    required: false
+    default: "true"
+  report:
+    description: Render report.html with `mbyt report` (when the installed kit has it) and upload it as a workflow artifact.
+    required: false
+    default: "true"
+  card:
+    description: Also render card.png (installs the [report] extra), add it to the artifact and link it in the comment.
+    required: false
+    default: "false"
+  artifact-name:
+    description: Name of the uploaded artifact. Change it when the action runs more than once in a workflow.
+    required: false
+    default: mbyt-eval-report
+  output-dir:
+    description: Where result.json, result.md and the report are written (default $RUNNER_TEMP/mbyt-gate).
+    required: false
+    default: ""
+  python-version:
+    description: Python used to run the kit.
+    required: false
+    default: "3.12"
+  mbyt-version:
+    description: Version of measure-before-you-train to install (default the action's own).
+    required: false
+    default: ""
+  github-token:
+    description: Token for the PR comment. The workflow's GITHUB_TOKEN with pull-requests write permission is enough.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  decision:
+    description: "Decision code: ship, fix, not_shown, worse, undecided, or none without expectations."
+    value: ${{ steps.measure.outputs.decision }}
+  decision-text:
+    description: The decision as printed for people.
+    value: ${{ steps.measure.outputs.decision-text }}
+  system:
+    description: The system the outputs are about.
+    value: ${{ steps.measure.outputs.system }}
+  accuracy:
+    description: Accuracy of the judged system (0 to 1).
+    value: ${{ steps.measure.outputs.accuracy }}
+  interval:
+    description: 95% interval of the accuracy, "low,high".
+    value: ${{ steps.measure.outputs.interval }}
+  diff:
+    description: Difference from the competitor (0 to 1, signed).
+    value: ${{ steps.measure.outputs.diff }}
+  diff-interval:
+    description: 95% interval of the difference, "low,high".
+    value: ${{ steps.measure.outputs.diff-interval }}
+  costly-misses:
+    description: Cases that matter the judged system missed (empty without a matters column).
+    value: ${{ steps.measure.outputs.costly-misses }}
+  cases-that-matter:
+    description: Cases that matter in the sample (empty without a matters column).
+    value: ${{ steps.measure.outputs.cases-that-matter }}
+  passed:
+    description: '"true" when no fail-on condition holds.'
+    value: ${{ steps.measure.outputs.passed }}
+  result-json:
+    description: Path of result.json.
+    value: ${{ steps.measure.outputs.result-json }}
+  result-page:
+    description: Path of the one-page result (Markdown).
+    value: ${{ steps.measure.outputs.result-page }}
+  report-html:
+    description: Path of report.html (empty when the kit has no report command or report is false).
+    value: ${{ steps.measure.outputs.report-html }}
+  artifact-url:
+    description: Link to the uploaded report artifact (empty when nothing was uploaded).
+    value: ${{ steps.upload.outputs.artifact-url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install measure-before-you-train
+      shell: bash
+      env:
+        MBYT_VERSION: ${{ inputs.mbyt-version }}
+        ACTION_REF: ${{ github.action_ref }}
+        CARD: ${{ inputs.card }}
+      run: |
+        extra=""
+        if [ "$CARD" = "true" ]; then extra="[report]"; fi
+        if [ -n "$MBYT_VERSION" ]; then
+          spec="measure-before-you-train${extra}==${MBYT_VERSION#v}"
+        elif [[ "$ACTION_REF" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          # A release tag: the same version from PyPI.
+          spec="measure-before-you-train${extra}==${ACTION_REF#v}"
+        else
+          # A branch, a moving major tag (v0), a commit or a local `uses: ./`: the kit in the action's own checkout.
+          spec="${GITHUB_ACTION_PATH}${extra}"
+        fi
+        echo "Installing $spec"
+        python -m pip install --disable-pip-version-check --quiet "$spec"
+        mbyt --version
+
+    - name: Measure
+      id: measure
+      shell: bash
+      env:
+        MBYT_LABELS: ${{ inputs.labels }}
+        MBYT_EXPECTATIONS: ${{ inputs.expectations }}
+        MBYT_SYSTEMS: ${{ inputs.systems }}
+        MBYT_SYSTEM: ${{ inputs.system }}
+        MBYT_VS: ${{ inputs.vs }}
+        MBYT_ADAPTER: ${{ inputs.adapter }}
+        MBYT_FAIL_ON: ${{ inputs.fail-on }}
+        MBYT_COSTLY_MISS_LIMIT: ${{ inputs.costly-miss-limit }}
+        MBYT_COMMENT: ${{ inputs.comment }}
+        MBYT_REPORT: ${{ inputs.report }}
+        MBYT_CARD: ${{ inputs.card }}
+        MBYT_OUTPUT_DIR: ${{ inputs.output-dir }}
+      run: python -I "$GITHUB_ACTION_PATH/src/mbyt/_action.py" measure
+
+    - name: Upload the report
+      id: upload
+      if: steps.measure.outputs.report-html != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: |
+          ${{ steps.measure.outputs.report-html }}
+          ${{ steps.measure.outputs.card-png }}
+          ${{ steps.measure.outputs.result-json }}
+          ${{ steps.measure.outputs.result-page }}
+        overwrite: true
+        if-no-files-found: warn
+
+    - name: Summary, PR comment and gate
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        STATE: ${{ steps.measure.outputs.state }}
+        ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+      run: python -I "$GITHUB_ACTION_PATH/src/mbyt/_action.py" finish "$STATE" "$ARTIFACT_URL"

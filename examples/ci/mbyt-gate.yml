@@ -1,0 +1,46 @@
+# Copy to .github/workflows/mbyt-gate.yml in your repository and point the paths at your own sheet.
+#
+# On every pull request: measure the labelled sample, write the one-page result to the job summary,
+# post (or update) one comment on the pull request, and fail the check per fail-on.
+# Here it runs on the bundled tickets example: round 2 ('keyword_v2') passes every condition.
+name: MBYT eval gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # the PR comment; on pull requests from forks the token is read-only and the comment is skipped
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Round 2 must ship
+        id: gate
+        uses: federicolucca/measure-before-you-train@v0
+        with:
+          labels: examples/tickets/labels_round2.csv
+          expectations: examples/tickets/expectations_round2.json # its .lock must match
+          fail-on: worse,not-shown,costly-miss-limit,undecided
+
+      - name: Use the outputs
+        run: |
+          echo "decision: ${{ steps.gate.outputs.decision }}"
+          echo "accuracy: ${{ steps.gate.outputs.accuracy }} [${{ steps.gate.outputs.interval }}]"
+          echo "vs competitor: ${{ steps.gate.outputs.diff }} [${{ steps.gate.outputs.diff-interval }}]"
+          echo "costly misses: ${{ steps.gate.outputs.costly-misses }} of ${{ steps.gate.outputs.cases-that-matter }}"
+
+      # Round 1 ('keyword') is not shown to beat "always how_to": with fail-on: not-shown this step fails
+      # the check, and the comment says why. (The default, fail-on: worse, would let it through: its
+      # interval includes zero, it does not lie entirely below it.)
+      #
+      # - name: Round 1 fails
+      #   uses: federicolucca/measure-before-you-train@v0
+      #   with:
+      #     labels: examples/tickets/labels.csv
+      #     expectations: examples/tickets/expectations.json
+      #     fail-on: not-shown
+      #     artifact-name: mbyt-eval-report-round1 # a second run in the same workflow needs its own name
