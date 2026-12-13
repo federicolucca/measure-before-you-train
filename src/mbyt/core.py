@@ -7,7 +7,7 @@ import hashlib
 import json
 import random
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, TypedDict
@@ -85,11 +85,11 @@ def normalise_rows(records: Iterable[object], source: str) -> tuple[list[str], l
     seen: set[str] = set()
     raw: list[dict[str, object]] = []
     for k, record in enumerate(records):
-        if not isinstance(record, dict):
+        if not isinstance(record, Mapping):
             raise SheetError(f"{source}: record {k + 1} is not an object with named columns")
-        raw.append(record)
-        for key in record:
-            name = str(key)
+        named = {str(key): value for key, value in record.items()}
+        raw.append(named)
+        for name in named:
             if name not in seen:
                 seen.add(name)
                 fields.append(name)
