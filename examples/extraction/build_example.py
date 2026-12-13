@@ -14,6 +14,7 @@ better on others. It says nothing about any real system.
 Run from the repository root:
     python examples/extraction/build_example.py
 """
+
 from __future__ import annotations
 
 import random
@@ -45,7 +46,20 @@ CUSTOMER = ("Northwind Trading Ltd", "IT01234567890")
 # Probability that the made-up agent gets each field right.
 AGENT_RIGHT = {"invoice_number": 0.94, "date": 0.92, "total": 0.96, "vat_id": 0.96, "supplier_name": 0.88}
 
-MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 
 
 def money(x: float, comma: bool) -> str:
@@ -74,27 +88,67 @@ def make_doc(rng: random.Random, k: int) -> dict:
     gold = {"invoice_number": number, "date": iso, "total": f"{total:.2f}", "vat_id": sup[1], "supplier_name": sup[0]}
     if layout == "A":
         date_s, order_s = iso, f"{year}-{month:02d}-{order_day:02d}"
-        lines = [sup[0], f"VAT {sup[1]}", "", f"Invoice No: {number}", f"Date: {date_s}", f"Your order: {po} of {order_s}",
-                 "", f"Bill to: {CUSTOMER[0]}, VAT {CUSTOMER[1]}", "", f"Subtotal {money(net, comma)}",
-                 f"VAT 22% {money(vat, comma)}", f"Total {money(total, comma)}", f"Payment due {year}-{due_month:02d}-{day:02d}"]
+        lines = [
+            sup[0],
+            f"VAT {sup[1]}",
+            "",
+            f"Invoice No: {number}",
+            f"Date: {date_s}",
+            f"Your order: {po} of {order_s}",
+            "",
+            f"Bill to: {CUSTOMER[0]}, VAT {CUSTOMER[1]}",
+            "",
+            f"Subtotal {money(net, comma)}",
+            f"VAT 22% {money(vat, comma)}",
+            f"Total {money(total, comma)}",
+            f"Payment due {year}-{due_month:02d}-{day:02d}",
+        ]
     elif layout == "B":
         order_s = f"{order_day:02d}/{month:02d}/{year}"
         date_s = f"{day:02d}/{month:02d}/{year}"
-        lines = ["INVOICE", f"Bill to: {CUSTOMER[0]}", f"VAT {CUSTOMER[1]}", f"Order {po} dated {order_s}", "",
-                 f"Invoice number {number}", f"Invoice date {date_s}", "", f"Net amount {money(net, comma)}",
-                 f"VAT {money(vat, comma)}", f"Amount due {money(total, comma)}", "", sup[0], f"VAT ID {sup[1]}"]
+        lines = [
+            "INVOICE",
+            f"Bill to: {CUSTOMER[0]}",
+            f"VAT {CUSTOMER[1]}",
+            f"Order {po} dated {order_s}",
+            "",
+            f"Invoice number {number}",
+            f"Invoice date {date_s}",
+            "",
+            f"Net amount {money(net, comma)}",
+            f"VAT {money(vat, comma)}",
+            f"Amount due {money(total, comma)}",
+            "",
+            sup[0],
+            f"VAT ID {sup[1]}",
+        ]
     else:
         order_s = f"{order_day:02d}.{month:02d}.{year}"
         date_s = f"{day:02d}.{month:02d}.{year}"
-        lines = ["[logo]", sup[0], f"USt-IdNr. {sup[1]}", f"Bestellung {po} vom {order_s}", "",
-                 f"Rechnung {number}", f"Rechnungsdatum {date_s}", f"Kunde: {CUSTOMER[0]} ({CUSTOMER[1]})", "",
-                 f"Zwischensumme {money(net, comma)}", f"MwSt 22% {money(vat, comma)}", f"Gesamtbetrag {money(total, comma)}"]
+        lines = [
+            "[logo]",
+            sup[0],
+            f"USt-IdNr. {sup[1]}",
+            f"Bestellung {po} vom {order_s}",
+            "",
+            f"Rechnung {number}",
+            f"Rechnungsdatum {date_s}",
+            f"Kunde: {CUSTOMER[0]} ({CUSTOMER[1]})",
+            "",
+            f"Zwischensumme {money(net, comma)}",
+            f"MwSt 22% {money(vat, comma)}",
+            f"Gesamtbetrag {money(total, comma)}",
+        ]
     decoys = {  # what a careless extractor would return instead
         "invoice_number": [po, number[:-1], number.replace("INV", "INV ")],
         "date": [order_s, date_s],
         "total": [f"{net:.2f}", f"{vat:.2f}", money(total, True)],
         "vat_id": [CUSTOMER[1]],
-        "supplier_name": [sup[0].split()[0], sup[0].replace(" Ltd", "").replace(" GmbH", "").replace(" S.r.l.", ""), "INVOICE"],
+        "supplier_name": [
+            sup[0].split()[0],
+            sup[0].replace(" Ltd", "").replace(" GmbH", "").replace(" S.r.l.", ""),
+            "INVOICE",
+        ],
     }
     return {"doc": f"D{k:03d}", "layout": layout, "text": "\n".join(lines), "gold": gold, "decoys": decoys}
 
@@ -117,7 +171,9 @@ def first_match(field: str, text: str) -> str:
         if not found:
             return ""
         last = found[-1]
-        return last.replace(",", "") if re.fullmatch(r"[\d,]+\.\d{2}", last) else last  # strips 1,234.50 -> 1234.50, not 1.234,50
+        return (
+            last.replace(",", "") if re.fullmatch(r"[\d,]+\.\d{2}", last) else last
+        )  # strips 1,234.50 -> 1234.50, not 1.234,50
     if field == "vat_id":
         found = [v for v in RULES[field].findall(text) if v != CUSTOMER[1]]
         return found[0] if found else ""
@@ -137,13 +193,28 @@ def main() -> None:
             n += 1
             gold = d["gold"][field]
             value = gold if agent.random() < AGENT_RIGHT[field] else agent.choice(d["decoys"][field])
-            rows.append({
-                "id": f"X{n:03d}", "thread": d["doc"], "field": field, "layout": d["layout"],
-                "pred.agent": value, "pred.firstmatch": first_match(field, d["text"]),
-                "label": gold, "matters": int(field == "total" and big),
-            })
-    write_csv(HERE / "labels.csv", ["id", "thread", "field", "layout", "pred.agent", "pred.firstmatch", "label", "matters"], rows)
-    write_csv(HERE / "documents.csv", ["doc", "layout", "text"], [{"doc": d["doc"], "layout": d["layout"], "text": d["text"]} for d in docs])
+            rows.append(
+                {
+                    "id": f"X{n:03d}",
+                    "thread": d["doc"],
+                    "field": field,
+                    "layout": d["layout"],
+                    "pred.agent": value,
+                    "pred.firstmatch": first_match(field, d["text"]),
+                    "label": gold,
+                    "matters": int(field == "total" and big),
+                }
+            )
+    write_csv(
+        HERE / "labels.csv",
+        ["id", "thread", "field", "layout", "pred.agent", "pred.firstmatch", "label", "matters"],
+        rows,
+    )
+    write_csv(
+        HERE / "documents.csv",
+        ["doc", "layout", "text"],
+        [{"doc": d["doc"], "layout": d["layout"], "text": d["text"]} for d in docs],
+    )
     print(f"documents.csv: {len(docs)} documents; labels.csv: {len(rows)} rows (document x field)")
 
 

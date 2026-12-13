@@ -4,13 +4,18 @@ Planning uses a closed formula (Wilson interval).
 Results use a bootstrap that resamples whole groups (threads), so that
 near-duplicate cases do not make the interval look narrower than it is.
 """
+
 from __future__ import annotations
 
 import math
 import random
 from collections import defaultdict
+from collections.abc import Callable
 
 Z95 = 1.959963984540054
+
+Statistic = Callable[[list[int]], float | None]
+"""A statistic of a resample: takes row indices (with repetitions), returns a number or None."""
 
 
 def wilson(successes: float, n: float, z: float = Z95) -> tuple[float, float]:
@@ -48,8 +53,14 @@ def percentile(sorted_values: list[float], q: float) -> float:
     return sorted_values[lo] + (sorted_values[hi] - sorted_values[lo]) * (pos - lo)
 
 
-def cluster_bootstrap(groups: list[str], weights: list[float], columns: dict[str, list[float]],
-                      statistics: dict, n_boot: int = 2000, seed: int = 0) -> dict:
+def cluster_bootstrap(
+    groups: list[str],
+    weights: list[float],
+    columns: dict[str, list[float]],
+    statistics: dict[str, Statistic],
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict[str, tuple[float, float]]:
     """Percentile bootstrap that resamples groups with replacement.
 
     columns: named per-row numeric columns.

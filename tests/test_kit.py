@@ -1,4 +1,5 @@
 """Run with:  python -m pytest   (or: python -m unittest discover tests)"""
+
 import json
 import sys
 import tempfile
@@ -8,8 +9,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from mbyt.core import (SheetError, breakdown, draw_sample, fingerprint, load_expectations, load_sheet,  # noqa: E402
-                       lock_expectations, measure, write_csv)
+from mbyt.core import (  # noqa: E402
+    SheetError,
+    breakdown,
+    draw_sample,
+    fingerprint,
+    load_expectations,
+    load_sheet,
+    lock_expectations,
+    measure,
+    write_csv,
+)
 from mbyt.stats import cohen_kappa, margin_at, wilson  # noqa: E402
 
 EXAMPLE = ROOT / "examples" / "tickets"
@@ -27,9 +37,16 @@ def make_rows(n_right, n_wrong, missed, matter=10):
     rows = []
     for i in range(100):
         label = "x" if i < 60 else "y"
-        rows.append({"id": f"c{i}", "thread": f"t{i}", "label": label, "matters": int(i >= 100 - matter),
-                     "pred.a": label if i < n_right else ("y" if label == "x" else "x"),
-                     "acted.a": 1})
+        rows.append(
+            {
+                "id": f"c{i}",
+                "thread": f"t{i}",
+                "label": label,
+                "matters": int(i >= 100 - matter),
+                "pred.a": label if i < n_right else ("y" if label == "x" else "x"),
+                "acted.a": 1,
+            }
+        )
     for r in [r for r in rows if r["matters"]][:missed]:
         r["acted.a"] = 0
     assert n_right + n_wrong == 100
@@ -248,8 +265,11 @@ class Tools(unittest.TestCase):
 
     def test_fleiss_matches_perfect_and_three_raters(self):
         self.assertEqual(tools.fleiss_kappa([["a", "b", "a"], ["a", "b", "a"], ["a", "b", "a"]]), 1.0)
-        raters = {"r1": {"1": "a", "2": "b", "3": "a", "4": "b"}, "r2": {"1": "a", "2": "b", "3": "b", "4": "b"},
-                  "r3": {"1": "a", "2": "a", "3": "a", "4": "b"}}
+        raters = {
+            "r1": {"1": "a", "2": "b", "3": "a", "4": "b"},
+            "r2": {"1": "a", "2": "b", "3": "b", "4": "b"},
+            "r3": {"1": "a", "2": "a", "3": "a", "4": "b"},
+        }
         out = tools.agree(raters, n_boot=200)
         self.assertEqual(len(out["pairs"]), 3)
         self.assertIn("fleiss_kappa", out)
@@ -257,6 +277,7 @@ class Tools(unittest.TestCase):
 
 try:
     import sklearn  # noqa: F401
+
     HAVE_SKLEARN = True
 except ImportError:
     HAVE_SKLEARN = False
@@ -269,6 +290,7 @@ class Learn(unittest.TestCase):
 
     def test_baseline_columns_can_be_measured(self):
         from mbyt import learn
+
         info = learn.add_baseline(self.fields, self.rows)
         self.assertIn("pred.tfidf_lr", info["columns"])
         self.assertTrue(all(r["pred.tfidf_lr"] for r in self.rows))
@@ -276,6 +298,7 @@ class Learn(unittest.TestCase):
 
     def test_curve_rises_on_the_example(self):
         from mbyt import learn
+
         points = learn.curve(self.fields, self.rows, sizes=[10, 100], repeats=5)["points"]
         self.assertEqual([p["labels"] for p in points], [10, 100])
         self.assertGreater(points[1]["accuracy"], points[0]["accuracy"])
@@ -304,8 +327,10 @@ class NewTools(unittest.TestCase):
 
     def test_passall_on_the_extraction_example(self):
         r = tools.passall(load_sheet(ROOT / "examples" / "extraction" / "labels.csv"), vs="firstmatch")
-        self.assertEqual((r["groups"], r["systems"]["agent"]["groups_passing"],
-                          r["systems"]["firstmatch"]["groups_passing"]), (50, 38, 24))
+        self.assertEqual(
+            (r["groups"], r["systems"]["agent"]["groups_passing"], r["systems"]["firstmatch"]["groups_passing"]),
+            (50, 38, 24),
+        )
         self.assertGreater(r["systems"]["agent"]["diff_ci95"][0], 0)
 
     def test_corrected_rate(self):
@@ -328,18 +353,27 @@ class NewTools(unittest.TestCase):
 
     def test_judge_split_never_splits_a_group(self):
         fields = ["id", "thread", "label", "pred.j"]
-        rows = [{"id": str(i), "thread": f"t{i // 2}", "label": "fail" if i % 3 == 0 else "pass",
-                 "pred.j": "fail" if i % 3 == 0 else "pass"} for i in range(60)]
+        rows = [
+            {
+                "id": str(i),
+                "thread": f"t{i // 2}",
+                "label": "fail" if i % 3 == 0 else "pass",
+                "pred.j": "fail" if i % 3 == 0 else "pass",
+            }
+            for i in range(60)
+        ]
         r = tools.judge(fields, rows, "j", fail="fail", seed=3)
         self.assertEqual(r["test"]["tpr"], 1.0)
         self.assertEqual(r["dev"]["cases"] % 2, 0)
 
     def test_transitions(self):
         fields = ["id", "last_ok", "first_fail"]
-        rows = [{"id": "1", "last_ok": "a", "first_fail": "b"},
-                {"id": "2", "last_ok": "a", "first_fail": "b"},
-                {"id": "3", "last_ok": "", "first_fail": "a"},
-                {"id": "4", "last_ok": "", "first_fail": ""}]
+        rows = [
+            {"id": "1", "last_ok": "a", "first_fail": "b"},
+            {"id": "2", "last_ok": "a", "first_fail": "b"},
+            {"id": "3", "last_ok": "", "first_fail": "a"},
+            {"id": "4", "last_ok": "", "first_fail": ""},
+        ]
         r = tools.transitions(fields, rows, states=["a", "b"])
         self.assertEqual((r["succeeded"], r["failed"]), (1, 3))
         self.assertEqual(r["rows_last_ok"], ["start", "a"])
@@ -348,9 +382,11 @@ class NewTools(unittest.TestCase):
 
     def test_stability_runs(self):
         fields = ["id", "label", "pred.r1", "pred.r2", "pred.r3"]
-        rows = [{"id": "1", "label": "x", "pred.r1": "x", "pred.r2": "x", "pred.r3": "x"},
-                {"id": "2", "label": "x", "pred.r1": "x", "pred.r2": "y", "pred.r3": "x"},
-                {"id": "3", "label": "y", "pred.r1": "x", "pred.r2": "x", "pred.r3": "x"}]
+        rows = [
+            {"id": "1", "label": "x", "pred.r1": "x", "pred.r2": "x", "pred.r3": "x"},
+            {"id": "2", "label": "x", "pred.r1": "x", "pred.r2": "y", "pred.r3": "x"},
+            {"id": "3", "label": "y", "pred.r1": "x", "pred.r2": "x", "pred.r3": "x"},
+        ]
         r = tools.stability_runs(fields, rows, ["r1", "r2", "r3"])
         self.assertEqual((r["same_answer_in_every_run"], r["right_every_time"], r["right_at_least_once"]), (2, 1, 2))
         self.assertEqual(r["changed_ids"], ["2"])

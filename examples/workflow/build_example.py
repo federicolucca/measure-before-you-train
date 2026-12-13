@@ -18,6 +18,7 @@ matrix should show them. It says nothing about any real agent.
 Run from the repository root:
     python examples/workflow/build_example.py
 """
+
 from __future__ import annotations
 
 import random
@@ -39,8 +40,15 @@ PATHS = {
 }
 MIX = [("cancel", 0.40), ("refund", 0.35), ("question", 0.25)]
 # probability that a step goes wrong, given that every step before it went right
-FAIL = {"parse_request": 0.03, "choose_tool": 0.05, "find_order": 0.14, "read_policy": 0.04,
-        "cancel_order": 0.03, "issue_refund": 0.16, "reply": 0.04}
+FAIL = {
+    "parse_request": 0.03,
+    "choose_tool": 0.05,
+    "find_order": 0.14,
+    "read_policy": 0.04,
+    "cancel_order": 0.03,
+    "issue_refund": 0.16,
+    "reply": 0.04,
+}
 
 
 def pick_intent(rng: random.Random) -> str:
@@ -63,10 +71,17 @@ def main() -> None:
                 first_fail = step
                 break
             last_ok = step
-        rows.append({"id": f"W{n:03d}", "thread": f"S{n:03d}", "intent": intent,
-                     "path": " > ".join(PATHS[intent]),
-                     "outcome": "fail" if first_fail else "success",
-                     "last_ok": last_ok if first_fail else "", "first_fail": first_fail})
+        rows.append(
+            {
+                "id": f"W{n:03d}",
+                "thread": f"S{n:03d}",
+                "intent": intent,
+                "path": " > ".join(PATHS[intent]),
+                "outcome": "fail" if first_fail else "success",
+                "last_ok": last_ok if first_fail else "",
+                "first_fail": first_fail,
+            }
+        )
     write_csv(HERE / "cases.csv", ["id", "thread", "intent", "path", "outcome", "last_ok", "first_fail"], rows)
     failed = sum(1 for r in rows if r["first_fail"])
     print(f"cases.csv: {len(rows)} cases, {failed} failed end to end")

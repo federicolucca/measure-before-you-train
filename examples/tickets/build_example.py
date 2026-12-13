@@ -8,6 +8,7 @@ numbers printed in the field guide. It says nothing about any real system.
 Run from the repository root:
     python examples/tickets/build_example.py
 """
+
 from __future__ import annotations
 
 import random
@@ -142,15 +143,17 @@ def main() -> None:
         for body in messages:
             counter += 1
             row_id = f"T{counter:04d}"
-            log.append({
-                "id": row_id,
-                "thread": f"th{thread:04d}",
-                "text": body,
-                "pred.keyword": keyword_type(body),
-                "acted.keyword": keyword_acted(body),
-                "pred.cautious": keyword_type(body),
-                "acted.cautious": cautious_acted(body),
-            })
+            log.append(
+                {
+                    "id": row_id,
+                    "thread": f"th{thread:04d}",
+                    "text": body,
+                    "pred.keyword": keyword_type(body),
+                    "acted.keyword": keyword_acted(body),
+                    "pred.cautious": keyword_type(body),
+                    "acted.cautious": cautious_acted(body),
+                }
+            )
             truth[row_id] = (label, matters)
 
     fields = ["id", "thread", "text", "pred.keyword", "acted.keyword", "pred.cautious", "acted.cautious"]
@@ -168,8 +171,18 @@ def main() -> None:
         r["pred.keyword_v2"] = v2_type(r["text"])
         r["acted.keyword_v2"] = v2_acted(r["text"])
         r["label"], r["matters"] = truth[r["id"]]
-    fields2 = ["id", "thread", "text", "pred.keyword", "acted.keyword", "pred.keyword_v2", "acted.keyword_v2",
-               "weight", "label", "matters"]
+    fields2 = [
+        "id",
+        "thread",
+        "text",
+        "pred.keyword",
+        "acted.keyword",
+        "pred.keyword_v2",
+        "acted.keyword_v2",
+        "weight",
+        "label",
+        "matters",
+    ]
     write_csv(HERE / "labels_round2.csv", fields2, round2)
 
     # Sheet for the other tools: the round-2 cases plus a made-up "model" that also returns a
@@ -190,13 +203,26 @@ def main() -> None:
         row["acted.model"] = int(score >= 0.5)
         row["repeat.model"] = answer if extra.random() < 0.93 else extra.choice(classes)
         tools_rows.append(row)
-    fields3 = ["id", "thread", "source", "text", "weight", "label", "matters",
-               "pred.model", "conf.model", "score.model", "acted.model", "repeat.model"]
+    fields3 = [
+        "id",
+        "thread",
+        "source",
+        "text",
+        "weight",
+        "label",
+        "matters",
+        "pred.model",
+        "conf.model",
+        "score.model",
+        "acted.model",
+        "repeat.model",
+    ]
     write_csv(HERE / "labels_tools.csv", fields3, tools_rows)
 
     # A second annotator who disagrees now and then, to try the agreement tool.
-    second = [{"id": r["id"], "label": r["label"] if extra.random() < 0.9 else extra.choice(classes)}
-              for r in round2[:60]]
+    second = [
+        {"id": r["id"], "label": r["label"] if extra.random() < 0.9 else extra.choice(classes)} for r in round2[:60]
+    ]
     write_csv(HERE / "second_annotator.csv", ["id", "label"], second)
 
     print(f"production_log.csv: {len(log)} tickets in {N_THREADS} threads")

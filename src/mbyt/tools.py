@@ -9,18 +9,21 @@ passall      a group passes only if every row in it is right
 judge        check an automated judge against human labels, and correct the rate it measures
 transitions  where the first failure appears in an agent that works in steps
 """
+
 from __future__ import annotations
 
 import random
 from collections import Counter, defaultdict
+from collections.abc import Callable
+from typing import Any
 
-from .core import SheetError, _flag
+from .core import Row, Sheet, SheetError, _flag
 from .stats import cohen_kappa, percentile, wilson
-
 
 # ------------------------------------------------------------------------ dumb
 
-def add_dumb(fields: list[str], rows: list[dict], key: str | None = None, seed: int = 0) -> list[str]:
+
+def add_dumb(fields: list[str], rows: list[Row], key: str | None = None, seed: int = 0) -> list[str]:
     """Adds competitors that never look at the input. Returns the names added.
 
     majority  always the most common label of the sheet
@@ -57,11 +60,12 @@ def add_dumb(fields: list[str], rows: list[dict], key: str | None = None, seed: 
 
 # ------------------------------------------------------------------- threshold
 
-def _column(fields, rows, name, kind):
+
+def _column(fields: list[str], rows: list[Row], name: str, kind: str) -> list[float]:
     col = f"{kind}.{name}"
     if col not in fields:
         raise SheetError(f"the sheet has no '{col}' column")
-    out = []
+    out: list[float] = []
     for r in rows:
         raw = (r.get(col) or "").strip()
         try:
@@ -86,10 +90,13 @@ def group_folds(groups: list[str], k: int, seed: int) -> list[tuple[list[int], l
     return folds
 
 
-def best_threshold(scores, matters, idx, cost_miss, cost_alarm) -> float:
+def best_threshold(
+    scores: list[float], matters: list[int], idx: list[int], cost_miss: float, cost_alarm: float
+) -> float:
     """Lowest-cost threshold on the given cases. Ties go to the lower (more cautious) threshold."""
     candidates = sorted({0.0, 1.0001, *(scores[i] for i in idx)})
-    best_t, best_cost = candidates[0], None
+    best_t: float = candidates[0]
+    best_cost: float | None = None
     for t in candidates:
         miss = sum(1 for i in idx if matters[i] and scores[i] < t)
         alarm = sum(1 for i in idx if not matters[i] and scores[i] >= t)
@@ -99,7 +106,15 @@ def best_threshold(scores, matters, idx, cost_miss, cost_alarm) -> float:
     return best_t
 
 
-def threshold(fields, rows, name, cost_miss=10.0, cost_alarm=1.0, k=5, seed=0) -> dict:
+def threshold(
+    fields: list[str],
+    rows: list[Row],
+    name: str,
+    cost_miss: float = 10.0,
+    cost_alarm: float = 1.0,
+    k: int = 5,
+    seed: int = 0,
+) -> dict[str, Any]:
     """The system acts when its score is at or above a threshold.
 
     The threshold is chosen for the written cost on k-1 folds and judged on the fold left out,
@@ -112,7 +127,7 @@ def threshold(fields, rows, name, cost_miss=10.0, cost_alarm=1.0, k=5, seed=0) -
     groups = [(r.get("thread") or "").strip() or r["id"] for r in rows]
     everything = list(range(len(rows)))
 
-    def count(acted):
+    def count(acted: list[bool]) -> dict[str, float]:
         miss = sum(1 for i in everything if matters[i] and not acted[i])
         alarm = sum(1 for i in everything if not matters[i] and acted[i])
         return {"missed": miss, "false_alarms": alarm, "cost": cost_miss * miss + cost_alarm * alarm}
@@ -141,7 +156,8 @@ def threshold(fields, rows, name, cost_miss=10.0, cost_alarm=1.0, k=5, seed=0) -
 
 # ----------------------------------------------------------------- calibration
 
-def calibration(fields, rows, name, bins=10) -> dict:
+
+def calibration(fields: list[str], rows: list[Row], name: str, bins: int = 10) -> dict[str, Any]:
     """Compares how sure the system says it is with how often it is right."""
     if f"pred.{name}" not in fields:
         raise SheetError(f"the sheet has no 'pred.{name}' column")
@@ -157,8 +173,9 @@ def calibration(fields, rows, name, bins=10) -> dict:
         acc = sum(hit[i] for i in idx) / len(idx)
         mean_conf = sum(conf[i] for i in idx) / len(idx)
         ece += len(idx) / n * abs(acc - mean_conf)
-        table.append({"from": lo, "to": hi, "cases": len(idx), "mean_confidence": round(mean_conf, 4),
-                      "accuracy": round(acc, 4)})
+        table.append(
+            {"from": lo, "to": hi, "cases": len(idx), "mean_confidence": round(mean_conf, 4), "accuracy": round(acc, 4)}
+        )
     right = [conf[i] for i in range(n) if hit[i]]
     wrong = [conf[i] for i in range(n) if not hit[i]]
     return {
@@ -175,14 +192,18 @@ def calibration(fields, rows, name, bins=10) -> dict:
 
 # ------------------------------------------------------------------- stability
 
-def stability(fields, rows, name) -> dict:
+
+def stability(fields: list[str], rows: list[Row], name: str) -> dict[str, Any]:
     """Same cases asked twice: how often does the answer change?"""
     a_col, b_col = f"pred.{name}", f"repeat.{name}"
     for col in (a_col, b_col):
         if col not in fields:
             raise SheetError(f"the sheet has no '{col}' column")
-    pairs = [(r["id"], (r.get(a_col) or "").strip(), (r.get(b_col) or "").strip(), (r.get("label") or "").strip())
-             for r in rows if (r.get(b_col) or "").strip()]
+    pairs = [
+        (r["id"], (r.get(a_col) or "").strip(), (r.get(b_col) or "").strip(), (r.get("label") or "").strip())
+        for r in rows
+        if (r.get(b_col) or "").strip()
+    ]
     if not pairs:
         raise SheetError(f"no case has a second answer in '{b_col}'")
     same = sum(1 for _, a, b, _ in pairs if a == b)
@@ -202,9 +223,10 @@ def stability(fields, rows, name) -> dict:
 
 # ----------------------------------------------------------------------- agree
 
+
 def fleiss_kappa(columns: list[list[str]]) -> float:
     n, m = len(columns[0]), len(columns)
-    totals: Counter = Counter()
+    totals: Counter[str] = Counter()
     per_item = []
     for i in range(n):
         counts = Counter(c[i] for c in columns)
@@ -216,7 +238,7 @@ def fleiss_kappa(columns: list[list[str]]) -> float:
     return (sum(per_item) / n - expected) / (1 - expected)
 
 
-def _boot(fn, columns, n_boot, seed):
+def _boot(fn: Callable[[list[list[str]]], float], columns: list[list[str]], n_boot: int, seed: int) -> list[float]:
     rng = random.Random(seed)
     n = len(columns[0])
     values = []
@@ -227,7 +249,7 @@ def _boot(fn, columns, n_boot, seed):
     return [round(percentile(values, 0.025), 3), round(percentile(values, 0.975), 3)]
 
 
-def agree(raters: dict[str, dict[str, str]], n_boot=2000, seed=0) -> dict:
+def agree(raters: dict[str, dict[str, str]], n_boot: int = 2000, seed: int = 0) -> dict[str, Any]:
     """raters: name -> {case id -> label}. Uses the cases labelled by everybody."""
     names = list(raters)
     if len(names) < 2:
@@ -241,13 +263,23 @@ def agree(raters: dict[str, dict[str, str]], n_boot=2000, seed=0) -> dict:
         for y in range(x + 1, len(names)):
             a, b = cols[names[x]], cols[names[y]]
             same = sum(1 for p, q in zip(a, b) if p == q)
-            pairs.append({"a": names[x], "b": names[y], "same_label": same,
-                          "same_label_rate": round(same / len(common), 4),
-                          "kappa": round(cohen_kappa(a, b), 3),
-                          "ci95": _boot(lambda c: cohen_kappa(c[0], c[1]), [a, b], n_boot, seed)})
-    out = {"cases_labelled_by_all": len(common), "pairs": pairs,
-           "disagreements": [{"id": i, **{n: raters[n][i] for n in names}}
-                             for i in common if len({raters[n][i] for n in names}) > 1]}
+            pairs.append(
+                {
+                    "a": names[x],
+                    "b": names[y],
+                    "same_label": same,
+                    "same_label_rate": round(same / len(common), 4),
+                    "kappa": round(cohen_kappa(a, b), 3),
+                    "ci95": _boot(lambda c: cohen_kappa(c[0], c[1]), [a, b], n_boot, seed),
+                }
+            )
+    out: dict[str, Any] = {
+        "cases_labelled_by_all": len(common),
+        "pairs": pairs,
+        "disagreements": [
+            {"id": i, **{n: raters[n][i] for n in names}} for i in common if len({raters[n][i] for n in names}) > 1
+        ],
+    }
     if len(names) >= 3:
         columns = [cols[n] for n in names]
         out["fleiss_kappa"] = round(fleiss_kappa(columns), 3)
@@ -257,7 +289,8 @@ def agree(raters: dict[str, dict[str, str]], n_boot=2000, seed=0) -> dict:
 
 # ------------------------------------------------------------ stability, k runs
 
-def stability_runs(fields, rows, names) -> dict:
+
+def stability_runs(fields: list[str], rows: list[Row], names: list[str]) -> dict[str, Any]:
     """The same cases run k times: one 'pred.<run>' column per run of the same system."""
     if len(names) < 2:
         raise SheetError("--runs needs at least two runs")
@@ -294,8 +327,15 @@ def stability_runs(fields, rows, names) -> dict:
 
 # --------------------------------------------------------------------- passall
 
-def passall(sheet: dict, vs: str | None = None, field: str | None = None, blocking: list[str] | None = None,
-            n_boot: int = 2000, seed: int = 0) -> dict:
+
+def passall(
+    sheet: Sheet,
+    vs: str | None = None,
+    field: str | None = None,
+    blocking: list[str] | None = None,
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict[str, Any]:
     """A group (a document, a conversation, a case with several checks) passes only if every row is right.
 
     One row is one check: a field of a document, a criterion of an answer. 'thread' says which rows
@@ -310,7 +350,7 @@ def passall(sheet: dict, vs: str | None = None, field: str | None = None, blocki
         raise SheetError(f"the sheet has no '{field or 'field'}' column")
     field = field or ("field" if "field" in sheet["columns"] else None)
     keep = list(range(len(labels)))
-    if blocking:
+    if blocking and field is not None:  # field is always set here: checked above
         wanted = set(blocking)
         values = set(sheet["columns"][field])
         unknown = wanted - values
@@ -344,44 +384,62 @@ def passall(sheet: dict, vs: str | None = None, field: str | None = None, blocki
     for v in draws.values():
         v.sort()
 
-    def ci(name):
+    def ci(name: str) -> list[float]:
         return [round(percentile(draws[name], 0.025), 4), round(percentile(draws[name], 0.975), 4)]
 
-    out = {"groups": len(keys), "rows": len(keep), "competitor": competitor,
-           "blocking": list(blocking) if blocking else None,
-           "bootstrap": {"resamples": n_boot, "seed": seed, "unit": "group"}, "systems": {}}
+    out: dict[str, Any] = {
+        "groups": len(keys),
+        "rows": len(keep),
+        "competitor": competitor,
+        "blocking": list(blocking) if blocking else None,
+        "bootstrap": {"resamples": n_boot, "seed": seed, "unit": "group"},
+        "systems": {},
+    }
     base_rate = sum(passed[competitor]) / len(keys)
     for name, p in passed.items():
-        entry = {"groups_passing": sum(p), "pass_all_rate": round(sum(p) / len(keys), 4), "ci95": ci(name)}
+        entry: dict[str, Any] = {
+            "groups_passing": sum(p),
+            "pass_all_rate": round(sum(p) / len(keys), 4),
+            "ci95": ci(name),
+        }
         if name != competitor:
             entry["diff_vs_competitor"] = round(sum(p) / len(keys) - base_rate, 4)
             entry["diff_ci95"] = ci("diff:" + name)
         if field:
-            fails = Counter()
-            alone = Counter()
+            fails: Counter[str] = Counter()
+            alone: Counter[str] = Counter()
             for g in keys:
                 wrong = sorted({sheet["columns"][field][i] for i in rows_of[g] if not right[name][i]})
                 fails.update(wrong)
                 if len(wrong) == 1:
                     alone[wrong[0]] += 1
-            entry["groups_failing_on"] = {k: {"groups": fails[k], "only_this_check": alone[k]}
-                                          for k in sorted(fails, key=lambda k: (-fails[k], k))}
+            entry["groups_failing_on"] = {
+                k: {"groups": fails[k], "only_this_check": alone[k]}
+                for k in sorted(fails, key=lambda k: (-fails[k], k))
+            }
         out["systems"][name] = entry
     return out
 
 
 # ----------------------------------------------------------------------- judge
 
-def _rates(pairs: list[tuple[int, int]]) -> dict:
+
+def _rates(pairs: list[tuple[int, int]]) -> dict[str, Any]:
     """pairs: (human says failure, judge says failure). Positive = a failure is present."""
     pos = [j for h, j in pairs if h]
     neg = [j for h, j in pairs if not h]
     tp, tn = sum(pos), sum(1 - j for j in neg)
-    out = {"cases": len(pairs), "failures": len(pos), "good": len(neg),
-           "caught": tp, "false_alarms": len(neg) - tn,
-           "tpr": round(tp / len(pos), 4) if pos else None, "tnr": round(tn / len(neg), 4) if neg else None,
-           "tpr_ci95": [round(x, 4) for x in wilson(tp, len(pos))] if pos else None,
-           "tnr_ci95": [round(x, 4) for x in wilson(tn, len(neg))] if neg else None}
+    out = {
+        "cases": len(pairs),
+        "failures": len(pos),
+        "good": len(neg),
+        "caught": tp,
+        "false_alarms": len(neg) - tn,
+        "tpr": round(tp / len(pos), 4) if pos else None,
+        "tnr": round(tn / len(neg), 4) if neg else None,
+        "tpr_ci95": [round(x, 4) for x in wilson(tp, len(pos))] if pos else None,
+        "tnr_ci95": [round(x, 4) for x in wilson(tn, len(neg))] if neg else None,
+    }
     return out
 
 
@@ -393,7 +451,16 @@ def corrected_rate(observed: float, tpr: float, tnr: float) -> float | None:
     return min(1.0, max(0.0, (observed + tnr - 1) / j))
 
 
-def judge(fields, rows, name, fail="fail", test_share=0.5, seed=0, n_boot=2000, apply_rows=None) -> dict:
+def judge(
+    fields: list[str],
+    rows: list[Row],
+    name: str,
+    fail: str = "fail",
+    test_share: float = 0.5,
+    seed: int = 0,
+    n_boot: int = 2000,
+    apply_rows: list[Row] | None = None,
+) -> dict[str, Any]:
     """Check a judge (an LLM, a classifier, a rule) against human labels, then correct what it measures.
 
     The labelled rows need 'label' (the human verdict) and 'pred.<name>' (the judge's verdict).
@@ -428,19 +495,29 @@ def judge(fields, rows, name, fail="fail", test_share=0.5, seed=0, n_boot=2000, 
     test = [(h, j) for g, h, j, _ in data if test_of[g]]
     if not test or not any(h for h, _ in test) or all(h for h, _ in test):
         raise SheetError("the test part needs both failures and good cases: label more, or change the split")
-    out = {"judge": name, "failure_value": fail, "split": how, "dev": _rates(dev) if dev else None,
-           "test": _rates(test), "warnings": []}
+    out: dict[str, Any] = {
+        "judge": name,
+        "failure_value": fail,
+        "split": how,
+        "dev": _rates(dev) if dev else None,
+        "test": _rates(test),
+        "warnings": [],
+    }
     t = out["test"]
     j_index = t["tpr"] + t["tnr"] - 1
     out["youden_j"] = round(j_index, 4)
     if j_index < 0.2:
-        out["warnings"].append(f"TPR + TNR - 1 is {j_index:.2f}: the judge barely separates failures from good cases, "
-                               "and any correction is unstable. Do not use it.")
+        out["warnings"].append(
+            f"TPR + TNR - 1 is {j_index:.2f}: the judge barely separates failures from good cases, "
+            "and any correction is unstable. Do not use it."
+        )
     if out["dev"] and out["dev"]["tpr"] is not None and out["dev"]["tnr"] is not None:
         for k in ("tpr", "tnr"):
             if out["dev"][k] - t[k] > 0.10:
-                out["warnings"].append(f"{k.upper()} is {100 * (out['dev'][k] - t[k]):.0f} points lower on test than "
-                                       "on dev: the judge may be tuned to the development cases.")
+                out["warnings"].append(
+                    f"{k.upper()} is {100 * (out['dev'][k] - t[k]):.0f} points lower on test than "
+                    "on dev: the judge may be tuned to the development cases."
+                )
     if apply_rows is not None:
         verdicts = []
         for r in apply_rows:
@@ -451,7 +528,7 @@ def judge(fields, rows, name, fail="fail", test_share=0.5, seed=0, n_boot=2000, 
             raise SheetError(f"--apply: no row has an answer in '{col}'")
         observed = sum(v for _, v in verdicts) / len(verdicts)
         point = corrected_rate(observed, t["tpr"], t["tnr"])
-        test_by: dict[str, list] = defaultdict(list)
+        test_by: dict[str, list[tuple[int, int]]] = defaultdict(list)
         for g, h, jv, _ in data:
             if test_of[g]:
                 test_by[g].append((h, jv))
@@ -482,8 +559,9 @@ def judge(fields, rows, name, fail="fail", test_share=0.5, seed=0, n_boot=2000, 
             "observed_rate": round(observed, 4),
             "observed_ci95": [round(lo, 4), round(hi, 4)],
             "corrected_rate": None if point is None else round(point, 4),
-            "corrected_ci95": ([round(percentile(draws, 0.025), 4), round(percentile(draws, 0.975), 4)]
-                               if draws else None),
+            "corrected_ci95": (
+                [round(percentile(draws, 0.025), 4), round(percentile(draws, 0.975), 4)] if draws else None
+            ),
             "resamples_skipped": skipped,
             "note": "interval from resampling both the test cases (TPR, TNR) and the judged cases, by group",
         }
@@ -492,7 +570,14 @@ def judge(fields, rows, name, fail="fail", test_share=0.5, seed=0, n_boot=2000, 
 
 # ----------------------------------------------------------------- transitions
 
-def transitions(fields, rows, states=None, last_col="last_ok", first_col="first_fail") -> dict:
+
+def transitions(
+    fields: list[str],
+    rows: list[Row],
+    states: list[str] | None = None,
+    last_col: str = "last_ok",
+    first_col: str = "first_fail",
+) -> dict[str, Any]:
     """Failure transition matrix for an agent that works in steps.
 
     One row per case. 'first_fail' is the state where the first error appears (empty when the case
@@ -502,10 +587,13 @@ def transitions(fields, rows, states=None, last_col="last_ok", first_col="first_
     for col in (last_col, first_col):
         if col not in fields:
             raise SheetError(f"the sheet has no '{col}' column")
-    failed = [((r.get(last_col) or "").strip() or "start", (r.get(first_col) or "").strip(), r.get("id", ""))
-              for r in rows if (r.get(first_col) or "").strip()]
+    failed = [
+        ((r.get(last_col) or "").strip() or "start", (r.get(first_col) or "").strip(), r.get("id", ""))
+        for r in rows
+        if (r.get(first_col) or "").strip()
+    ]
     order: list[str] = ["start"] if states else []
-    for s in (states or []):
+    for s in states or []:
         if s not in order:
             order.append(s)
     for last, first, _ in failed:
@@ -531,6 +619,8 @@ def transitions(fields, rows, states=None, last_col="last_ok", first_col="first_
         "matrix": matrix,
         "row_totals": [sum(r) for r in matrix],
         "column_totals": [sum(matrix[i][j] for i in range(len(row_states))) for j in range(len(col_states))],
-        "hottest": [{"last_ok": a, "first_fail": b, "cases": n,
-                     "ids": [i for x, y, i in failed if (x, y) == (a, b)][:10]} for (a, b), n in top],
+        "hottest": [
+            {"last_ok": a, "first_fail": b, "cases": n, "ids": [i for x, y, i in failed if (x, y) == (a, b)][:10]}
+            for (a, b), n in top
+        ],
     }

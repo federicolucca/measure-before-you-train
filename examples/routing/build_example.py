@@ -15,6 +15,7 @@ It says nothing about any real system.
 Run from the repository root:
     python examples/routing/build_example.py
 """
+
 from __future__ import annotations
 
 import random
@@ -83,7 +84,11 @@ CORE = {
 SIDE = {
     "billing": ["Also, I paid by card.", "This is about the invoice.", "It happened right after I paid."],
     "technical": ["The app also froze once.", "I saw an error message as well.", "It started after the last update."],
-    "account": ["I use the same login on two devices.", "My profile email is an old one.", "The password is saved on my laptop."],
+    "account": [
+        "I use the same login on two devices.",
+        "My profile email is an old one.",
+        "The password is saved on my laptop.",
+    ],
     "shipping": ["It was supposed to come last week.", "The tracking page is empty.", "I ordered it online."],
     "other": ["Thanks for your help.", "Best regards.", "Have a nice day."],
 }
@@ -140,14 +145,32 @@ def main() -> None:
             score = agent.uniform(0.25, 0.85) if urgent else agent.uniform(0.05, 0.70)
             conf = min(0.99, max(0.50, agent.gauss(0.86, 0.07)))  # independent of being right: on purpose
             repeat = answer if agent.random() < 0.88 else agent.choice(QUEUES)
-            log.append({
-                "id": row_id, "thread": f"th{thread:04d}", "channel": channel, "text": body,
-                "pred.agent": answer, "acted.agent": acted, "score.agent": f"{score:.2f}",
-                "conf.agent": f"{conf:.2f}", "repeat.agent": repeat,
-            })
+            log.append(
+                {
+                    "id": row_id,
+                    "thread": f"th{thread:04d}",
+                    "channel": channel,
+                    "text": body,
+                    "pred.agent": answer,
+                    "acted.agent": acted,
+                    "score.agent": f"{score:.2f}",
+                    "conf.agent": f"{conf:.2f}",
+                    "repeat.agent": repeat,
+                }
+            )
             truth[row_id] = (label, urgent)
 
-    fields = ["id", "thread", "channel", "text", "pred.agent", "acted.agent", "score.agent", "conf.agent", "repeat.agent"]
+    fields = [
+        "id",
+        "thread",
+        "channel",
+        "text",
+        "pred.agent",
+        "acted.agent",
+        "score.agent",
+        "conf.agent",
+        "repeat.agent",
+    ]
     write_csv(HERE / "production_log.csv", fields, log)
 
     # The same draw the README asks the reader to make with `python -m mbyt sample`.
@@ -158,7 +181,9 @@ def main() -> None:
 
     # A second annotator who disagrees now and then, to try the agreement tool.
     extra = random.Random(SEED + 2)
-    second = [{"id": r["id"], "label": r["label"] if extra.random() < 0.88 else extra.choice(QUEUES)} for r in picked[:80]]
+    second = [
+        {"id": r["id"], "label": r["label"] if extra.random() < 0.88 else extra.choice(QUEUES)} for r in picked[:80]
+    ]
     write_csv(HERE / "second_annotator.csv", ["id", "label"], second)
 
     print(f"production_log.csv: {len(log)} tickets in {N_THREADS} threads")
