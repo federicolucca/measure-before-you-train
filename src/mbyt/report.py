@@ -1427,19 +1427,40 @@ def card_fields(results: Json, title: str, judge: Json | None = None) -> Json:
     }
 
 
+CARD_TITLE_ONE_LINE = 56  # characters that fit the 1072 px text width at 30 px
+CARD_TITLE_PER_LINE = 70  # characters a line at 24 px, two lines at most
+
+
+def _card_title(title: str) -> tuple[int, list[str]]:
+    """Font size and lines of the card title: one line at 30 px, else wrapped on words into two at 24 px."""
+    if len(title) <= CARD_TITLE_ONE_LINE:
+        return 30, [title]
+    lines: list[str] = []
+    rest = title.split()
+    while rest and len(lines) < 2:
+        line = rest.pop(0)
+        while rest and len(line) + 1 + len(rest[0]) <= CARD_TITLE_PER_LINE:
+            line += " " + rest.pop(0)
+        lines.append(line)
+    if rest:  # longer than two lines: the second line ends in an ellipsis
+        lines[-1] = _short(lines[-1] + " " + " ".join(rest), CARD_TITLE_PER_LINE)
+    lines = [_short(x, CARD_TITLE_PER_LINE) for x in lines]  # a single word longer than a line
+    return 24, lines
+
+
 def _card_layout(f: Json) -> Json:
     """Sizes and positions shared by both renderers (result-card-template geometry)."""
-    title = f["title"]
-    title_size = 30 if len(title) <= 64 else 24
-    title = _short(title, 64 if title_size == 30 else 84)
+    title_size, title_lines = _card_title(f["title"])
     label = f["decision"]["label"]
     pill_w = max(330, round(68 + 17.8 * len(label)))  # bold 24 px with 0.06 em tracking: about 17.8 px a letter
     x0, w = CARD_BAR_X, CARD_BAR_W
     lo, hi = f["agent_ci"]
     footer_size = 22 if len(f["footer"]) <= 70 else max(15, int(22 * 72 / len(f["footer"])))
     return {
-        "title": title,
+        "title_lines": title_lines,
         "title_size": title_size,
+        # one line sits on y=178; two lines on y=160 and y=190, both above the pill (y=206)
+        "title_ys": [178] if len(title_lines) == 1 else [160, 190],
         "pill_w": pill_w,
         "agent_w": round(w * f["agent"], 1),
         "ci_x1": round(x0 + w * lo, 1),
@@ -1462,8 +1483,10 @@ def card_svg(results: Json, title: str, judge: Json | None = None) -> str:
         f'<rect width="{CARD_W}" height="{CARD_H}" fill="{CREAM}"/><rect width="{CARD_W}" height="14" fill="{BLUE}"/>',
         brand_mark(64, 56, 64, INK),
         f'<path fill="{INK}" d="{CARD_WORDMARK}"/><path fill="{GREY}" d="{CARD_LABEL}"/>',
-        f'<text x="64" y="178" font-family=\'{SANS}\' font-size="{lay["title_size"]}" fill="{INK}">'
-        f"{_e(lay['title'])}</text>",
+        *(
+            f'<text x="64" y="{y}" font-family=\'{SANS}\' font-size="{lay["title_size"]}" fill="{INK}">{_e(line)}</text>'
+            for line, y in zip(lay["title_lines"], lay["title_ys"])
+        ),
         f'<rect x="64" y="206" width="{lay["pill_w"]}" height="64" rx="32" fill="{INK}"/>',
         f'<text x="{64 + lay["pill_w"] / 2:g}" y="247" text-anchor="middle" font-family=\'{SANS}\' font-weight="700" '
         f'font-size="24" letter-spacing="1.44" fill="{CREAM}">{_e(d["label"])}</text>',
@@ -1539,7 +1562,8 @@ def _card_pillow(f: Json, path: Path, image: Any, image_draw: Any, image_font: A
     g.rectangle((0, 0, CARD_W, 13), fill=BLUE)
     g.text((64, 104), "mbyt", font=font(40, True), fill=INK, anchor="ls")
     g.text((1136, 96), "RESULT CARD", font=font(16, True), fill=GREY, anchor="rs")
-    g.text((64, 178), lay["title"], font=font(lay["title_size"] - 4), fill=INK, anchor="ls")
+    for line, y in zip(lay["title_lines"], lay["title_ys"]):
+        g.text((64, y), line, font=font(lay["title_size"] - 4), fill=INK, anchor="ls")
     g.rounded_rectangle((64, 206, 64 + lay["pill_w"], 270), 32, fill=INK)
     g.text((64 + lay["pill_w"] / 2, 247), f["decision"]["label"], font=font(22, True), fill=CREAM, anchor="ms")
     g.text((x0, 320), f["agent_label"], font=font(15, True), fill=GREY, anchor="ls")

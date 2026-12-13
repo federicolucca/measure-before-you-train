@@ -315,6 +315,23 @@ class Outputs(unittest.TestCase):
         self.assertRegex(svg, r'<rect x="64" y="206" width="\d+" height="64" rx="32" fill="#12324A"/>')
         self.assertIn(results["measured_at_utc"][:10], svg)
 
+    def test_card_long_title_wraps_without_losing_words(self):
+        results = json.loads((FIX / "tickets_results_round2.json").read_text(encoding="utf-8"))
+        title = "Route a support ticket to one of five queues, and escalate the ones that cannot wait."
+        svg = report.card_svg(results, title)
+        self.assertNotIn("…", svg)
+        self.assertIn('y="160" font-family', svg)
+        self.assertIn('y="190" font-family', svg)
+        self.assertIn(">that cannot wait.</text>", svg)
+        size, lines = report._card_title(title)
+        self.assertEqual((size, " ".join(lines)), (24, title))
+        self.assertTrue(all(len(x) <= report.CARD_TITLE_PER_LINE for x in lines))
+        size, lines = report._card_title("Round 2")
+        self.assertEqual((size, lines), (30, ["Round 2"]))
+        size, lines = report._card_title(" ".join(["word"] * 60))
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[1].endswith("…"))
+
     def test_card_judge_agreement_only_with_judge_data(self):
         results = json.loads((FIX / "tickets_results_round2.json").read_text(encoding="utf-8"))
         judge = json.loads((FIX / "judge.json").read_text(encoding="utf-8"))
