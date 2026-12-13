@@ -8,6 +8,7 @@ __pycache__/
 /alias/mbyt/dist/
 *.egg-info/
 .venv/
+.venv-check/
 .coverage
 coverage.xml
 coverage.json
