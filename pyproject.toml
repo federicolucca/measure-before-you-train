@@ -32,7 +32,8 @@ dependencies = []
 
 [project.optional-dependencies]
 sklearn = ["scikit-learn>=1.1"]
-all = ["measure-before-you-train[sklearn]"]
+report = ["weasyprint>=60", "cairosvg>=2.7"]  # mbyt report --pdf and --card .png; the HTML needs nothing
+all = ["measure-before-you-train[sklearn,report]"]
 
 [project.scripts]
 mbyt = "mbyt.cli:main"
@@ -106,5 +107,5 @@ files = ["src/mbyt"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["sklearn", "sklearn.*"]
+module = ["sklearn", "sklearn.*", "weasyprint", "weasyprint.*", "cairosvg", "cairosvg.*", "PIL", "PIL.*"]
 ignore_missing_imports = true

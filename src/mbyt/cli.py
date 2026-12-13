@@ -21,7 +21,8 @@ from .core import (
     read_csv,
     write_csv,
 )
-from .report import ci, pct, result_page
+from .report import add_parser as add_report_parser
+from .report import ci, pct, result_page, threshold_curve
 from .stats import margin_at
 
 __all__ = ["ci", "main", "pct", "print_result", "result_page"]
@@ -276,6 +277,10 @@ def cmd_threshold(args: argparse.Namespace) -> int:
     print(
         "Each case is judged by a threshold chosen without it. If the folds disagree a lot, you have too few cases that matter."
     )
+    if args.json:
+        out = {k: v for k, v in r.items() if k != "acted"}
+        out["curve"] = threshold_curve(fields, rows, args.system, args.cost_miss, args.cost_alarm)
+        _write_json(args.json, out)
     if args.out:
         col = f"acted.{args.system}_t"
         for row, acted in zip(rows, r["acted"]):
@@ -305,6 +310,7 @@ def cmd_calibration(args: argparse.Namespace) -> int:
         f"Mean confidence when right: {pct(r['mean_confidence_when_right']).strip()}; when wrong: {pct(r['mean_confidence_when_wrong']).strip()}."
     )
     print("If the two are close, the confidence cannot be used to decide when to hand a case to a person.")
+    _write_json(args.json, r)
     return 0
 
 
@@ -325,6 +331,7 @@ def cmd_stability(args: argparse.Namespace) -> int:
         )
         print(f"Right in every run: {r['right_every_time']} cases; right in at least one: {r['right_at_least_once']}.")
         print("Report every run, not the best one. The spread between runs is the noise a version change must beat.")
+        _write_json(args.json, r)
         return 0
     if not args.system:
         raise SheetError("give --system (answers in pred.<system> and repeat.<system>) or --runs")
@@ -340,6 +347,7 @@ def cmd_stability(args: argparse.Namespace) -> int:
     print(
         "A difference between two versions smaller than the share of answers that change by themselves is not a difference."
     )
+    _write_json(args.json, r)
     return 0
 
 
@@ -447,7 +455,15 @@ def cmd_transitions(args: argparse.Namespace) -> int:
         ]
         write_csv(args.out, ["last_ok", *r["columns_first_fail"], "total"], out_rows)
         print(f"Matrix written to {args.out}")
+    _write_json(args.json, r)
     return 0
+
+
+def _write_json(path: str | None, data: Any) -> None:
+    """--json for the tools that write a CSV or nothing (read by 'mbyt report --with')."""
+    if path:
+        Path(path).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"JSON written to {path}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -542,18 +558,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--folds", type=int, default=5)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("-o", "--out", help="write the sheet with the cost-chosen actions as a new system")
+    p.add_argument("--json", metavar="JSON", help="write the result and the curve over all thresholds as JSON")
     p.set_defaults(fn=cmd_threshold)
 
     p = sub.add_parser("calibration", help="does the confidence say anything")
     p.add_argument("sheet")
     p.add_argument("--system", required=True)
     p.add_argument("--bins", type=int, default=10)
+    p.add_argument("-o", "--json", metavar="JSON", help="write the result as JSON")
     p.set_defaults(fn=cmd_calibration)
 
     p = sub.add_parser("stability", help="same question twice (or k times), same answer")
     p.add_argument("sheet")
     p.add_argument("--system", help="answers in pred.<system> and repeat.<system>")
     p.add_argument("--runs", nargs="+", metavar="RUN", help="k runs of the same system, one pred.<run> column each")
+    p.add_argument("-o", "--json", metavar="JSON", help="write the result as JSON")
     p.set_defaults(fn=cmd_stability)
 
     p = sub.add_parser("passall", help="a group passes only if every row (every check) is right")
@@ -587,7 +606,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--last", default="last_ok", help="column with the last state that succeeded")
     p.add_argument("--first", default="first_fail", help="column with the state of the first failure (empty = success)")
     p.add_argument("-o", "--out", help="write the matrix as CSV")
+    p.add_argument("--json", metavar="JSON", help="write the result as JSON")
     p.set_defaults(fn=cmd_transitions)
+
+    # ---- report (kept in report.py; this one call registers it)
+    add_report_parser(sub)
 
     args = parser.parse_args(argv)
     try:
