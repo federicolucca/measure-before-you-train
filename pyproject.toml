@@ -32,10 +32,12 @@ dependencies = []
 
 [project.optional-dependencies]
 sklearn = ["scikit-learn>=1.1"]
-all = ["measure-before-you-train[sklearn]"]
+mcp = ["mcp>=1.9"]
+all = ["measure-before-you-train[sklearn,mcp]"]
 
 [project.scripts]
 mbyt = "mbyt.cli:main"
+mbyt-mcp = "mbyt.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/federicolucca/measure-before-you-train"
