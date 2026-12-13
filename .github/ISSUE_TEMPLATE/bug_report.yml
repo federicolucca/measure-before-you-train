@@ -1,0 +1,36 @@
+name: Bug report
+description: Something is wrong, or the output does not match what the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what you got. Paste the command and its output.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest input that reproduces it
+      description: A few rows of the label sheet (no private data) or a bundled example plus the command.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: Output of `mbyt --version`.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python version and OS
+      placeholder: "[Python 3.x, Linux / macOS / Windows]"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed any private or confidential data from what I pasted.
+          required: true

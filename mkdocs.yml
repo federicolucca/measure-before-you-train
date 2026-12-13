@@ -1,0 +1,85 @@
+site_name: Measure Before You Train (mbyt)
+site_description: Does your AI agent beat a competitor that never reads the input? Do-nothing baselines, grouped-bootstrap intervals, costly misses and a ship / fix / not-shown decision, offline.
+site_url: https://federicolucca.github.io/measure-before-you-train/
+site_author: Federico Lucca
+repo_url: https://github.com/federicolucca/measure-before-you-train
+repo_name: federicolucca/measure-before-you-train
+copyright: Federico Lucca, independent researcher, Trento. MIT licence.
+strict: true
+exclude_docs: |
+  gen_pages.py
+  requirements.txt
+
+theme:
+  name: material
+  logo: assets/mbyt-avatar-cream.svg
+  favicon: assets/favicon.svg
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+
+extra_css:
+  - stylesheets/brand.css
+
+plugins:
+  - search
+  - gen-files:
+      scripts:
+        - docs/gen_pages.py
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Install: install.md
+      - Quickstart: quickstart.md
+  - Reference:
+      - Command line:
+          - cli/index.md
+          - margin: cli/margin.md
+          - sample: cli/sample.md
+          - lock: cli/lock.md
+          - dumb: cli/dumb.md
+          - baseline: cli/baseline.md
+          - measure: cli/measure.md
+          - compare: cli/compare.md
+          - judge: cli/judge.md
+          - passall: cli/passall.md
+          - transitions: cli/transitions.md
+          - threshold: cli/threshold.md
+          - calibration: cli/calibration.md
+          - stability: cli/stability.md
+          - curve: cli/curve.md
+          - agree: cli/agree.md
+          - kappa: cli/kappa.md
+          - report: cli/report.md
+          - convert: cli/convert.md
+      - Python API: python-api.md
+      - Protocol: protocol.md
+  - Integrations:
+      - GitHub Action: github-action.md
+      - Adapters: adapters.md
+      - Report: report.md
+      - MCP server: mcp.md
+  - Changelog: changelog.md

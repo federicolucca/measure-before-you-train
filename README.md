@@ -9,11 +9,14 @@
 
 [![CI](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml/badge.svg)](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml)
 [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/federicolucca/measure-before-you-train/badges/coverage.json)](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml)
+[![Docs](https://github.com/federicolucca/measure-before-you-train/actions/workflows/docs.yml/badge.svg)](https://federicolucca.github.io/measure-before-you-train/)
 [![PyPI](https://img.shields.io/pypi/v/measure-before-you-train)](https://pypi.org/project/measure-before-you-train/)
 [![Python](https://img.shields.io/pypi/pyversions/measure-before-you-train)](https://pypi.org/project/measure-before-you-train/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/federicolucca/measure-before-you-train/blob/main/LICENSE)
 
 A one-week protocol, and a toolbox that runs it, to evaluate an AI agent on your own data. It starts from the competitor nobody bothers to run: the one that does not read the input.
+
+**Documentation: [federicolucca.github.io/measure-before-you-train](https://federicolucca.github.io/measure-before-you-train/)** (install, quickstart, command reference, Python API, GitHub Action, adapters, report, MCP server, protocol). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The book
 
