@@ -4,6 +4,12 @@
 
 From 0.13.0 the kit follows [semantic versioning](https://semver.org/). The public surface is the command line (commands, flags, printed text and the keys of the JSON files it writes) and the Python names listed in `mbyt.__all__`; everything else inside the package is private. Before 1.0 a minor version (0.x.0) may change the public surface, and when it does the change is listed here under **Breaking**; a patch version (0.x.y) never does. Version 1.0 comes with protocol 1.0. The protocol version (0.9) is separate from the kit version.
 
+## Unreleased
+
+- **`mbyt report results.json -o report.html`.** One self-contained HTML page (inline CSS and SVG, no script, no request, works offline): the decision banner with its reason, accuracy with 95% intervals against the do-nothing competitor, the difference, costly misses against the limit written in advance, the expectations, and a confusion matrix per system (`--sheet labels.csv`; the page says when it is absent). Sections for threshold, calibration, stability, learning curve, judge, transitions, pass-all and a before/after comparison appear when their JSON is passed with `--with`. `--expect` adds the task name and the hash of the locked expectations to the footer. Every number on the page is read from the input files.
+- `--pdf [--paper a4|letter]` and `--card card.png` (a 1200x630 result card) need the new extra `pip install "measure-before-you-train[report]"` (WeasyPrint, CairoSVG); `--card card.svg` needs nothing. `[all]` includes it.
+- `threshold --json` (with the missed cases and false alarms at every threshold), `calibration -o/--json`, `stability -o/--json` and `transitions --json` write their result as JSON, for `report --with`.
+
 ## 0.13.0
 
 Protocol version stays 0.9. No number changes: every command prints the same text as in 0.12.0 on the same input.
