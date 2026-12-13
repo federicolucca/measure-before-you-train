@@ -4,7 +4,7 @@
 
 From 0.13.0 the kit follows [semantic versioning](https://semver.org/). The public surface is the command line (commands, flags, printed text and the keys of the JSON files it writes) and the Python names listed in `mbyt.__all__`; everything else inside the package is private. Before 1.0 a minor version (0.x.0) may change the public surface, and when it does the change is listed here under **Breaking**; a patch version (0.x.y) never does. Version 1.0 comes with protocol 1.0. The protocol version (0.9) is separate from the kit version.
 
-## 0.14.0 (unreleased)
+## 0.14.0
 
 Protocol version stays 0.9. No command changes its output.
 
@@ -16,6 +16,7 @@ Protocol version stays 0.9. No command changes its output.
 - `examples/ci/mbyt-gate.yml`: a ready workflow on the tickets example (round 2 passes; round 1 fails with `fail-on: not-shown`). This repository tests the action on both rounds in `.github/workflows/action-selftest.yml`.
 - **`mbyt convert <tool> IN -o labels.csv`** and `mbyt.from_promptfoo`, `from_inspect`, `from_deepeval`, `from_ragas`, `from_openai_evals`, `from_jsonl`: turn the results of promptfoo (0.128), Inspect AI `.json` logs (0.3.297), DeepEval (4.3.7), Ragas (0.4.4), OpenAI evals record logs and plain JSON Lines into a label sheet, so `measure` adds the do-nothing competitor, grouped intervals and costly misses. Standard library only; the tools are never imported. promptfoo assertions marked with a configurable key (default `critical`) or named with `--critical` count as costly misses. Examples in `examples/adapters/`.
 - **MCP server.** `pip install "measure-before-you-train[mcp]"` adds the `mbyt-mcp` console script, a stdio [MCP](https://modelcontextprotocol.io) server with four tools: `measure`, `baseline` (do-nothing competitors; TF-IDF only if scikit-learn is importable, and the answer says whether it ran), `judge_check` and `compare`. Arguments are local file paths, opened read-only after being resolved and checked to be files; nothing is written unless `out_path` is given (and then only a new file); no network. The `mcp` package is imported only when the server starts, so the core still has no dependencies; works with `mcp` 1.x (FastMCP) and 2.x (MCPServer). The `[all]` extra now includes `[mcp]`.
+- The `mbyt` alias gains the `[mcp]` and `[report]` extras.
 - `examples/mcp/`: README with a Claude Desktop configuration (installed and `uvx`), and a draft `server.json` for the official MCP registry (not submitted).
 
 ## 0.13.0
