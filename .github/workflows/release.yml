@@ -1,0 +1,87 @@
+name: Release
+
+# On a version tag (v0.13.0, ...): build both distributions, check them, publish to TestPyPI, then PyPI.
+# Publishing uses PyPI Trusted Publishing (OpenID Connect): there is no token or password anywhere.
+# Each index needs a trusted publisher for each project (measure-before-you-train and mbyt) that names
+# this repository, the workflow file release.yml and the environment (testpypi or pypi).
+# Protect the 'pypi' environment with a required reviewer so nothing reaches PyPI without approval.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The tag, the package and the alias carry the same version
+        run: |
+          python - <<'EOF'
+          import os, re, tomllib
+          tag = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          init = open("src/mbyt/__init__.py", encoding="utf-8").read()
+          version = re.search(r'^__version__ = "([^"]+)"', init, re.M).group(1)
+          alias = tomllib.load(open("alias/mbyt/pyproject.toml", "rb"))["project"]
+          pins = {d.split("==")[1] for d in alias["dependencies"]}
+          print(f"tag {tag}, package {version}, alias {alias['version']}, alias pins {pins}")
+          assert tag == version == alias["version"] and pins == {version}, "versions differ"
+          EOF
+      - name: Build sdists and wheels
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist .
+          python -m build --outdir dist alias/mbyt
+          python -m twine check --strict dist/*
+          ls -l dist
+      - name: Smoke test the wheel
+        run: |
+          python -m venv /tmp/fresh
+          /tmp/fresh/bin/python -m pip install dist/measure_before_you_train-*.whl
+          /tmp/fresh/bin/mbyt measure examples/tickets/labels.csv --expect examples/tickets/expectations.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  testpypi:
+    name: publish to TestPyPI
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/measure-before-you-train/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    name: publish to PyPI
+    needs: [testpypi]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/measure-before-you-train/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: ruff and mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . --group dev
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  test:
+    name: test ${{ matrix.os }} py${{ matrix.python }} ${{ matrix.extras || 'core' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        extras: ["", "sklearn"]
+        include:
+          - { os: macos-latest, python: "3.13", extras: "" }
+          - { os: macos-latest, python: "3.13", extras: "sklearn" }
+          - { os: windows-latest, python: "3.13", extras: "" }
+          - { os: windows-latest, python: "3.13", extras: "sklearn" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package (not editable, so packaging bugs show) and the dev tools
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          if [ -n "${{ matrix.extras }}" ]; then target=".[${{ matrix.extras }}]"; else target="."; fi
+          python -m pip install "$target" --group dev
+      - name: The core has no dependencies
+        if: matrix.extras == ''
+        shell: bash
+        run: |
+          python - <<'EOF'
+          from importlib import metadata
+          reqs = [r for r in (metadata.requires("measure-before-you-train") or []) if "extra ==" not in r]
+          assert not reqs, reqs
+          EOF
+      - name: Tests with coverage
+        run: python -m pytest --cov --cov-report=term --cov-report=json
+      - name: The tests also run under unittest
+        run: python -m unittest discover tests
+      - name: The console script works
+        shell: bash
+        run: |
+          mbyt --version
+          python -m mbyt --version
+          mbyt measure examples/tickets/labels.csv --expect examples/tickets/expectations.json --format json > out.json
+          python -c "import json; assert json.load(open('out.json'))['decision']['code'] == 'not_shown'"
+      - name: Coverage in the job summary
+        shell: bash
+        run: |
+          python -c "import json; print('Coverage: %.1f%%' % json.load(open('coverage.json'))['totals']['percent_covered'])" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the coverage report of the reference job for the badge
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13' && matrix.extras == 'sklearn'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-json
+          path: coverage.json
+          retention-days: 7
+
+  package:
+    name: build and install both distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --outdir dist .
+          python -m build --outdir dist alias/mbyt
+          python -m twine check --strict dist/*
+          ls -l dist
+      - name: Install the wheel in a fresh environment and run it
+        run: |
+          python -m venv /tmp/fresh
+          /tmp/fresh/bin/python -m pip install dist/measure_before_you_train-*.whl
+          cd /tmp
+          /tmp/fresh/bin/mbyt --version
+          /tmp/fresh/bin/python -m mbyt --version
+          /tmp/fresh/bin/mbyt measure "$GITHUB_WORKSPACE/examples/tickets/labels.csv" \
+              --expect "$GITHUB_WORKSPACE/examples/tickets/expectations.json"
+          /tmp/fresh/bin/python -c "import mbyt; print(mbyt.measure('$GITHUB_WORKSPACE/examples/tickets/labels.csv').decision.code)"
+      - name: The alias installs the main distribution at the same version
+        run: |
+          python -m venv /tmp/alias
+          /tmp/alias/bin/python -m pip install --find-links dist --no-index mbyt
+          /tmp/alias/bin/mbyt --version
+
+  # Coverage badge without a third-party coverage service: on every push to main, the coverage of the
+  # reference job is written as a shields.io "endpoint" JSON to the orphan branch 'badges' (one commit,
+  # force-pushed). The README shows it with
+  #   https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/badges/coverage.json
+  # Pull requests never write anything.
+  badge:
+    name: coverage badge
+    needs: [test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-json
+      - name: Write the badge JSON
+        run: |
+          python - <<'EOF'
+          import json
+          pct = json.load(open("coverage.json"))["totals"]["percent_covered"]
+          color = "brightgreen" if pct >= 90 else "green" if pct >= 80 else "yellow" if pct >= 70 else "orange" if pct >= 60 else "red"
+          badge = {"schemaVersion": 1, "label": "coverage", "message": f"{pct:.0f}%", "color": color}
+          json.dump(badge, open("badge.json", "w"))
+          print(badge)
+          EOF
+      - name: Push it to the badges branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir badges && cd badges
+          git init -q -b badges
+          cp ../badge.json coverage.json
+          git add coverage.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Coverage badge for ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
