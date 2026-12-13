@@ -1,4 +1,4 @@
-"""Run with:  python -m unittest discover tests"""
+"""Run with:  python -m pytest   (or: python -m unittest discover tests)"""
 import json
 import sys
 import tempfile
@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from mbyt.core import (SheetError, breakdown, draw_sample, fingerprint, load_expectations, load_sheet,  # noqa: E402
                        lock_expectations, measure, write_csv)

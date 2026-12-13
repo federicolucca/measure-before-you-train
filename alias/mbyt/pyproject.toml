@@ -1,0 +1,36 @@
+# The 'mbyt' distribution: a name alias, so that `pip install mbyt` works too.
+# It ships no code; it installs measure-before-you-train at exactly the same version.
+# Keep `version` and the pin below equal to src/mbyt/__init__.py (a test checks it).
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mbyt"
+version = "0.13.0"
+description = "Alias of measure-before-you-train: installs it at the same version. Use `pip install measure-before-you-train`."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Federico Lucca" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+]
+dependencies = ["measure-before-you-train==0.13.0"]
+
+[project.optional-dependencies]
+sklearn = ["measure-before-you-train[sklearn]==0.13.0"]
+all = ["measure-before-you-train[all]==0.13.0"]
+
+[project.urls]
+Homepage = "https://github.com/federicolucca/measure-before-you-train"
+Source = "https://github.com/federicolucca/measure-before-you-train"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.sdist]
+include = ["pyproject.toml", "README.md", "LICENSE"]

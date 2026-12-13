@@ -1,3 +1,20 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# packaging and tools
+/dist/
+/build/
+/alias/mbyt/dist/
+*.egg-info/
+.venv/
+.coverage
+coverage.xml
+coverage.json
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local notes, never published
+/drafts/
