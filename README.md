@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/mbyt-logo-dark.svg">
+    <img src="brand/mbyt-logo-light.svg" alt="mbyt: Measure Before You Train" width="420">
+  </picture>
+</p>
+
 # Measure Before You Train
 
 [![CI](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml/badge.svg)](https://github.com/federicolucca/measure-before-you-train/actions/workflows/ci.yml)
