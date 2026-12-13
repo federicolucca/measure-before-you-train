@@ -83,7 +83,7 @@ skip_covered = true
 line-length = 120
 target-version = "py310"
 src = ["src", "tests"]
-extend-exclude = ["drafts"]
+extend-exclude = ["drafts", "brand"]  # brand/make.py is the design script that drew the brand files, not part of the kit
 
 [tool.ruff.format]
 exclude = ["*.md"]  # README code samples keep their aligned comments
