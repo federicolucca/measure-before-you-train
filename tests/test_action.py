@@ -222,6 +222,15 @@ class Steps(unittest.TestCase):
         self.assertIn("\nnot_shown\n", out)
         self.assertIn("FAILED", summary)
         self.assertIn("Costly-miss limit set in the workflow: 20", summary)
+        self.assertTrue(summary.startswith("✗ **MBYT eval gate FAILED**"))
+
+    def test_no_colour_emoji(self):
+        # brand kit: no colours outside the palette, so text glyphs that take the reader's text colour
+        _, _, summary = self.run_gate(
+            labels=str(T / "labels_round2.csv"), expectations=str(T / "expectations_round2.json")
+        )
+        self.assertTrue(summary.startswith("✓ **MBYT eval gate passed**"))
+        self.assertNotRegex(summary, "[✅❌⚠\U0001f300-\U0001faff]")
 
     def test_system_must_match_the_expectations(self):
         env = {
