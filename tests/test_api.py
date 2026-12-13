@@ -87,6 +87,20 @@ class FakePolars:
 
 
 class PublicSurface(unittest.TestCase):
+    def test_grouped_bootstrap_matches_the_internal_method(self):
+        from mbyt.stats import cluster_bootstrap
+
+        groups = [str(i // 2) for i in range(40)]
+        hits = [1.0 if i % 3 else 0.0 for i in range(40)]
+        stats = {"acc": lambda rows: sum(hits[i] for i in rows) / len(rows)}
+        got = mbyt.grouped_bootstrap(groups, stats, n_boot=300, seed=7)
+        self.assertEqual(got, cluster_bootstrap(groups, [1.0] * 40, {}, stats, n_boot=300, seed=7))
+        lo, hi = got["acc"]
+        self.assertLessEqual(lo, sum(hits) / 40)
+        self.assertGreaterEqual(hi, sum(hits) / 40)
+        with self.assertRaises(ValueError):
+            mbyt.grouped_bootstrap([], stats)
+
     def test_all_is_the_documented_api(self):
         expected = {
             "measure",
@@ -116,6 +130,7 @@ class PublicSurface(unittest.TestCase):
             "from_ragas",
             "from_openai_evals",
             "from_jsonl",
+            "grouped_bootstrap",
         }
         self.assertEqual(set(mbyt.__all__), expected)
         for name in mbyt.__all__:

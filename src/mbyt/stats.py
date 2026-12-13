@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import random
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 
 Z95 = 1.959963984540054
 
@@ -87,6 +87,29 @@ def cluster_bootstrap(
         values.sort()
         out[name] = (percentile(values, 0.025), percentile(values, 0.975))
     return out
+
+
+def grouped_bootstrap(
+    groups: Sequence[str],
+    statistics: Mapping[str, Callable[[list[int]], float | None]],
+    *,
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict[str, tuple[float, float]]:
+    """95% percentile bootstrap intervals that resample whole groups, the kit's own interval method.
+
+    groups: one group key per row (rows of one group, e.g. the same seed or conversation, stay together).
+    statistics: name -> function(rows) -> float or None, where rows is a list of row indices drawn with
+        repetition; a None or NaN draw is left out.
+    Returns name -> (low, high). The same groups, statistics and seed give the same intervals.
+
+        mbyt.grouped_bootstrap(seeds, {"win rate": lambda rows: sum(won[i] for i in rows) / len(rows)})
+    """
+    if not groups:
+        raise ValueError("groups is empty")
+    if n_boot < 1:
+        raise ValueError("n_boot must be at least 1")
+    return cluster_bootstrap([str(g) for g in groups], [1.0] * len(groups), {}, dict(statistics), n_boot, seed)
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:

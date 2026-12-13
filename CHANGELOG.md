@@ -4,6 +4,14 @@
 
 From 0.13.0 the kit follows [semantic versioning](https://semver.org/). The public surface is the command line (commands, flags, printed text and the keys of the JSON files it writes) and the Python names listed in `mbyt.__all__`; everything else inside the package is private. Before 1.0 a minor version (0.x.0) may change the public surface, and when it does the change is listed here under **Breaking**; a patch version (0.x.y) never does. Version 1.0 comes with protocol 1.0. The protocol version (0.9) is separate from the kit version.
 
+## 0.15.0
+
+Protocol version stays 0.9. No command changes its output.
+
+- **`mbyt.grouped_bootstrap(groups, statistics, n_boot=2000, seed=0)`** is public: the kit's own 95% interval method (a percentile bootstrap that resamples whole groups) for any statistic of your rows, for example a win rate with games grouped by seed. Same seed, same intervals.
+- `mbyt report --card`: a long title wraps onto two lines at 24 px instead of being cut ("…cannot wai…"); past two lines the second ends in an ellipsis.
+- The Release workflow runs only on version tags (`v*.*.*`); the moving Action tag `v0` no longer starts it.
+
 ## 0.14.0
 
 Protocol version stays 0.9. No command changes its output.

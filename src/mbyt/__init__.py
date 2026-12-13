@@ -9,7 +9,7 @@ The names listed in __all__ are the public API (semantic versioning applies to t
 command line). Everything else is private and may change.
 """
 
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 
 from .adapters import (
     from_deepeval,
@@ -40,6 +40,7 @@ from .api import (
     measure,
 )
 from .core import Sheet, SheetError
+from .stats import grouped_bootstrap
 
 __all__ = [
     "BaselineResult",
@@ -65,6 +66,7 @@ __all__ = [
     "from_openai_evals",
     "from_promptfoo",
     "from_ragas",
+    "grouped_bootstrap",
     "judge_check",
     "load_sheet",
     "lock",
