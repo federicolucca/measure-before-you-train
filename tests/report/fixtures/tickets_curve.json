@@ -1,0 +1,38 @@
+{
+  "test_share": 0.3,
+  "repeats": 10,
+  "points": [
+    {
+      "labels": 10,
+      "repeats": 10,
+      "accuracy": 0.5597,
+      "lowest": 0.413,
+      "highest": 0.6889,
+      "floor": 0.437
+    },
+    {
+      "labels": 25,
+      "repeats": 10,
+      "accuracy": 0.7132,
+      "lowest": 0.6087,
+      "highest": 0.8085,
+      "floor": 0.5181
+    },
+    {
+      "labels": 50,
+      "repeats": 10,
+      "accuracy": 0.8272,
+      "lowest": 0.6739,
+      "highest": 0.9773,
+      "floor": 0.5181
+    },
+    {
+      "labels": 100,
+      "repeats": 10,
+      "accuracy": 0.932,
+      "lowest": 0.8444,
+      "highest": 1.0,
+      "floor": 0.5181
+    }
+  ]
+}

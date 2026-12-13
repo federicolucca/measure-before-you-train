@@ -1,0 +1,32 @@
+{
+  "system": "model",
+  "cases": 150,
+  "accuracy": 0.86,
+  "mean_confidence": 0.9161,
+  "ece": 0.0589,
+  "mean_confidence_when_right": 0.9232,
+  "mean_confidence_when_wrong": 0.8724,
+  "bins": [
+    {
+      "from": 0.7,
+      "to": 0.8,
+      "cases": 1,
+      "mean_confidence": 0.79,
+      "accuracy": 1.0
+    },
+    {
+      "from": 0.8,
+      "to": 0.9,
+      "cases": 48,
+      "mean_confidence": 0.8633,
+      "accuracy": 0.6875
+    },
+    {
+      "from": 0.9,
+      "to": 1.0,
+      "cases": 101,
+      "mean_confidence": 0.9424,
+      "accuracy": 0.9406
+    }
+  ]
+}
