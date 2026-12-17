@@ -296,3 +296,5 @@ Releases (`.github/workflows/release.yml`) run on a version tag `vX.Y.Z`: they c
 MIT. See [`LICENSE`](https://github.com/federicolucca/measure-before-you-train/blob/main/LICENSE).
 
 Federico Lucca, independent researcher, Trento.
+
+Want a second pair of eyes on your agent's results? Book the free 30-minute call: https://www.fedeaidev.com/work-with-me?utm_source=github&utm_medium=readme&utm_campaign=kit

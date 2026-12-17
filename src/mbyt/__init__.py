@@ -9,7 +9,7 @@ The names listed in __all__ are the public API (semantic versioning applies to t
 command line). Everything else is private and may change.
 """
 
-__version__ = "0.15.1"
+__version__ = "0.15.2"
 
 from .adapters import (
     from_deepeval,
