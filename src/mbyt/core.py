@@ -131,7 +131,10 @@ def sheet_from_rows(fields: list[str], rows: list[Row], source: str) -> Sheet:
             raise SheetError(f"{source}: missing required column '{needed}'")
     systems = [f[len("pred.") :] for f in fields if f.startswith("pred.")]
     if not systems:
-        raise SheetError(f"{source}: no 'pred.<system>' column found: nothing to measure")
+        raise SheetError(
+            f"{source}: no 'pred.<system>' column found: nothing to measure; "
+            f"found columns: {', '.join(fields)}; expected e.g. 'pred.agent'"
+        )
     if not rows:
         raise SheetError(f"{source}: no rows")
     ids = [r["id"].strip() for r in rows]
