@@ -54,6 +54,9 @@ nav:
   - Getting started:
       - Install: install.md
       - Quickstart: quickstart.md
+  - Recipes:
+      - Evaluate a support-ticket router: recipes/routing.md
+      - Evaluate invoice extraction: recipes/extraction.md
   - Reference:
       - Command line:
           - cli/index.md
