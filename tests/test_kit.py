@@ -106,6 +106,19 @@ class Decision(unittest.TestCase):
 
 
 class Sheet(unittest.TestCase):
+    def test_missing_pred_column_names_found_columns(self):
+        tmp = Path(tempfile.mkdtemp()) / "bad.csv"
+        write_csv(
+            tmp,
+            ["id", "label", "prediction"],
+            [{"id": "c1", "label": "x", "prediction": "x"}],
+        )
+        with self.assertRaises(SheetError) as caught:
+            load_sheet(tmp)
+        message = str(caught.exception)
+        self.assertIn("found columns: id, label, prediction", message)
+        self.assertIn("expected e.g. 'pred.agent'", message)
+
     def test_unlabelled_row_is_refused(self):
         rows = make_rows(90, 10, 0)
         rows[0]["label"] = ""
