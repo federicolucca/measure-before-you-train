@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "measure-before-you-train"
+type: software
+authors:
+  - family-names: Lucca
+    given-names: Federico
+    affiliation: "Independent researcher, Trento"
+license: MIT
+repository-code: "https://github.com/federicolucca/measure-before-you-train"
+url: "https://federicolucca.github.io/measure-before-you-train/"
+keywords:
+  - evaluation
+  - AI agents
+  - bootstrap
+  - baselines
+preferred-citation:
+  type: article
+  title: "Measure Before You Train"
+  authors:
+    - family-names: Lucca
+      given-names: Federico
+      affiliation: "Independent researcher, Trento"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2610.32955"
+  url: "https://arxiv.org/abs/2610.32955"
