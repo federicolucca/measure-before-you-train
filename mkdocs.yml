@@ -54,6 +54,8 @@ nav:
   - Getting started:
       - Install: install.md
       - Quickstart: quickstart.md
+  - Recipes:
+      - Check your LLM judge: recipes/judge.md
   - Reference:
       - Command line:
           - cli/index.md
