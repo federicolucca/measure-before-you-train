@@ -232,6 +232,8 @@ def measure(
     seed: int = 0,
 ) -> Result:
     """Measure every system on the sheet against the dumb competitor, and decide.
+    Pass a pandas or Polars DataFrame directly. For example, after `import pandas as pd`,
+    run `mbyt.measure(pd.read_csv("examples/tickets/labels.csv"))` from the repository root.
 
     expect: an expectations file (its .lock is checked, as on the command line) or a dict.
             A dict cannot be locked, so the result says it was not pre-registered.
