@@ -4,6 +4,10 @@
 
 From 0.13.0 the kit follows [semantic versioning](https://semver.org/). The public surface is the command line (commands, flags, printed text and the keys of the JSON files it writes) and the Python names listed in `mbyt.__all__`; everything else inside the package is private. Before 1.0 a minor version (0.x.0) may change the public surface, and when it does the change is listed here under **Breaking**; a patch version (0.x.y) never does. Version 1.0 comes with protocol 1.0. The protocol version (0.9) is separate from the kit version.
 
+## Unreleased
+
+- Test `mbyt.measure` with real pandas and Polars DataFrames when available and show a DataFrame example in the Python API.
+
 ## 0.15.2
 
 No code change; the package behaves as 0.15.1.

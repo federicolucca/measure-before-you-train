@@ -16,6 +16,7 @@ import tempfile
 import unittest
 from importlib import metadata
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -307,12 +308,12 @@ class DataForms(unittest.TestCase):
             rec["notes"] = float("nan")  # missing cells are NaN
             rec["extra"] = None
             records.append(rec)
-        self.same(FakeFrame(records))
-        self.assertNotIn("pandas", sys.modules)
+        with patch.dict(sys.modules, pandas=None):
+            self.same(FakeFrame(records))
 
     def test_polars_like_frame(self):
-        self.same(FakePolars(self.rows))
-        self.assertNotIn("polars", sys.modules)
+        with patch.dict(sys.modules, polars=None):
+            self.same(FakePolars(self.rows))
 
     def test_load_sheet_accepts_rows_and_refuses_what_is_not_a_table(self):
         sheet = mbyt.load_sheet(self.rows)
@@ -329,6 +330,22 @@ class DataForms(unittest.TestCase):
         rows = [{"id": "1", "label": "a", "pred.s": "a"}, {"id": "2", "label": "b", "pred.s": "a", "thread": "t"}]
         sheet = mbyt.load_sheet(rows)
         self.assertEqual(sheet["groups"], ["1", "t"])
+
+
+def test_measure_pandas_dataframe():
+    import pytest
+
+    pd = pytest.importorskip("pandas")
+    path = TICKETS / "labels.csv"
+    assert mbyt.measure(pd.read_csv(path), resamples=200) == mbyt.measure(path, resamples=200)
+
+
+def test_measure_polars_dataframe():
+    import pytest
+
+    pl = pytest.importorskip("polars")
+    path = TICKETS / "labels.csv"
+    assert mbyt.measure(pl.read_csv(path), resamples=200) == mbyt.measure(path, resamples=200)
 
 
 class OtherFunctions(unittest.TestCase):
