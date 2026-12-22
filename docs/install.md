@@ -30,9 +30,11 @@ You need a checkout to run the bundled examples, because `examples/` lives in th
 ```bash
 git clone https://github.com/federicolucca/measure-before-you-train
 cd measure-before-you-train
-pip install -e ".[sklearn]"
+python -m pip install -e ".[sklearn]" --group dev
 python -m pytest
 ```
+
+The `sklearn` extra adds the baseline models. The `dev` group supplies pytest and the development tools and requires pip 25.1 or later. With an older pip, install `python -m pip install -e ".[sklearn]"` and run `python -m unittest discover tests` to use the standard-library test runner.
 
 ## Build these docs locally
 
